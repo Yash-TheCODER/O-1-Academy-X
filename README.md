@@ -49,6 +49,8 @@ flowchart LR
 - One refund per purchase and one open payout per instructor. Unique indexes enforce both, so two requests at the same moment cannot both succeed.
 - A refund that failed half-way checks with Razorpay before it tries again.
 
+**Not modelled yet:** the gateway's own fees, GST, and matching settlements against the bank statement. Payouts are approved here but sent by hand.
+
 **Access.** Paid video URLs are only sent to enrolled students. Instructors can only change their own courses. Input is validated with Zod, and fields a schema does not list are dropped.
 
 ## Run it
