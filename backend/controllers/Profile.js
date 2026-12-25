@@ -72,16 +72,18 @@ exports.getEnrolledCourses = asyncHandler(async (req, res) => {
   ]);
   if (!user) throw new ApiError(401, "This account no longer exists");
 
-  const completedByCourse = new Map(progress.map((p) => [String(p.courseID), p.completedVideos.map(String)]));
+  const progressByCourse = new Map(progress.map((p) => [String(p.courseID), p]));
   const data = user.courses.map((course) => {
     const lectures = course.courseContent.flatMap((section) => section.subSection);
-    const completed = new Set(completedByCourse.get(String(course._id)));
+    const saved = progressByCourse.get(String(course._id));
+    const completed = new Set(saved?.completedVideos.map(String));
     const done = lectures.filter((lecture) => completed.has(String(lecture._id))).length;
     return {
       ...course,
       totalLectures: lectures.length,
       completedLectures: done,
       completedVideos: [...completed],
+      completedAt: saved?.completedAt ?? null,
       totalDuration: convertSecondsToDuration(lectures.reduce((sum, l) => sum + (parseFloat(l.timeDuration) || 0), 0)),
       progressPercentage: lectures.length ? Math.round((done / lectures.length) * 100) : 0,
     };

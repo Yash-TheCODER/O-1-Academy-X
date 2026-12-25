@@ -15,6 +15,7 @@ const courseProgress = new mongoose.Schema({
       ref: "SubSection",
     },
   ],
+  completedAt: Date, // set once, when the last lecture is finished
 })
 
 courseProgress.index({ userId: 1, courseID: 1 }, { unique: true })

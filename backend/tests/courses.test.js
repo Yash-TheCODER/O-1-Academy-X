@@ -98,6 +98,13 @@ test("progress: is saved once per lecture and shows as a percentage", async () =
   assert.equal(body.data[0].progressPercentage, 50);
   assert.equal(body.data[0].completedLectures, 1);
 
+  assert.equal(body.data[0].completedAt, null);
+
+  await api("post", "/course/updateCourseProgress").set(student.auth).send({ courseId: course._id, subsectionId: courseContent[0].subSection[1] });
+  const finished = (await api("get", "/profile/getEnrolledCourses").set(student.auth)).body.data[0];
+  assert.equal(finished.progressPercentage, 100);
+  assert.ok(finished.completedAt);
+
   const foreign = await api("post", "/course/updateCourseProgress").set(student.auth).send({ courseId: course._id, subsectionId: course._id });
   assert.equal(foreign.status, 404);
 });

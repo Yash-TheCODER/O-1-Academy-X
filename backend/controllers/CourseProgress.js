@@ -18,5 +18,13 @@ exports.updateCourseProgress = asyncHandler(async (req, res) => {
   );
   if (!progress) throw new ApiError(403, "Enroll in this course to track progress");
 
+  if (!progress.completedAt) {
+    const sections = await Section.find({ _id: { $in: course.courseContent } }, "subSection").lean();
+    const completed = new Set(progress.completedVideos.map(String));
+    if (sections.flatMap((section) => section.subSection).every((lecture) => completed.has(String(lecture)))) {
+      await CourseProgress.updateOne({ _id: progress._id }, { completedAt: new Date() });
+    }
+  }
+
   res.json({ success: true, message: "Progress saved", data: { completedVideos: progress.completedVideos } });
 });

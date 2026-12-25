@@ -3,6 +3,7 @@ const ApiError = require("../utils/ApiError");
 exports.notFound = (req, res, next) => next(new ApiError(404, `No route for ${req.method} ${req.path}`));
 
 // Turns every error into the same { success, message } shape the client expects.
+// Express only treats a function with four arguments as an error handler.
 // eslint-disable-next-line no-unused-vars
 exports.errorHandler = (error, req, res, next) => {
   let { status, message } = error;
