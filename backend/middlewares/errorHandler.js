@@ -1,4 +1,5 @@
 const ApiError = require("../utils/ApiError");
+const { DomainError } = require("../core/index.mjs");
 
 exports.notFound = (req, res, next) => next(new ApiError(404, `No route for ${req.method} ${req.path}`));
 
@@ -21,12 +22,12 @@ exports.errorHandler = (error, req, res, next) => {
   }
 
   if (!status || status >= 500) {
-    if (!(error instanceof ApiError)) {
+    if (!(error instanceof ApiError || error instanceof DomainError)) {
       console.error(`${req.method} ${req.originalUrl}`, error);
       message = "Something went wrong. Please try again";
     }
     status ||= 500;
   }
 
-  res.status(status).json({ success: false, message, ...(error.details && { errors: error.details }) });
+  res.status(status).json({ success: false, message, ...(error instanceof DomainError && { code: error.code }), ...(error.details && { errors: error.details }) });
 };

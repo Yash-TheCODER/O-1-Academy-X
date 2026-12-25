@@ -44,8 +44,8 @@ exports.getOverview = asyncHandler(async (req, res) => {
 exports.getJournal = asyncHandler(async (req, res) => {
   const { page } = req.query;
   const [transactions, total] = await Promise.all([
-    LedgerTransaction.find({}).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean(),
-    LedgerTransaction.estimatedDocumentCount(),
+    LedgerTransaction.find({ merchantId: null }).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean(),
+    LedgerTransaction.countDocuments({ merchantId: null }),
   ]);
   const names = await accountNames(transactions.flatMap(({ entries }) => entries.map(({ account }) => account)));
   res.json({ success: true, data: transactions, names, pagination: { page, limit: PAGE_SIZE, total, totalPages: Math.ceil(total / PAGE_SIZE) } });

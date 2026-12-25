@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const createApp = require("./app");
 const { cloudinaryConnect } = require("./config/cloudinary");
 const database = require("./config/database");
+const { startWebhookWorker } = require("./platform");
 
 const PORT = process.env.PORT || 4000;
 
@@ -26,6 +27,7 @@ const start = async () => {
   process.on("SIGINT", shutdown);
 
   await database.connect();
+  startWebhookWorker();
 };
 
 start().catch((error) => {

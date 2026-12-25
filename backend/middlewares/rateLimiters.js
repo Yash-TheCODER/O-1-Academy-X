@@ -18,3 +18,5 @@ exports.apiLimiter = limiter(600, 15 * MINUTE, "Too many requests. Please slow d
 exports.authLimiter = limiter(20, 15 * MINUTE, "Too many attempts. Please try again in 15 minutes", { skipSuccessfulRequests: true });
 // These send email, so they are the easiest to abuse.
 exports.mailLimiter = limiter(6, 15 * MINUTE, "Too many emails requested. Please try again in 15 minutes");
+// Each call can cost money, so this is tighter than the rest of the API.
+exports.assistantLimiter = limiter(40, 15 * MINUTE, "You have asked a lot of questions. Please try again in a few minutes");

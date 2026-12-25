@@ -20,10 +20,10 @@ const createApp = () => {
   // Sessions use the Authorization header, not cookies, so no credentials are allowed cross-origin.
   // Set CORS_ORIGINS (comma separated) to limit which sites may call the API.
   const origins = process.env.CORS_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean);
-  app.use(cors({ origin: origins?.length ? origins : "*", maxAge: 86400 }));
+  app.use(cors({ origin: origins?.length ? origins : "*", exposedHeaders: ["Idempotent-Replay"], maxAge: 86400 }));
   if (process.env.NODE_ENV !== "test") app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
-  app.get("/", (req, res) => res.json({ success: true, message: "O(1) Academy X API" }));
+  app.get("/", (req, res) => res.json({ success: true, message: "Nodal API" }));
   app.get("/health", (req, res) => {
     const databaseUp = mongoose.connection.readyState === 1;
     res.status(databaseUp ? 200 : 503).json({ success: databaseUp, database: databaseUp ? "up" : "down", uptime: Math.round(process.uptime()) });
@@ -40,6 +40,7 @@ const createApp = () => {
   app.use("/api/v1/course", require("./routes/Course"));
   app.use("/api/v1/payment", require("./routes/Payments"));
   app.use("/api/v1/finance", require("./routes/Finance"));
+  app.use("/api/v1/platform", require("./routes/Platform"));
   app.use("/api/v1/reach", require("./routes/Contact"));
 
   app.use(notFound);

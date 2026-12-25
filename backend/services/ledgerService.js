@@ -1,21 +1,16 @@
 const LedgerTransaction = require("../models/LedgerTransaction");
 const { splitPayment } = require("../utils/money");
+const { credit, debit, reverse, trialBalance: balanceSheet, withBalances } = require("../core/ledger.mjs");
 
-// Chart of accounts. Assets grow with debits. Everything else grows with credits.
+// Chart of accounts of the course marketplace. The rules of the ledger itself are in core/ledger.mjs.
 const ACCOUNTS = {
   gateway: "gateway", // asset: money Razorpay has collected for us
   platformFees: "platform_fees", // income: our share of each sale
   payoutsPending: "payouts_pending", // liability: requested by instructors, not sent yet
   instructor: (id) => `instructor:${id}`, // liability: what we owe one instructor
 };
-const isAsset = (account) => account === ACCOUNTS.gateway;
-
 const REFUND_WINDOW_DAYS = 30;
 const refundCutoff = () => new Date(Date.now() - REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000);
-
-const debit = (account, amount) => ({ account, side: "debit", amount });
-const credit = (account, amount) => ({ account, side: "credit", amount });
-const reverse = ({ account, side, amount }) => ({ account, side: side === "debit" ? "credit" : "debit", amount });
 
 // Safe to call again for the same event: the unique reference returns the first record.
 const post = async (transaction) => {
@@ -89,28 +84,19 @@ const recordPayoutRejected = (payout, actor) =>
 const sumIf = (side) => ({ $sum: { $cond: [{ $eq: ["$entries.side", side] }, "$entries.amount", 0] } });
 
 // Balances are always added up from the entries, so they cannot drift from the history.
+// The marketplace shares its collection with the payments platform, so it only reads its own.
 const accountTotals = async (match = {}) => {
   const rows = await LedgerTransaction.aggregate([
-    { $match: match },
+    { $match: { merchantId: null, ...match } },
     { $unwind: "$entries" },
     ...(match["entries.account"] ? [{ $match: { "entries.account": match["entries.account"] } }] : []),
     { $group: { _id: "$entries.account", debits: sumIf("debit"), credits: sumIf("credit") } },
     { $sort: { _id: 1 } },
   ]);
-  return rows.map(({ _id, debits, credits }) => ({
-    account: _id,
-    debits,
-    credits,
-    balance: isAsset(_id) ? debits - credits : credits - debits,
-  }));
+  return withBalances(rows.map(({ _id, debits, credits }) => ({ account: _id, debits, credits })));
 };
 
-const trialBalance = async () => {
-  const accounts = await accountTotals();
-  const debits = accounts.reduce((sum, row) => sum + row.debits, 0);
-  const credits = accounts.reduce((sum, row) => sum + row.credits, 0);
-  return { accounts, debits, credits, balanced: debits === credits };
-};
+const trialBalance = async () => balanceSheet(await accountTotals());
 
 // Earnings stay on hold until the refund window closes, so a payout can never
 // include money that may still have to go back to a student.

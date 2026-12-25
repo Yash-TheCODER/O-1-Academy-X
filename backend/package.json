@@ -8,10 +8,12 @@
     "test": "node --test tests/*.test.js",
     "seed": "node scripts/seed.js",
     "reconcile": "node scripts/reconcile.js",
-    "make-admin": "node scripts/make-admin.js"
+    "make-admin": "node scripts/make-admin.js",
+    "bench": "node scripts/bench.js"
   },
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "axios": "^1.7.9",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.2.0",
