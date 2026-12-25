@@ -123,7 +123,7 @@ const SAMPLE_SALES = [
 // One student is unhappy with the React course bought eight days ago.
 const DISPUTED_SALE = 16;
 
-export const createSampleBooks = (courses, people, guestOrder, students) => {
+export const createSampleBooks = (courses, people, guestOrders, students) => {
   const ledger = [];
   const daysAgo = (days) => new Date(Date.now() - days * DAY).toISOString();
   const itemFor = (id) => {
@@ -137,8 +137,10 @@ export const createSampleBooks = (courses, people, guestOrder, students) => {
     recordCharge(ledger, order, itemFor(id).price, itemFor(id).courseName, order.paidAt);
     if (ending === "refunded") recordRefund(ledger, order, itemFor(id), daysAgo(days - 2));
   });
-  recordPurchase(ledger, guestOrder, guestOrder.items[0], guestOrder.paidAt);
-  recordCharge(ledger, guestOrder, guestOrder.amount, guestOrder.items[0].courseName, guestOrder.paidAt);
+  for (const order of guestOrders) {
+    recordPurchase(ledger, order, order.items[0], order.paidAt);
+    recordCharge(ledger, order, order.amount, order.items[0].courseName, order.paidAt);
+  }
 
   const [disputedDays, disputedCourse] = SAMPLE_SALES[DISPUTED_SALE];
   const disputed = itemFor(disputedCourse);

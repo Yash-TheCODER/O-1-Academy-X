@@ -1,4 +1,4 @@
-// The soft clay pictures from scripts/demo-media/scenes.mjs. They are turned down a little at night.
+// The soft 3D pictures from scripts/demo-media/scenes.mjs.
 export default function Illustration({ name, eager = false, className = "" }) {
-  return <img src={`/art/${name}.webp`} alt="" width={1120} height={700} loading={eager ? "eager" : "lazy"} className={`dark-dim h-auto w-full ${className}`} />;
+  return <img src={`/art/${name}.webp`} alt="" width={1120} height={700} loading={eager ? "eager" : "lazy"} className={`h-auto w-full ${className}`} />;
 }

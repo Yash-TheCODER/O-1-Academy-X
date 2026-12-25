@@ -23,10 +23,9 @@ describe("catalog", () => {
   const names = async (params) => (await student("GET", "/course/getAllCourses", { params })).data.map((course) => course.courseName);
 
   test("searches, filters and sorts like the real API", async () => {
-    expect(await names({ search: "ledger" })).toContain("Double-Entry Ledgers for Developers");
-    expect(await names({ price: "free" })).toHaveLength(3);
+    expect(await names({ search: "idempotency" })).toContain("Payments Under the Hood");
     expect((await names({ sort: "price-high" }))[0]).toBe("Competitive Programming Starter");
-    expect(await names({ limit: 5, page: 3 })).toHaveLength(3);
+    expect(await names({ limit: 4, page: 3 })).toHaveLength(2);
   });
 
   test("only the first lecture can be watched before enrolling", async () => {
@@ -40,9 +39,9 @@ describe("catalog", () => {
 
 describe("learning", () => {
   test("finishing the last lecture completes the course", async () => {
-    await student("POST", "/course/updateCourseProgress", { body: { courseId: "big-o", subsectionId: "big-o-4" } });
+    await student("POST", "/course/updateCourseProgress", { body: { courseId: "two-pointers", subsectionId: "two-pointers-3" } });
     const { data } = await student("GET", "/profile/getEnrolledCourses");
-    expect(data.find(({ _id }) => _id === "big-o")).toMatchObject({ progressPercentage: 100, completedAt: expect.any(String) });
+    expect(data.find(({ _id }) => _id === "two-pointers")).toMatchObject({ progressPercentage: 100, completedAt: expect.any(String) });
   });
 });
 
@@ -120,13 +119,14 @@ describe("disputes", () => {
 
 test("the lesson helper answers from the lesson, and only for enrolled students", async () => {
   const ask = (courseId, lectureId, question) => student("POST", "/course/askLesson", { body: { courseId, lectureId, question } });
-  expect((await ask("big-o", "big-o-2", "What about a loop inside a loop?")).data.answer).toMatch(/O\(n²\)/);
-  expect((await ask("big-o", "big-o-2", "Who won the match?")).data.answer).toMatch(/does not answer that/);
+  expect((await ask("two-pointers", "two-pointers-2", "What happens when the window moves?")).data.answer).toMatch(/add the item that enters/);
+  expect((await ask("two-pointers", "two-pointers-2", "Who won the match?")).data.answer).toMatch(/does not answer that/);
   await expect(ask("payments", "payments-1", "Why?")).rejects.toThrow(/Enroll/);
 });
 
 test("every lesson has notes and a question with a valid answer", async () => {
-  for (const { sections, level } of content.courses) {
+  for (const { sections, level, price } of content.courses) {
+    expect(price).toBeGreaterThan(0);
     expect(["Beginner", "Intermediate", "Advanced"]).toContain(level);
     for (const { notes, quiz } of sections.flatMap(({ lectures }) => lectures)) {
       expect(notes.length).toBeGreaterThan(1);

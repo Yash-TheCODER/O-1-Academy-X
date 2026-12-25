@@ -118,7 +118,7 @@ function DeleteAccount() {
 
 function Section({ title, children }) {
   return (
-    <section className="grid gap-5 border-t border-line py-8">
+    <section className="grid gap-5 border-t border-richblack-700 py-8">
       <h2 className="text-2xl font-bold">{title}</h2>
       <div className="max-w-2xl">{children}</div>
     </section>

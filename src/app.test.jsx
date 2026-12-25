@@ -21,6 +21,18 @@ const enterAs = async (user, role) => {
   return router;
 };
 
+// What the first version of the API answers, which is still live. It sends fewer fields, and the
+// course page used to crash on that.
+const oldCourse = {
+  _id: "old", courseName: "C bootcamp class", courseDescription: "All basics of C", price: 499, thumbnail: "x.png", tag: ["c"], instructions: ["None"], whatYouWillLearn: "Basics",
+  instructor: { _id: "i", firstName: "Asha", lastName: "Rao", additionalDetails: { about: null } }, ratingAndReviews: [{ _id: "r", rating: 4, review: "Good" }], studentsEnrolled: ["a"], createdAt: "2024-07-01T00:00:00Z",
+  courseContent: [{ _id: "s", sectionName: "Start", subSection: [{ _id: "l", title: "Hello", timeDuration: "12.5", description: "First" }] }],
+};
+const serverWith = (path, data) => {
+  const reply = (body, status) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  vi.stubGlobal("fetch", vi.fn(async (url) => (String(url).includes(path) ? reply({ success: true, data }, 200) : reply({ success: false, message: "Not there" }, 404))));
+};
+
 beforeEach(async () => {
   await store.dispatch(leaveGuestMode());
 });
@@ -29,7 +41,7 @@ test("home explains the platform even when the server is unreachable", async () 
   open("/");
   expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Learn it once. Recall it in O(1).");
   expect(screen.getByRole("heading", { name: /three seats/ })).toBeInTheDocument();
-  expect(await screen.findByRole("heading", { name: "Big-O from Scratch" })).toBeInTheDocument(); // the sample courses need no server
+  expect(await screen.findByRole("alert")).toHaveTextContent(/explore as a guest/i);
 });
 
 test("the home page ledger always balances", async () => {
@@ -72,13 +84,16 @@ test("each role only reaches its own pages", async () => {
   await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard/finance"));
 });
 
-test("a visitor can buy without a form: they go on as a guest and keep their cart", async () => {
+test("a visitor who wants to buy logs in first, and never ends up in guest mode", async () => {
   const user = userEvent.setup();
-  const router = open("/courses/python");
+  serverWith("getCourseDetails", { courseDetails: oldCourse, totalDuration: "12s" });
+  const router = open("/courses/visitor-course");
   await user.click(await (await main()).findByRole("button", { name: "Buy now" }));
-  await user.click(await screen.findByRole("button", { name: "Pay ₹199" }));
-  await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard/enrolled-courses"));
-  expect(await (await main()).findByRole("heading", { name: "Python, the Useful Parts" })).toBeInTheDocument();
+  await user.click(within(await screen.findByRole("dialog", { name: "Log in to buy this" })).getByRole("button", { name: "Log in" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
+  expect(router.state.location.state.from).toBe("/courses/visitor-course");
+  expect(store.getState().auth.token).toBeNull();
+  vi.unstubAllGlobals();
 });
 
 test("the finance team can draft a reply and decide a dispute", async () => {
@@ -94,18 +109,9 @@ test("the finance team can draft a reply and decide a dispute", async () => {
   expect(screen.getByRole("heading", { name: "The books balance" })).toBeInTheDocument();
 });
 
-// The live server still runs the first version of the API, which sends fewer fields. The
-// course page used to crash on that.
 test("a course page survives an old server that leaves fields out", async () => {
   store.dispatch(setToken("a-token"));
-  const course = {
-    _id: "old", courseName: "C bootcamp class", courseDescription: "All basics of C", price: 499, thumbnail: "x.png", tag: ["c"], instructions: ["None"], whatYouWillLearn: "Basics",
-    instructor: { _id: "i", firstName: "Asha", lastName: "Rao", additionalDetails: { about: null } }, ratingAndReviews: [{ _id: "r", rating: 4, review: "Good" }], studentsEnrolled: ["a"], createdAt: "2024-07-01T00:00:00Z",
-    courseContent: [{ _id: "s", sectionName: "Start", subSection: [{ _id: "l", title: "Hello", timeDuration: "12.5", description: "First" }] }],
-  };
-  const reply = (body, status) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-  vi.stubGlobal("fetch", vi.fn(async (url) =>
-    String(url).includes("getCourseDetails") ? reply({ success: true, data: { courseDetails: course, totalDuration: "12s" } }, 200) : reply({ success: false, message: "Not there" }, 404)));
+  serverWith("getCourseDetails", { courseDetails: oldCourse, totalDuration: "12s" });
   open("/courses/old");
   expect(await screen.findByRole("heading", { name: "C bootcamp class" })).toBeInTheDocument();
   expect(screen.getByText(/1 lesson\./)).toBeInTheDocument();

@@ -15,13 +15,11 @@ import durations from "./durations.json";
 // same response shapes, so every page works for guests without knowing about guest mode.
 // Its data lives in localStorage and never reaches the server or other visitors.
 
-const STORAGE_KEY = "demo-2"; // a new number when the shape of the data changes
-const FALLBACK_VIDEO = "/demo/lessons/big-o-3.mp4";
+const STORAGE_KEY = "demo-3"; // a new number when the shape of the data changes
+const FALLBACK_VIDEO = "/demo/lessons/hash-maps-1.mp4";
 const DAY = 24 * 60 * 60 * 1000;
 // New enrollments per month for the sample instructor. Adds up to her sample students.
-const SAMPLE_TREND = [50, 93, 126, 147, 162, 178];
-// Someone without an account who is only looking.
-const VISITOR = { _id: null, accountType: null };
+const SAMPLE_TREND = [36, 67, 90, 105, 116, 128];
 const DISPUTE_DAYS = 120;
 
 export const GUEST_USERS = {
@@ -75,25 +73,25 @@ const createCourses = () => content.courses.map((course) => ({
 
 const createDatabase = () => {
   const courses = createCourses();
-  const guestOrder = {
-    _id: "order-1", amount: 69900, status: "paid", razorpayPaymentId: "pay_sample", paidAt: new Date(Date.now() - 9 * DAY).toISOString(),
-    items: [{
-      course: { _id: "express-apis", thumbnail: "/demo/covers/express-apis.webp" },
-      courseName: "REST APIs with Express", instructor: "sara", price: 69900,
-    }],
-  };
+  const guestOrders = [["express-apis", 9], ["two-pointers", 20]].map(([id, days], i) => {
+    const { courseName, instructor, price, thumbnail } = courses.find(({ _id }) => _id === id);
+    return {
+      _id: `order-${i + 1}`, amount: price * 100, status: "paid", razorpayPaymentId: `pay_sample_${i + 1}`, paidAt: new Date(Date.now() - days * DAY).toISOString(),
+      items: [{ course: { _id: id, thumbnail }, courseName, instructor, price: price * 100 }],
+    };
+  });
   const people = Object.fromEntries(content.instructors.map((person) => [person.id, toPerson(person)]));
   return {
     users: structuredClone(GUEST_USERS),
     courses,
     // The guest starts part-way through two courses, so the dashboard has something to show.
     enrollments: {
-      "big-o": { completed: ["big-o-1", "big-o-2", "big-o-3"], completedAt: null },
+      "two-pointers": { completed: ["two-pointers-1", "two-pointers-2"], completedAt: null },
       "express-apis": { completed: ["express-apis-1"], completedAt: null },
     },
-    orders: [guestOrder],
+    orders: guestOrders,
     pendingOrders: {},
-    ...createSampleBooks(courses, people, guestOrder, Object.fromEntries(content.students.map((person) => [person.id, toPerson(person)]))),
+    ...createSampleBooks(courses, people, guestOrders, Object.fromEntries(content.students.map((person) => [person.id, toPerson(person)]))),
   };
 };
 
@@ -635,7 +633,7 @@ export async function handleDemoRequest(method, path, { body, params, token }) {
 
   const role = Object.values(ACCOUNT_TYPE).find((type) => guestToken(type) === token);
   await new Promise((resolve) => setTimeout(resolve, LATENCY)); // long enough for loading states to show
-  const result = await route({ body, params, user: db.users[role] ?? VISITOR });
+  const result = await route({ body, params, user: db.users[role] });
   if (method !== "GET") writeStored(STORAGE_KEY, db);
   // A copy, so the pages cannot change the database by changing a response.
   return structuredClone({ success: true, ...result });

@@ -19,19 +19,19 @@ export default function LessonHelper({ courseId, lectureId }) {
 
   return (
     <section className="panel p-6">
-      <h2 className="flex items-center gap-2 text-xl font-bold"><HiOutlineSparkles aria-hidden="true" className="text-info" /> Stuck? Ask about this lesson</h2>
+      <h2 className="flex items-center gap-2 text-xl font-bold"><HiOutlineSparkles aria-hidden="true" className="text-yellow-50" /> Stuck? Ask about this lesson</h2>
       <form className="mt-4 flex gap-2" onSubmit={(event) => { event.preventDefault(); if (question.trim()) ask(question.trim()); }}>
         <input aria-label="Your question" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={400} placeholder="Why does it work like this?" className="field" />
         <Button type="submit" busy={busy} disabled={!question.trim()}>Ask</Button>
       </form>
       <div className="mt-3 flex flex-wrap gap-2">
-        {QUICK.map((text) => <button key={text} type="button" disabled={busy} onClick={() => ask(text)} className="min-h-10 rounded-full bg-raised px-4 text-sm font-medium text-ink hover:bg-line">{text}</button>)}
+        {QUICK.map((text) => <button key={text} type="button" disabled={busy} onClick={() => ask(text)} className="min-h-10 rounded-full bg-richblack-700 px-4 text-sm font-medium text-richblack-5 hover:bg-richblack-600">{text}</button>)}
       </div>
       <div aria-live="polite">
         {busy ? <div className="skeleton mt-4 h-20" /> : reply && (
-          <div className="mt-4 animate-rise rounded-2xl bg-info-soft p-5">
-            <p className="text-sm text-body">{reply.question}</p>
-            <p className="mt-1 text-ink">{reply.answer}</p>
+          <div className="mt-4 animate-rise rounded-lg bg-richblack-700 p-5">
+            <p className="text-sm text-richblack-100">{reply.question}</p>
+            <p className="mt-1 text-richblack-5">{reply.answer}</p>
             <AssistantNote source={reply.source} />
           </div>
         )}

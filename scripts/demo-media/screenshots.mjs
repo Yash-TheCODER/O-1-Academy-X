@@ -37,7 +37,7 @@ const enter = async (role) => {
 
 await enter("Student");
 await page.goto(`${site}/catalog`);
-await page.getByText("13 courses").waitFor();
+await page.getByText("10 courses").waitFor();
 await shoot("catalog", page.getByPlaceholder(/Search by topic/));
 for (const course of ["payments", "hash-maps"]) {
   await page.goto(`${site}/courses/${course}`);
@@ -58,7 +58,7 @@ await shoot("player");
 await page.getByRole("button", { name: "Give me the key points" }).click();
 await page.getByText("Answered by built-in rules").waitFor();
 await shoot("helper", page.getByRole("heading", { name: /Stuck\?/ }));
-await page.goto(`${site}/view-course/big-o`);
+await page.goto(`${site}/view-course/two-pointers`);
 await page.getByRole("button", { name: "Finish the course" }).click();
 await page.waitForURL("**/certificate/**");
 await shoot("certificate");

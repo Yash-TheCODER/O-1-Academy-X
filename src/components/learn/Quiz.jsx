@@ -13,9 +13,9 @@ export default function Quiz({ quiz }) {
           const picked = chosen === i;
           return (
             <button key={option} type="button" disabled={right} aria-pressed={picked} onClick={() => setChosen(i)}
-              className={`flex min-h-11 items-center gap-3 rounded-xl border px-4 py-2 text-left text-ink transition ${picked ? (right ? "border-good bg-accent-soft" : "border-bad") : "border-line hover:border-muted disabled:opacity-60"}`}>
+              className={`flex min-h-11 items-center gap-3 rounded-md border px-4 py-2 text-left text-richblack-5 transition ${picked ? (right ? "border-caribbeangreen-100 bg-richblack-700" : "border-pink-50") : "border-richblack-600 hover:border-richblack-300 disabled:opacity-60"}`}>
               <span className="flex-1">{option}</span>
-              {picked && (right ? <HiCheck aria-label="Right" className="text-xl text-good" /> : <HiXMark aria-label="Not right" className="text-xl text-bad" />)}
+              {picked && (right ? <HiCheck aria-label="Right" className="text-xl text-caribbeangreen-100" /> : <HiXMark aria-label="Not right" className="text-xl text-pink-50" />)}
             </button>
           );
         })}

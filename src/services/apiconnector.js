@@ -9,10 +9,6 @@ const BASE_URL = import.meta.env.REACT_APP_BASE_URL;
 // A guest who signs up, logs in or writes to us is talking to the real server.
 const isRealRequest = (path) => path.startsWith("/auth/") || path.startsWith("/reach/");
 
-// Visitors without an account browse the sample courses, straight from the browser. The server
-// sleeps when nobody uses it, and nobody should wait a minute for a first look.
-const BROWSING = new Set(["/course/showAllCategories", "/course/getAllCourses", "/course/getCourseDetails", "/course/getReviews"]);
-
 let onSessionExpired = () => {};
 export const setSessionExpiredHandler = (handler) => {
   onSessionExpired = handler;
@@ -23,12 +19,12 @@ export const setSessionExpiredHandler = (handler) => {
 export async function request(method, path, { body, params, headers } = {}) {
   const { token } = store.getState().auth;
 
-  if ((isGuestToken(token) && !isRealRequest(path)) || (!token && BROWSING.has(path))) {
+  if (isGuestToken(token) && !isRealRequest(path)) {
     // Loaded on demand, so signed-in users never download the demo data.
     const { handleDemoRequest } = await import("../demo/demoApi");
     const data = await handleDemoRequest(method, path, { body, params, token });
     const task = taskForRequest(method, path, body);
-    if (task && token) store.dispatch(completeTask(task));
+    if (task) store.dispatch(completeTask(task));
     return data;
   }
 

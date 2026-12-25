@@ -9,11 +9,11 @@ const GROUPS = [
 
 export default function Footer() {
   return (
-    <footer className="no-print border-t border-line">
+    <footer className="no-print border-t border-richblack-700">
       <div className="page flex flex-col gap-10 py-12 md:flex-row md:justify-between">
         <div className="max-w-xs">
           <Logo />
-          <p className="mt-3 text-sm text-body">
+          <p className="mt-3 text-sm text-richblack-200">
             Built by <a className="link" href="https://www.linkedin.com/in/yash-kumar-rastogi/">Yash Kumar Rastogi</a>
           </p>
         </div>
@@ -21,10 +21,10 @@ export default function Footer() {
           {GROUPS.map(({ title, links }) => (
             <nav key={title} aria-label={title}>
               <h2 className="mb-3 font-sans text-sm font-semibold">{title}</h2>
-              <ul className="grid gap-2 text-sm text-body">
+              <ul className="grid gap-2 text-sm text-richblack-200">
                 {links.map(([label, to]) => (
                   <li key={to}>
-                    {to.startsWith("http") ? <a href={to} className="hover:text-ink">{label}</a> : <Link to={to} className="hover:text-ink">{label}</Link>}
+                    {to.startsWith("http") ? <a href={to} className="hover:text-richblack-5">{label}</a> : <Link to={to} className="hover:text-richblack-5">{label}</Link>}
                   </li>
                 ))}
               </ul>

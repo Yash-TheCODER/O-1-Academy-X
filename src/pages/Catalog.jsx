@@ -10,7 +10,7 @@ import { useRequest } from "../hooks/useRequest";
 import { api } from "../services/apiconnector";
 import { plural, slugify } from "../utils/format";
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 12;
 const TYPING_PAUSE = 250;
 const SORTS = [
   ["popular", "Most popular"],
@@ -19,7 +19,6 @@ const SORTS = [
   ["price-low", "Price: low to high"],
   ["price-high", "Price: high to low"],
 ];
-const PRICES = [["", "Any price"], ["free", "Free"], ["paid", "Paid"]];
 const grid = "grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
 // Lets cards slide to their new place when the list changes, where the browser supports it.
@@ -36,7 +35,6 @@ export default function Catalog() {
   const navigate = useNavigate();
   const search = params.get("search") ?? "";
   const sort = params.get("sort") ?? "popular";
-  const price = params.get("price") ?? "";
   const page = Number(params.get("page")) || 1;
 
   const [term, setTerm] = useState(search);
@@ -74,7 +72,7 @@ export default function Catalog() {
     setLoading(true);
     setError(null);
     api
-      .get("/course/getAllCourses", { sort, page, limit: PAGE_SIZE, ...(search && { search }), ...(price && { price }), ...(category && { category: category._id }) })
+      .get("/course/getAllCourses", { sort, page, limit: PAGE_SIZE, ...(search && { search }), ...(category && { category: category._id }) })
       .then((data) => {
         if (id !== latest.current) return;
         animateChange(() => {
@@ -87,7 +85,7 @@ export default function Catalog() {
         setError(failure);
         setLoading(false);
       });
-  }, [slug, category, waitingForCategory, sort, page, search, price, attempt]);
+  }, [slug, category, waitingForCategory, sort, page, search, attempt]);
 
   const openCategory = (name) => navigate({ pathname: name ? `/catalog/${slugify(name)}` : "/catalog", search: params.toString() }, { preventScrollReset: true });
 
@@ -101,20 +99,14 @@ export default function Catalog() {
 
   return (
     <div className="page w-full py-10 sm:py-14">
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{category?.name ?? "Courses"}</h1>
+      <h1 className="text-5xl font-extrabold tracking-tight sm:text-7xl">{category?.name ?? "Courses"}</h1>
       <p className="mt-3 max-w-2xl text-lg">{category?.description ?? "Short lessons you can finish today."} <span className="hidden [@media(hover:hover)]:inline">Point at a course to see its first lesson.</span></p>
 
-      <div className="mt-8 grid gap-3 md:grid-cols-[1fr_auto_auto]">
+      <div className="mt-8 grid gap-3 md:grid-cols-[1fr_auto]">
         <label className="relative">
           <span className="sr-only">Search courses</span>
-          <HiMagnifyingGlass aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-body" />
+          <HiMagnifyingGlass aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-richblack-200" />
           <input type="search" value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Search by topic, like caching or refunds" className="field min-h-12 pl-11" />
-        </label>
-        <label>
-          <span className="sr-only">Price</span>
-          <select value={price} onChange={(event) => update({ price: event.target.value })} className="field min-h-12">
-            {PRICES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
         </label>
         <label>
           <span className="sr-only">Sort by</span>
@@ -129,14 +121,14 @@ export default function Catalog() {
           const selected = name ? slugify(name) === slug : !slug;
           return (
             <button key={name} type="button" aria-pressed={selected} onClick={() => openCategory(name)}
-              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${selected ? "bg-accent text-on-accent" : "bg-surface hover:bg-raised hover:text-ink"}`}>
+              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${selected ? "bg-yellow-50 text-richblack-900" : "bg-richblack-800 hover:bg-richblack-700 hover:text-richblack-5"}`}>
               {label ?? name}
             </button>
           );
         })}
       </div>
 
-      <p role="status" className="mb-6 mt-8 text-sm text-body">{result && !error ? plural(total, "course") : " "}</p>
+      <p role="status" className="mb-6 mt-8 text-sm text-richblack-200">{result && !error ? plural(total, "course") : " "}</p>
 
       {error ? (
         <ErrorState error={error} onRetry={() => setAttempt(attempt + 1)} />

@@ -20,11 +20,11 @@ export default function Modal({ title, onClose, children, width = "max-w-lg" }) 
         onClose();
       }}
       onClick={(event) => event.target === ref.current && onClose()}
-      className={`w-[calc(100%-2rem)] ${width} panel animate-pop p-0 text-body shadow-2xl`}
+      className={`w-[calc(100%-2rem)] ${width} panel animate-pop p-0 text-richblack-50 shadow-2xl`}
     >
-      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
+      <div className="flex items-center justify-between gap-4 border-b border-richblack-700 px-5 py-3.5">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-xl text-xl hover:bg-raised">
+        <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid h-10 w-10 place-items-center rounded-md text-xl hover:bg-richblack-700">
           <RxCross2 />
         </button>
       </div>

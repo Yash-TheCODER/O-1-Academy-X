@@ -34,22 +34,22 @@ function Decision({ dispute, onClose, onDone }) {
 
   return (
     <Modal title={`${formatPaise(dispute.amount)} on hold`} onClose={onClose} width="max-w-xl">
-      <p className="text-lg text-ink">"{DISPUTE_REASONS[dispute.reason]}."</p>
+      <p className="text-lg text-richblack-5">"{DISPUTE_REASONS[dispute.reason]}."</p>
       {dispute.message && <p className="mt-1">{dispute.message}</p>}
       <p className="mt-1 text-sm">{fullName(dispute.user)}, about {dispute.courseName}</p>
-      <dl className="mt-4 grid gap-1.5 border-t border-line pt-4 text-sm">
-        {rows.map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt>{label}</dt><dd className="text-ink">{value}</dd></div>)}
+      <dl className="mt-4 grid gap-1.5 border-t border-richblack-600 pt-4 text-sm">
+        {rows.map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt>{label}</dt><dd className="text-richblack-5">{value}</dd></div>)}
       </dl>
-      <div className="mt-5 rounded-2xl bg-info-soft p-4" aria-live="polite">
+      <div className="mt-5 rounded-lg bg-richblack-700 p-4" aria-live="polite">
         {advice ? (
           <>
-            <p className="text-ink"><strong className="font-semibold">Suggestion: {advice.decision === "refund" ? "refund the student" : "reject"}.</strong> {advice.because}</p>
+            <p className="text-richblack-5"><strong className="font-semibold">Suggestion: {advice.decision === "refund" ? "refund the student" : "reject"}.</strong> {advice.because}</p>
             <AssistantNote source={advice.source} />
           </>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-xs text-sm">The assistant can compare these facts with our policy and draft a reply. You decide.</p>
-            <Button size="sm" variant="secondary" busy={drafting} onClick={() => draft()}><HiOutlineSparkles className="text-info" /> {drafting ? "Writing" : "Draft a reply"}</Button>
+            <Button size="sm" variant="secondary" busy={drafting} onClick={() => draft()}><HiOutlineSparkles className="text-yellow-50" /> {drafting ? "Writing" : "Draft a reply"}</Button>
           </div>
         )}
       </div>
@@ -75,11 +75,11 @@ export default function DisputeQueue({ version, onDone }) {
       <p className="mt-1">A student says that something is wrong with a purchase. The money stays on hold until you decide.</p>
       <RequestState request={request} skeleton={<div className="skeleton mt-4 h-16" />}>
         {({ data }) => data.length === 0 ? <p className="mt-4">Nobody has reported a problem.</p> : (
-          <ul className="mt-3 divide-y divide-line">
+          <ul className="mt-3 divide-y divide-richblack-700">
             {data.map((dispute) => (
               <li key={dispute._id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <span className="min-w-52 flex-1"><span className="block font-medium text-ink">{DISPUTE_REASONS[dispute.reason]}</span><span className="text-sm">{fullName(dispute.user)}, {dispute.courseName}</span></span>
-                <span className="font-mono text-lg text-ink">{formatPaise(dispute.amount)}</span>
+                <span className="min-w-52 flex-1"><span className="block font-medium text-richblack-5">{DISPUTE_REASONS[dispute.reason]}</span><span className="text-sm">{fullName(dispute.user)}, {dispute.courseName}</span></span>
+                <span className="font-mono text-lg text-richblack-5">{formatPaise(dispute.amount)}</span>
                 {dispute.status === "open" ? <Button size="sm" onClick={() => setSelected(dispute)}>Decide</Button> : <span className="text-sm">{STATUS[dispute.status]}</span>}
               </li>
             ))}

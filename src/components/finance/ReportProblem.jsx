@@ -22,8 +22,8 @@ export default function ReportProblem({ order, item, onClose, onDone }) {
         <fieldset className="grid gap-1">
           <legend className="sr-only">Reason</legend>
           {Object.entries(DISPUTE_REASONS).map(([id, text]) => (
-            <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-ink hover:bg-raised has-[:checked]:bg-accent-soft">
-              <input type="radio" name="reason" checked={reason === id} onChange={() => setReason(id)} className="text-accent accent-current" />{text}
+            <label key={id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-richblack-5 hover:bg-richblack-700 has-[:checked]:bg-richblack-700">
+              <input type="radio" name="reason" checked={reason === id} onChange={() => setReason(id)} className="text-yellow-50 accent-current" />{text}
             </label>
           ))}
         </fieldset>

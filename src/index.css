@@ -23,66 +23,25 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Soft on purpose: slate blue, plum and mist, the colours of the illustrations. No pure white
-   or black, nothing saturated on a large area, and depth from soft shadows instead of lines.
-   Text still reaches 4.5:1 on every ground it is used on. */
 @layer base {
-  :root {
-    color-scheme: light;
-    --bg: 233 236 242;
-    --surface: 243 245 249;
-    --raised: 222 227 236;
-    --line: 211 217 227;
-    --ink: 45 54 72;
-    --body: 70 80 100;
-    --muted: 83 93 113;
-    --accent: 70 95 146;
-    --on-accent: 245 247 251;
-    --accent-soft: 210 219 237;
-    --good: 45 102 78;
-    --bad: 148 68 73;
-    --warn: 120 84 40;
-    --info: 106 78 132;
-    --info-soft: 227 219 234;
-    --shadow: 0 1px 2px rgb(45 54 72 / 0.04), 0 8px 28px rgb(45 54 72 / 0.06);
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: 28 33 43;
-    --surface: 36 42 54;
-    --raised: 46 53 67;
-    --line: 57 65 81;
-    --ink: 214 220 231;
-    --body: 176 185 201;
-    --muted: 167 176 193;
-    --accent: 157 183 223;
-    --on-accent: 26 34 50;
-    --accent-soft: 50 64 90;
-    --good: 142 187 162;
-    --bad: 219 156 153;
-    --warn: 206 180 138;
-    --info: 199 176 217;
-    --info-soft: 61 53 74;
-    --shadow: 0 8px 28px rgb(12 14 20 / 0.18);
-  }
-
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    scrollbar-color: rgb(var(--line)) transparent;
+    scrollbar-color: #424854 transparent;
   }
 
   body {
-    @apply bg-bg font-sans text-body antialiased;
+    @apply bg-richblack-900 font-sans text-richblack-50 antialiased;
   }
 
   h1, h2, h3 {
-    @apply font-display text-ink;
+    @apply font-display text-richblack-5;
     text-wrap: balance;
   }
 
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-accent;
+    @apply outline outline-2 outline-offset-2 outline-yellow-50;
   }
 
   summary {
@@ -93,7 +52,7 @@
   }
 
   dialog::backdrop {
-    background: rgb(29 36 40 / 0.45);
+    background: rgb(0 8 20 / 0.8);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -110,30 +69,22 @@
     @apply mx-auto w-full max-w-maxContent px-4 sm:px-6;
   }
   .panel {
-    @apply rounded-2xl bg-surface;
-    box-shadow: var(--shadow);
+    @apply rounded-lg border border-richblack-700 bg-richblack-800;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-ink placeholder:text-muted focus:border-accent focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-bad;
-  }
-  .number {
-    @apply font-mono tabular-nums;
+    @apply w-full rounded-md border border-richblack-600 bg-richblack-800 px-3 py-2.5 text-richblack-5 placeholder:text-richblack-300 focus:border-yellow-50 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-pink-100;
   }
   .link {
-    @apply font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent;
+    @apply font-medium text-yellow-50 underline decoration-yellow-50/40 underline-offset-4 hover:decoration-yellow-50;
   }
   .loader {
-    @apply h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent;
-  }
-  /* Pictures with their own light background are turned down a little at night. */
-  [data-theme="dark"] .dark-dim {
-    filter: brightness(0.82);
+    @apply h-10 w-10 animate-spin rounded-full border-4 border-richblack-700 border-t-yellow-50;
   }
   .scrollbar-none {
     scrollbar-width: none;
   }
   .skeleton {
-    @apply animate-pulse rounded-md bg-raised;
+    @apply animate-pulse rounded-md bg-richblack-700;
   }
 }
 

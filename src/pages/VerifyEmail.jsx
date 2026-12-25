@@ -31,7 +31,7 @@ export default function VerifyEmail() {
   if (!signupData) return <Navigate to="/signup" replace />;
 
   return (
-    <AuthLayout title="Check your email" intro={<>We sent a 6-digit code to <strong className="text-ink">{signupData.email}</strong>. It works for 5 minutes.</>}>
+    <AuthLayout title="Check your email" intro={<>We sent a 6-digit code to <strong className="text-richblack-5">{signupData.email}</strong>. It works for 5 minutes.</>}>
       <form onSubmit={(event) => { event.preventDefault(); verify(); }} className="grid gap-5">
         <Field label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} autoFocus
           onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} />

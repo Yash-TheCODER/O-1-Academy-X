@@ -13,9 +13,7 @@ export default function Login() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  // Only pages that exist for every account. A sample course would not be found on the server.
-  const wanted = useLocation().state?.from;
-  const from = wanted?.startsWith("/dashboard") ? wanted : null;
+  const from = useLocation().state?.from;
   const [submit, busy] = useAction(async (credentials) => {
     const user = await dispatch(login(credentials));
     navigate(from ?? homeFor(user.accountType), { replace: true });

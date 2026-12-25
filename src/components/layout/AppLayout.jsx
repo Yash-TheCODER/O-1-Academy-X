@@ -20,8 +20,8 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only z-50 rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
-      {navigation.state !== "idle" && <div role="status" aria-label="Loading page" className="fixed inset-x-0 top-0 z-50 h-1 origin-left animate-load bg-accent" />}
+      <a href="#main" className="sr-only z-50 rounded-md bg-yellow-50 px-4 py-2 font-semibold text-richblack-900 focus:not-sr-only focus:fixed focus:left-4 focus:top-3">Skip to content</a>
+      {navigation.state !== "idle" && <div role="status" aria-label="Loading page" className="fixed inset-x-0 top-0 z-50 h-1 origin-left animate-load bg-yellow-50" />}
       <Navbar />
       {isGuest && <GuestBar />}
       <main id="main" className="flex flex-1 flex-col">

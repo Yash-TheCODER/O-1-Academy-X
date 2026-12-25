@@ -17,7 +17,7 @@ export const TOUR = {
     label: "Student",
     action: "Start as a student",
     steps: [
-      { title: "Find a course", text: "Search by topic, filter by price, sort by rating. The first lesson of every course plays for free, before you sign up for anything.", image: catalog },
+      { title: "Find a course", text: "Search by topic, or sort by price and rating. The first lesson of every course plays for free, before you sign up for anything.", image: catalog },
       { title: "Pay safely", text: "Several courses, one checkout. A double click or a lost connection never charges twice. Ask for your money back within 30 days, or report a problem and we look into it.", image: checkout },
       { title: "Learn in short sessions", text: "Lessons pick up where you stopped, at the speed you like. Finish one and the next is already waiting.", image: player },
       { title: "Ask when you are stuck", text: "Every lesson has notes, a question to test yourself, and a helper that answers from the lesson itself.", image: helper },

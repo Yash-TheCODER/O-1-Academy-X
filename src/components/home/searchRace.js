@@ -1,5 +1,5 @@
 // The three searches behind the hero animation, kept apart from the drawing so they can be tested.
-// `target` is an index into a sorted list of `size` numbers.
+// `target` is an index into the sorted list 1, 2, 3 ... `size`.
 
 export const binarySearchSteps = (size, target) => {
   const steps = [];
@@ -13,15 +13,4 @@ export const binarySearchSteps = (size, target) => {
     else high = middle - 1;
   }
   return steps;
-};
-
-// Increasing numbers with uneven gaps, so the grid looks like real data and stays sorted.
-export const sortedValues = (size) => {
-  const values = [];
-  let value = 3;
-  for (let i = 0; i < size; i++) {
-    values.push(value);
-    value += 1 + ((i * 7 + (i % 5) * 3) % 4);
-  }
-  return values;
 };

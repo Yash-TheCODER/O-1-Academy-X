@@ -1,8 +1,10 @@
 // Adds the sample courses to a database. Safe to run again: courses that exist are skipped.
-//   npm run seed                      add the courses
+//   npm run seed                      on your machine: add the courses, with sample people and reviews
+//   npm run seed -- --instructor you@example.com
+//                                     on a public database: add the courses to your own instructor
+//                                     account. No sample people and no made-up reviews
 //   npm run seed -- --hide-others     and unpublish every other course (nothing is deleted)
 require("dotenv").config();
-const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const mongoose = require("mongoose");
 const content = require("../../src/demo/content.json");
@@ -16,9 +18,10 @@ const Section = require("../models/Section");
 const SubSection = require("../models/SubSection");
 const User = require("../models/User");
 
-// A known password is handy on your machine and a break-in on a public server.
 const isLocal = /127\.0\.0\.1|localhost/.test(process.env.MONGODB_URL ?? "");
-const PASSWORD = process.env.SEED_PASSWORD || (isLocal ? "academy-demo" : crypto.randomBytes(12).toString("base64url"));
+const PASSWORD = process.env.SEED_PASSWORD || "academy-demo";
+const flag = process.argv.indexOf("--instructor");
+const ownerEmail = flag > 0 ? process.argv[flag + 1] : undefined;
 const DAY = 24 * 60 * 60 * 1000;
 
 const createUser = async ({ firstName, lastName, email, about = "" }, accountType) => {
@@ -49,8 +52,9 @@ const addCourse = async (item, { category, instructor, reviewers }) => {
   await Category.updateOne({ _id: category._id }, { $addToSet: { courses: course._id } });
   await User.updateOne({ _id: instructor._id }, { $addToSet: { courses: course._id } });
 
-  for (const [i, { rating, text }] of item.reviews.entries()) {
-    const user = reviewers[i]._id;
+  for (const [i, reviewer] of reviewers.entries()) {
+    const { rating, text } = item.reviews[i];
+    const user = reviewer._id;
     const progress = await CourseProgress.create({ courseID: course._id, userId: user });
     await User.updateOne({ _id: user }, { $addToSet: { courses: course._id, courseProgress: progress._id } });
     const review = await RatingAndReview.create({ user, course: course._id, rating, review: text });
@@ -64,13 +68,20 @@ const seed = async () => {
 
   const byId = async (list, create) => new Map(await Promise.all(list.map(async (item) => [item.id, await create(item)])));
   const categories = await byId(content.categories, async ({ name, description }) => (await Category.findOne({ name })) ?? Category.create({ name, description }));
-  const instructors = await byId(content.instructors, (person) => createUser(person, "Instructor"));
-  const students = await byId(content.students, (person) => createUser(person, "Student"));
+  // Real people pay on a public site, so it gets a real teacher and only real reviews.
+  let owner;
+  if (!isLocal) {
+    owner = ownerEmail && (await User.findOne({ email: ownerEmail, accountType: "Instructor" }));
+    if (!owner) throw new Error("This is a public database. Say who teaches the courses: npm run seed -- --instructor <email of an instructor account>");
+  }
+  const instructors = isLocal && (await byId(content.instructors, (person) => createUser(person, "Instructor")));
+  const students = isLocal && (await byId(content.students, (person) => createUser(person, "Student")));
 
   let added = 0;
   for (const item of content.courses) {
     if (await Course.exists({ courseName: item.name })) continue;
-    await addCourse(item, { category: categories.get(item.category), instructor: instructors.get(item.instructor), reviewers: item.reviews.map(({ by }) => students.get(by)) });
+    const people = isLocal ? { instructor: instructors.get(item.instructor), reviewers: item.reviews.map(({ by }) => students.get(by)) } : { instructor: owner, reviewers: [] };
+    await addCourse(item, { category: categories.get(item.category), ...people });
     added += 1;
   }
   console.log(`Added ${added} of ${content.courses.length} courses.`);
@@ -80,7 +91,7 @@ const seed = async () => {
     const { modifiedCount } = await Course.updateMany({ courseName: { $nin: names }, status: "Published" }, { status: "Draft" });
     console.log(`Unpublished ${modifiedCount} other courses. Enrolled students keep their access.`);
   }
-  if (added) console.log(`Sample accounts: ${content.students[0].email} (student), ${content.instructors[0].email} (instructor). Password for new ones: ${PASSWORD}`);
+  if (added && isLocal) console.log(`Sample accounts: ${content.students[0].email} (student), ${content.instructors[0].email} (instructor). Password for new ones: ${PASSWORD}`);
 };
 
 seed()

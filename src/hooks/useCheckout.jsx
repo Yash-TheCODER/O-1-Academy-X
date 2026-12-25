@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import { confirmPayment, createOrder, openRazorpay } from "../services/checkout";
-import { enterGuestMode } from "../services/session";
 import { selectIsGuest } from "../slices/authSlice";
 import { removeFromCart } from "../slices/cartSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
@@ -18,7 +17,8 @@ export function useCheckout() {
   const isGuest = useSelector(selectIsGuest);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [step, setStep] = useState(null); // a simulated order that waits to be paid
+  const { pathname } = useLocation();
+  const [step, setStep] = useState(null); // null, "login", or in guest mode a sample order
   const attempt = useRef({}); // the key is reused until this set of courses is paid for
 
   const finish = (courseIds) => {
@@ -30,23 +30,14 @@ export function useCheckout() {
   };
 
   const [checkout, busy] = useAction(async (courseIds) => {
-    // Buying should not need a form first. A visitor goes on as a guest, with sample money.
-    const asGuest = isGuest || !user;
-    if (!user) await dispatch(enterGuestMode(ACCOUNT_TYPE.STUDENT, { keepCart: true }));
-    else if (user.accountType !== ACCOUNT_TYPE.STUDENT) throw new Error("Only student accounts can buy courses");
+    if (!user) return setStep("login");
+    if (user.accountType !== ACCOUNT_TYPE.STUDENT) throw new Error("Only student accounts can buy courses");
 
     const cartId = [...courseIds].sort().join();
     if (attempt.current.cartId !== cartId) attempt.current = { cartId, key: crypto.randomUUID() };
-    let result;
-    try {
-      result = await createOrder(courseIds, attempt.current.key);
-    } catch (error) {
-      if (error.status === 409 && !user && courseIds.length === 1) return navigate(`/view-course/${courseIds[0]}`); // the guest already has it
-      throw error;
-    }
-    const { enrolled, message: order } = result;
+    const { enrolled, message: order } = await createOrder(courseIds, attempt.current.key);
     if (enrolled) return finish(courseIds);
-    if (asGuest) return setStep({ order, courseIds });
+    if (isGuest) return setStep({ order, courseIds });
 
     const response = await openRazorpay(order, user);
     if (!response) return undefined; // closed the window: the same order is reused next time
@@ -59,15 +50,23 @@ export function useCheckout() {
     finish(step.courseIds);
   });
 
-  const dialog = step && (
-    <Modal title="Simulated payment" onClose={() => setStep(null)} width="max-w-md">
-      <p>You are in guest mode. This stands in for the Razorpay window: no card is needed and no money moves.</p>
-      <p className="mt-5 text-sm">Amount to pay</p>
-      <p className="font-mono text-4xl font-bold text-ink">{formatRupees(step.order.amount / 100)}</p>
-      <Button onClick={paySimulated} busy={paying} size="lg" className="mt-6 w-full">Pay {formatRupees(step.order.amount / 100)}</Button>
-      <p className="mt-4 text-center text-sm"><Link to="/login" className="link">Log in</Link> to buy it with an account.</p>
-    </Modal>
-  );
+  const dialog =
+    step === "login" ? (
+      <Modal title="Log in to buy this" onClose={() => setStep(null)} width="max-w-md">
+        <p>Your courses are saved to your account. After you log in, we bring you back here to pay with Razorpay.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button onClick={() => navigate("/login", { state: { from: pathname } })}>Log in</Button>
+          <Button to="/signup" variant="secondary">Create an account</Button>
+        </div>
+      </Modal>
+    ) : step ? (
+      <Modal title="Sample payment" onClose={() => setStep(null)} width="max-w-md">
+        <p>You are in guest mode, so this is only an example and no money moves. To really buy a course, <Link to="/login" className="link">log in</Link> and pay with Razorpay.</p>
+        <p className="mt-5 text-sm">Amount to pay</p>
+        <p className="font-mono text-4xl font-bold text-richblack-5">{formatRupees(step.order.amount / 100)}</p>
+        <Button onClick={paySimulated} busy={paying} size="lg" className="mt-6 w-full">Pay {formatRupees(step.order.amount / 100)}</Button>
+      </Modal>
+    ) : null;
 
   return { checkout, busy, dialog };
 }

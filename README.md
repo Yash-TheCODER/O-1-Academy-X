@@ -2,7 +2,7 @@
 
 Short courses for developers, on a platform you can look inside. Students learn and earn certificates, instructors publish courses and get paid, and a finance team keeps the books in a double-entry ledger.
 
-**[Open the site](https://study-sphere-yash-rastogi-frontend.vercel.app/)** and look around. There is no sign-up: browse, buy a course with sample money, or choose **Try as guest** to see it as a student, an instructor or the finance team. All of that lives in your browser.
+**[Open the site](https://study-sphere-yash-rastogi-frontend.vercel.app/)** and look around, or choose **Try as guest**. No sign-up, no email: you get a full copy of the platform with sample data that lives in your browser, as a student, an instructor or the finance team. With an account, courses are paid with Razorpay.
 
 ![The course catalog](src/assets/tour/catalog.webp)
 
@@ -30,7 +30,7 @@ flowchart LR
   razorpay -.->|webhook| api
 ```
 
-**Guest mode.** Every call goes through [`request()`](src/services/apiconnector.js). For guests, and for visitors who are only browsing, it is answered by [`demoApi.js`](src/demo/demoApi.js), which has the same paths and response shapes as the server. The pages do not know the difference, and the real database never sees a guest.
+**Guest mode.** Every call goes through [`request()`](src/services/apiconnector.js). For guests it is answered by [`demoApi.js`](src/demo/demoApi.js), which has the same paths and response shapes as the server. The pages do not know the difference, and the real database never sees a guest.
 
 **Payments.** The server stores an order before it opens Razorpay, and enrolls students in what that order says, never in what the browser sends. Each checkout has an idempotency key, so a retry returns the same order. If a student closes the tab after paying, the webhook or the reconciliation job finishes the enrollment.
 
@@ -92,7 +92,7 @@ The seed prints two accounts you can log in with. Without an Anthropic key, the 
 | `npm test` | Front-end tests: the guest sandbox and the main pages |
 | `npm --prefix backend test` | API tests against a real MongoDB on port 27017 |
 | `npm run lint` | ESLint for both parts |
-| `npm --prefix backend run seed` | Adds the 13 sample courses. Safe to run again. With `-- --hide-others` it also unpublishes every other course |
+| `npm --prefix backend run seed` | Adds the 10 courses with sample people. Safe to run again. On a public database, add `-- --instructor you@example.com`: the courses go to your account, without sample people or reviews. `--hide-others` also unpublishes every other course |
 | `npm --prefix backend run make-admin -- you@example.com` | Gives an existing account access to the finance console |
 | `npm --prefix backend run reconcile` | Compares the books with Razorpay, for a daily scheduled job |
 
