@@ -22,7 +22,7 @@ function Editor({ course, onChange, onReload }) {
         {STEPS.map((label, i) => (
           <li key={label}>
             <button type="button" disabled={!course} onClick={() => goTo(i + 1)} aria-current={step === i + 1 ? "step" : undefined}
-              className={`w-full border-t-4 pt-3 text-left font-semibold transition ${step >= i + 1 ? "border-accent text-ink" : "border-line"}`}>
+              className={`w-full border-t-4 pt-3 text-left font-semibold transition ${step >= i + 1 ? "border-yellow-50 text-richblack-5" : "border-richblack-600"}`}>
               {i + 1}. {label}
             </button>
           </li>

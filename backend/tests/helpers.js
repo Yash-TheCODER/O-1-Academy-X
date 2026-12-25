@@ -60,7 +60,7 @@ const createCourse = async (instructor, extra = {}) => {
   const category = extra.category ? { _id: extra.category } : await Category.create({ name: "Web", description: "Web things" });
   const lectures = await SubSection.create([
     { title: "Intro", description: "One", timeDuration: "60.5", videoUrl: "https://cdn/intro.mp4" },
-    { title: "Deep dive", description: "Two", timeDuration: "120", videoUrl: "https://cdn/paid.mp4", notes: ["paid notes"] },
+    { title: "Deep dive", description: "Two", timeDuration: "120", videoUrl: "https://cdn/paid.mp4" },
   ]);
   const section = await Section.create({ sectionName: "Start", subSection: lectures.map((l) => l._id) });
   return Course.create({

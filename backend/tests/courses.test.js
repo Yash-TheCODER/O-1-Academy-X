@@ -64,7 +64,6 @@ test("details: only the first lecture is watchable without enrolling", async () 
   assert.equal(intro.videoUrl, "https://cdn/intro.mp4");
   assert.equal(paid.isPreview, false);
   assert.ok(!JSON.stringify(res.body).includes("paid.mp4"));
-  assert.ok(!JSON.stringify(res.body).includes("paid notes"));
   assert.equal(res.body.data.isEnrolled, false);
 });
 

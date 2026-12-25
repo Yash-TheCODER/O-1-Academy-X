@@ -9,7 +9,7 @@ const layout = ({ title, body, cta }) => `<!DOCTYPE html>
   <head><meta charset="UTF-8"><title>${title}</title></head>
   <body style="margin:0;background:#f4f5f7;font-family:Arial,sans-serif;color:#161D29;line-height:1.5">
     <div style="max-width:560px;margin:0 auto;padding:32px 20px">
-      <p style="font-size:18px;font-weight:bold;margin:0 0 16px">Nodal</p>
+      <p style="font-size:18px;font-weight:bold;margin:0 0 16px">O(1) Academy X</p>
       <div style="background:#ffffff;border-radius:8px;padding:28px">
         <h1 style="font-size:22px;margin:0 0 16px">${title}</h1>
         ${body}

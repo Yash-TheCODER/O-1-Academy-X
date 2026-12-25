@@ -1,5 +1,4 @@
 import { api } from "../../services/apiconnector";
-import { completeCourse } from "../../utils/course";
 
 const details = new Map();
 const MAX_AGE = 60 * 1000;
@@ -9,7 +8,7 @@ const MAX_AGE = 60 * 1000;
 export function prefetchCourse(courseId) {
   const cached = details.get(courseId);
   if (cached && Date.now() - cached.at < MAX_AGE) return cached.promise;
-  const promise = api.post("/course/getCourseDetails", { courseId }).then((response) => ({ ...response, data: { ...response.data, courseDetails: completeCourse(response.data.courseDetails) } }));
+  const promise = api.post("/course/getCourseDetails", { courseId });
   promise.catch(() => details.delete(courseId));
   details.set(courseId, { at: Date.now(), promise });
   import("../../pages/CourseDetails");

@@ -11,6 +11,7 @@ import { useAction } from "../../hooks/useAction";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { api } from "../../services/apiconnector";
 import { logout } from "../../services/session";
+import { selectIsGuest } from "../../slices/authSlice";
 import { setUser } from "../../slices/profileSlice";
 
 const GENDERS = ["Female", "Male", "Non-binary", "Prefer not to say", "Other"];
@@ -117,8 +118,8 @@ function DeleteAccount() {
 
 function Section({ title, children }) {
   return (
-    <section className="grid gap-5 border-t border-line py-8">
-      <h2 className="text-2xl font-semibold">{title}</h2>
+    <section className="grid gap-5 border-t border-richblack-700 py-8">
+      <h2 className="text-2xl font-bold">{title}</h2>
       <div className="max-w-2xl">{children}</div>
     </section>
   );
@@ -127,13 +128,23 @@ function Section({ title, children }) {
 export default function Settings() {
   usePageTitle("Settings");
   const { user } = useSelector((state) => state.profile);
+  const isGuest = useSelector(selectIsGuest);
   return (
     <>
       <PageHeading title="Settings" />
       <Section title="Photo"><Photo user={user} /></Section>
       <Section title="Profile"><ProfileForm key={user._id} user={user} /></Section>
-      <Section title="Password"><PasswordForm /></Section>
-      <Section title="Delete account"><DeleteAccount /></Section>
+      {isGuest ? (
+        <Section title="Password and account">
+          <p className="mb-4">Guests have neither. Create an account to keep your progress on every device.</p>
+          <Button to="/signup">Create an account</Button>
+        </Section>
+      ) : (
+        <>
+          <Section title="Password"><PasswordForm /></Section>
+          <Section title="Delete account"><DeleteAccount /></Section>
+        </>
+      )}
     </>
   );
 }

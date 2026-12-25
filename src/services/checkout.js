@@ -32,7 +32,7 @@ export async function openRazorpay(order, user) {
       order_id: order.id,
       amount: order.amount,
       currency: order.currency,
-      name: "Nodal",
+      name: "O(1) Academy X",
       prefill: { name: `${user.firstName} ${user.lastName}`, email: user.email },
       theme: { color: "#161D29" },
       handler: resolve,

@@ -1,9 +1,12 @@
+import { taskForRequest } from "../demo/guestTasks";
+import { isGuestToken } from "../slices/authSlice";
+import { completeTask } from "../slices/guestSlice";
 import { store } from "../store";
 import { RequestError } from "./RequestError";
 
 const BASE_URL = import.meta.env.REACT_APP_BASE_URL;
 
-// Signing up, logging in and writing to us always need the real server.
+// A guest who signs up, logs in or writes to us is talking to the real server.
 const isRealRequest = (path) => path.startsWith("/auth/") || path.startsWith("/reach/");
 
 let onSessionExpired = () => {};
@@ -11,18 +14,21 @@ export const setSessionExpiredHandler = (handler) => {
   onSessionExpired = handler;
 };
 
-// Every request in the app goes through here. It adds the token, answers visitors without an
-// account from the in-browser sandbox, and turns every failure into an Error that can be shown as is.
+// Every request in the app goes through here. It adds the token, answers guests from the
+// in-browser demo API, and turns every failure into an Error whose message can be shown as is.
 export async function request(method, path, { body, params, headers } = {}) {
   const { token } = store.getState().auth;
 
-  if (!token && !isRealRequest(path)) {
-    // Loaded on demand, so signed-in users never download the sample data.
-    const { handleSandboxRequest } = await import("../sandbox/learnApi");
-    return handleSandboxRequest(method, path, { body, params });
+  if (isGuestToken(token) && !isRealRequest(path)) {
+    // Loaded on demand, so signed-in users never download the demo data.
+    const { handleDemoRequest } = await import("../demo/demoApi");
+    const data = await handleDemoRequest(method, path, { body, params, token });
+    const task = taskForRequest(method, path, body);
+    if (task) store.dispatch(completeTask(task));
+    return data;
   }
 
-  if (!BASE_URL) throw new RequestError("The server is not configured. Everything still works without an account");
+  if (!BASE_URL) throw new RequestError("The course server is not configured. You can still explore as a guest");
 
   const isForm = body instanceof FormData;
   // Uploads can be slow, and a sleeping free-tier server takes about a minute to start.
@@ -34,7 +40,7 @@ export async function request(method, path, { body, params, headers } = {}) {
       method,
       headers: {
         ...headers,
-        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(token && !isGuestToken(token) && { Authorization: `Bearer ${token}` }),
         ...(body && !isForm && { "Content-Type": "application/json" }), // the browser sets it for forms
       },
       body: isForm || !body ? body : JSON.stringify(body),
@@ -56,6 +62,5 @@ export const api = {
   get: (path, params) => request("GET", path, { params }),
   post: (path, body) => request("POST", path, { body }),
   put: (path, body) => request("PUT", path, { body }),
-  patch: (path, body) => request("PATCH", path, { body }),
   delete: (path, body) => request("DELETE", path, { body }),
 };

@@ -136,37 +136,6 @@ const schemas = {
     }),
   journalQuery: z.object({ page: z.coerce.number().int().min(1).catch(1) }),
 
-  payment: z
-    .object({
-      amount: z.number({ error: "The amount is required, in paise" }).int("The amount must be a whole number of paise"),
-      method: z.enum(["upi", "card", "netbanking"]).optional(),
-      instrument: z.object({ test: z.string().max(40).optional(), label: z.string().trim().max(60).optional() }).optional(),
-      customer: z.object({ name: text("Customer name", 100), email }),
-      description: z.string().trim().max(200).optional(),
-    })
-    .refine((data) => data.method || data.instrument?.test, { message: "Choose a payment method", path: ["method"] }),
-  paymentQuery: z.object({
-    status: z.enum(["created", "sent", "pending", "captured", "failed", "partly_refunded", "refunded"]).optional().catch(undefined),
-    method: z.enum(["upi", "card", "netbanking"]).optional().catch(undefined),
-    search: z.string().trim().max(100).optional(),
-    page: z.coerce.number().int().min(1).catch(1),
-    limit: z.coerce.number().int().min(1).max(100).catch(20),
-  }),
-  pageQuery: z.object({ page: z.coerce.number().int().min(1).catch(1), limit: z.coerce.number().int().min(1).max(100).catch(20) }),
-  paymentRefund: z.object({ amount: z.number().int().positive().optional(), reason: z.string().trim().max(200).optional() }),
-  dispute: z.object({ reason: z.string().max(40) }),
-  disputeAnswer: z.object({ items: z.array(z.string().max(40)).max(10), summary: z.string().trim().max(3000).optional() }),
-  platformSettings: z.object({
-    strategy: z.string().max(40).optional(),
-    processor: z.object({ id: z.string().max(40), up: z.boolean() }).optional(),
-    endpointUp: z.boolean().optional(),
-    risk: z
-      .object({ enabled: z.array(z.string().max(40)).max(20), reviewAt: z.number().int().min(1).max(100), blockAt: z.number().int().min(1).max(100) })
-      .partial()
-      .optional(),
-  }),
-  question: z.object({ question: text("Question", 500) }),
-
   contact: z.object({
     firstname: text("First name", 50),
     lastname: z.string().trim().max(50).optional(),

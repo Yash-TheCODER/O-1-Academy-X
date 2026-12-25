@@ -17,7 +17,7 @@ const mailSender = async (email, title, body) => {
   const { data } = await axios.post(
     "https://api.brevo.com/v3/smtp/email",
     {
-      sender: { email: process.env.BREVO_SENDER_EMAIL, name: "Nodal" },
+      sender: { email: process.env.BREVO_SENDER_EMAIL, name: "O(1) Academy X" },
       to: [{ email }],
       subject: title,
       htmlContent: body,

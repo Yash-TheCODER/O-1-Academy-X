@@ -1,18 +1,18 @@
 import { configureStore } from "@reduxjs/toolkit";
 import auth from "../slices/authSlice";
 import cart from "../slices/cartSlice";
+import guest from "../slices/guestSlice";
 import profile from "../slices/profileSlice";
-import tour from "../slices/tourSlice";
 import { writeStored } from "../utils/storage";
 
-export const store = configureStore({ reducer: { auth, profile, cart, tour } });
+export const store = configureStore({ reducer: { auth, profile, cart, guest } });
 
 // Reducers stay pure. Anything that must survive a reload is written here, only when it changed.
 const persisted = {
   token: (state) => state.auth.token,
   user: (state) => state.profile.user,
   cart: (state) => state.cart.cart,
-  tour: (state) => state.tour.done,
+  guest: (state) => state.guest.done,
 };
 
 let previous = store.getState();

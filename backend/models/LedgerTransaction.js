@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const { isBalanced } = require("../core/ledger.mjs");
 
 const entrySchema = new mongoose.Schema(
   {
@@ -10,26 +9,25 @@ const entrySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const total = (entries, side) => entries.filter((entry) => entry.side === side).reduce((sum, entry) => sum + entry.amount, 0);
+
 // One movement of money, as a double-entry journal entry. All sides live in one document,
 // so MongoDB writes them together or not at all, with no multi-document transaction needed.
 const ledgerTransactionSchema = new mongoose.Schema(
   {
-    type: { type: String, required: true },
-    // Whose books this belongs to on the payments platform. Empty for the course marketplace.
-    merchantId: { type: String, default: null },
-    paymentId: String,
+    type: { type: String, enum: ["purchase", "refund", "payout_request", "payout_paid", "payout_rejected"], required: true },
     // Names the real-world event, for example "purchase:<order>:<course>". It is unique,
     // so recording the same event twice is impossible however often a webhook repeats.
     reference: { type: String, required: true, unique: true },
     entries: {
       type: [entrySchema],
       validate: {
-        validator: isBalanced,
+        validator: (entries) => entries.length >= 2 && total(entries, "debit") === total(entries, "credit"),
         message: "Debits and credits must be equal",
       },
     },
     memo: String,
-    actor: { type: String, default: "system" }, // a user id, or "system"
+    actor: { type: String, required: true }, // a user id, or "system"
     course: { type: mongoose.Schema.Types.ObjectId, ref: "Course" },
     purchasedAt: Date, // on purchases and their refunds: decides when earnings stop being on hold
   },
@@ -37,8 +35,7 @@ const ledgerTransactionSchema = new mongoose.Schema(
 );
 
 ledgerTransactionSchema.index({ "entries.account": 1, createdAt: -1 });
-ledgerTransactionSchema.index({ merchantId: 1, createdAt: -1 });
-ledgerTransactionSchema.index({ paymentId: 1 }, { sparse: true });
+ledgerTransactionSchema.index({ createdAt: -1 });
 
 // The ledger is append-only. A mistake is corrected with a new entry, never by editing an old one.
 const refuse = function () {

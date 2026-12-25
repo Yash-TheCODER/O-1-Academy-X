@@ -1,8 +1,21 @@
-/* The rupee sign sits in an extended font file. This one holds only that sign. */
+/* Inter keeps the rupee sign in an extended set of 85 kB. These files hold only that sign.
+   JetBrains Mono has none at all, so it borrows the one from Inter. */
 @font-face {
-  font-family: "Geist Mono Variable";
+  font-family: "Inter Variable";
   font-weight: 100 900;
-  src: url("./assets/fonts/geist-mono-rupee.woff2") format("woff2");
+  src: url("./assets/fonts/inter-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-weight: 200 800;
+  src: url("./assets/fonts/bricolage-grotesque-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-weight: 100 800;
+  src: url("./assets/fonts/inter-rupee.woff2") format("woff2");
   unicode-range: U+20B9;
 }
 
@@ -10,66 +23,25 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Soft on purpose: mist, sage, slate blue and dusty rose, the colours of the illustrations.
-   No pure white or black, nothing saturated on a large area, and depth from soft shadows
-   instead of lines. Text still reaches 4.5:1 on every ground it is used on. */
 @layer base {
-  :root {
-    color-scheme: light;
-    --bg: 232 236 238;
-    --surface: 242 245 246;
-    --raised: 222 228 231;
-    --line: 212 219 222;
-    --ink: 47 59 66;
-    --body: 72 86 94;
-    --muted: 86 100 108;
-    --accent: 58 101 106;
-    --on-accent: 243 247 247;
-    --accent-soft: 209 224 225;
-    --good: 45 102 78;
-    --bad: 148 68 73;
-    --warn: 120 84 40;
-    --info: 92 90 140;
-    --info-soft: 220 222 236;
-    --shadow: 0 1px 2px rgb(47 59 66 / 0.04), 0 8px 28px rgb(47 59 66 / 0.06);
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: 29 36 40;
-    --surface: 37 45 50;
-    --raised: 47 56 62;
-    --line: 57 67 73;
-    --ink: 213 220 223;
-    --body: 173 184 189;
-    --muted: 164 175 181;
-    --accent: 142 186 184;
-    --on-accent: 24 36 38;
-    --accent-soft: 46 66 70;
-    --good: 142 187 162;
-    --bad: 219 156 153;
-    --warn: 206 180 138;
-    --info: 176 174 215;
-    --info-soft: 52 54 73;
-    --shadow: 0 8px 28px rgb(12 16 18 / 0.18);
-  }
-
   html {
+    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    scrollbar-color: rgb(var(--line)) transparent;
+    scrollbar-color: #424854 transparent;
   }
 
   body {
-    @apply bg-bg font-sans text-body antialiased;
+    @apply bg-richblack-900 font-sans text-richblack-50 antialiased;
   }
 
   h1, h2, h3 {
-    @apply font-display text-ink;
+    @apply font-display text-richblack-5;
     text-wrap: balance;
   }
 
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-accent;
+    @apply outline outline-2 outline-offset-2 outline-yellow-50;
   }
 
   summary {
@@ -80,7 +52,7 @@
   }
 
   dialog::backdrop {
-    background: rgb(29 36 40 / 0.45);
+    background: rgb(0 8 20 / 0.8);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -97,34 +69,40 @@
     @apply mx-auto w-full max-w-maxContent px-4 sm:px-6;
   }
   .panel {
-    @apply rounded-2xl bg-surface;
-    box-shadow: var(--shadow);
+    @apply rounded-lg border border-richblack-700 bg-richblack-800;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-ink placeholder:text-muted focus:border-accent focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-bad;
-  }
-  .number {
-    @apply font-mono tabular-nums;
+    @apply w-full rounded-md border border-richblack-600 bg-richblack-800 px-3 py-2.5 text-richblack-5 placeholder:text-richblack-300 focus:border-yellow-50 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-pink-100;
   }
   .link {
-    @apply font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent;
+    @apply font-medium text-yellow-50 underline decoration-yellow-50/40 underline-offset-4 hover:decoration-yellow-50;
   }
   .loader {
-    @apply h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent;
-  }
-  /* Pictures with their own light background are turned down a little at night. */
-  [data-theme="dark"] .dark-dim {
-    filter: brightness(0.82);
-  }
-  [data-theme="dark"] .only-light,
-  :root:not([data-theme="dark"]) .only-dark {
-    display: none;
+    @apply h-10 w-10 animate-spin rounded-full border-4 border-richblack-700 border-t-yellow-50;
   }
   .scrollbar-none {
     scrollbar-width: none;
   }
   .skeleton {
-    @apply animate-pulse rounded-md bg-raised;
+    @apply animate-pulse rounded-md bg-richblack-700;
+  }
+}
+
+/* Sections rise into place as they are scrolled to. This runs off the main thread, and
+   browsers without scroll-driven animations simply show the section. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal {
+    from {
+      opacity: 0.2;
+      transform: translateY(2.5rem);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
   }
 }
 

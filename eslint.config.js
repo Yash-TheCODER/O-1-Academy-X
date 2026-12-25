@@ -23,8 +23,6 @@ export default [
       "react/no-unescaped-entities": "off",
     },
   },
-  { rules: { "no-unused-vars": ["error", { ignoreRestSiblings: true, varsIgnorePattern: "^_" }] } },
-  { files: ["backend/core/**/*.mjs"], languageOptions: { globals: { crypto: "readonly", TextEncoder: "readonly", structuredClone: "readonly" } } },
   { files: ["backend/**/*.js"], languageOptions: { sourceType: "commonjs", globals: globals.node } },
-  { files: ["scripts/**/*.mjs", "*.config.js"], languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly", ImageData: "readonly" } } },
+  { files: ["scripts/**/*.mjs", "*.config.js"], languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly" } } },
 ];

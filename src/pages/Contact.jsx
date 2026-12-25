@@ -19,7 +19,7 @@ export default function Contact() {
   return (
     <div className="page grid w-full gap-12 py-12 sm:py-16 lg:grid-cols-2">
       <div>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Contact</h1>
+        <h1 className="text-5xl font-extrabold leading-none tracking-tight sm:text-7xl">Say hello.</h1>
         <p className="mt-5 max-w-md text-lg">Found a bug, want to teach here, or want to talk about the code? Write to me.</p>
         <p className="mt-6">
           Or find me on <a href="https://www.linkedin.com/in/yash-kumar-rastogi/" className="link">LinkedIn</a>.
@@ -27,7 +27,7 @@ export default function Contact() {
       </div>
       {sentTo ? (
         <div role="status" className="panel animate-rise self-start p-8">
-          <h2 className="text-2xl font-semibold">Message sent</h2>
+          <h2 className="text-2xl font-bold">Message sent</h2>
           <p className="mt-2">A copy is on its way to {sentTo}.</p>
           <Button variant="secondary" className="mt-6" onClick={() => setSentTo(null)}>Write another</Button>
         </div>

@@ -1,0 +1,645 @@
+{
+  "categories": [
+    {
+      "id": "fintech",
+      "name": "Fintech Engineering",
+      "description": "How money moves through software, and how to make sure none of it goes missing."
+    },
+    {
+      "id": "dsa",
+      "name": "Data Structures and Algorithms",
+      "description": "Recognise the pattern behind a problem, then pick the structure that makes it fast."
+    },
+    {
+      "id": "web",
+      "name": "Web Development",
+      "description": "How the browser, JavaScript and React actually work once the tutorial ends."
+    },
+    {
+      "id": "backend",
+      "name": "Backend and Databases",
+      "description": "APIs that reject bad input, queries that use an index, errors that make sense."
+    },
+    {
+      "id": "system-design",
+      "name": "System Design",
+      "description": "What changes when one server is no longer enough."
+    }
+  ],
+  "instructors": [
+    {
+      "id": "sara",
+      "firstName": "Sara",
+      "lastName": "Iyer",
+      "email": "sara@example.com",
+      "about": "Backend engineer who teaches algorithms through the bugs they prevent."
+    },
+    {
+      "id": "dev",
+      "firstName": "Dev",
+      "lastName": "Kapoor",
+      "email": "dev@example.com",
+      "about": "Frontend engineer. Has opinions about where state should live."
+    },
+    {
+      "id": "naina",
+      "firstName": "Naina",
+      "lastName": "Bose",
+      "email": "naina@example.com",
+      "about": "Payments engineer. Believes every bug report should start with a ledger entry."
+    }
+  ],
+  "students": [
+    {
+      "id": "riya",
+      "firstName": "Riya",
+      "lastName": "Sharma",
+      "email": "riya@example.com"
+    },
+    {
+      "id": "kabir",
+      "firstName": "Kabir",
+      "lastName": "Nair",
+      "email": "kabir@example.com"
+    },
+    {
+      "id": "meera",
+      "firstName": "Meera",
+      "lastName": "Joshi",
+      "email": "meera@example.com"
+    },
+    {
+      "id": "arjun",
+      "firstName": "Arjun",
+      "lastName": "Rao",
+      "email": "arjun@example.com"
+    }
+  ],
+  "courses": [
+    {
+      "id": "payments",
+      "name": "Payments Under the Hood",
+      "category": "fintech",
+      "instructor": "naina",
+      "price": 899,
+      "daysAgo": 34,
+      "students": 158,
+      "description": "What happens between tapping Pay and the money arriving, and the three mistakes that charge people twice.",
+      "learn": "Follow a payment from checkout to settlement\nMake a payment request safe to retry\nVerify a webhook before you trust it",
+      "tags": [
+        "fintech",
+        "payments",
+        "idempotency"
+      ],
+      "requirements": [
+        "You have called an API",
+        "You know what a server is"
+      ],
+      "reviews": [
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "The idempotency lesson explained a bug my team had for months."
+        },
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "Finally understood why the success page is not proof of payment."
+        }
+      ],
+      "sections": [
+        {
+          "name": "One payment, end to end",
+          "lectures": [
+            {
+              "id": "payments-1",
+              "title": "The life of a payment",
+              "description": "A payment is authorised, captured and later settled. The money reaches your bank days after the customer sees a green tick."
+            }
+          ]
+        },
+        {
+          "name": "When the network fails",
+          "lectures": [
+            {
+              "id": "payments-2",
+              "title": "Idempotency keys",
+              "description": "Give every attempt a key. When the same key arrives again, return the first answer instead of charging again."
+            },
+            {
+              "id": "payments-3",
+              "title": "Trusting a webhook",
+              "description": "Anyone can send a request to your webhook URL. The signature proves who sent it and that nothing was changed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ledgers",
+      "name": "Double-Entry Ledgers for Developers",
+      "category": "fintech",
+      "instructor": "naina",
+      "price": 0,
+      "daysAgo": 20,
+      "students": 192,
+      "description": "The 500-year-old idea that banks, wallets and this site's own payouts still run on. Build it with one collection.",
+      "learn": "Record a sale as debits and credits\nExplain why balances are calculated, not stored\nFind missing money with reconciliation",
+      "tags": [
+        "fintech",
+        "ledger",
+        "accounting"
+      ],
+      "requirements": [
+        "No accounting knowledge needed",
+        "You have used a database"
+      ],
+      "reviews": [
+        {
+          "by": "kabir",
+          "rating": 5,
+          "text": "Debits and credits scared me. They do not any more."
+        },
+        {
+          "by": "riya",
+          "rating": 4,
+          "text": "Loved that the examples match the finance console on this site."
+        }
+      ],
+      "sections": [
+        {
+          "name": "The idea",
+          "lectures": [
+            {
+              "id": "ledgers-1",
+              "title": "Every rupee has two sides",
+              "description": "Money never appears or disappears. Each movement leaves one account and enters another, so the two sides always match."
+            },
+            {
+              "id": "ledgers-2",
+              "title": "Never edit, only add",
+              "description": "A ledger is append-only. A refund is a new entry that reverses the old one, so the full history stays readable."
+            }
+          ]
+        },
+        {
+          "name": "Keeping it honest",
+          "lectures": [
+            {
+              "id": "ledgers-3",
+              "title": "Reconciliation",
+              "description": "Compare your records with the payment provider's every day. Small differences are easy to explain on the day they happen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "big-o",
+      "name": "Big-O from Scratch",
+      "category": "dsa",
+      "instructor": "sara",
+      "price": 0,
+      "daysAgo": 150,
+      "students": 214,
+      "description": "Learn to look at a piece of code and say how it will behave when the input gets a thousand times bigger.",
+      "learn": "Read the time complexity of loops and nested loops\nExplain why constants are dropped\nSpot when extra memory buys you speed\nCompare two solutions without running them",
+      "tags": [
+        "big-o",
+        "complexity",
+        "beginner"
+      ],
+      "requirements": [
+        "You can read a for loop in any language",
+        "No maths beyond multiplication"
+      ],
+      "reviews": [
+        {
+          "by": "riya",
+          "rating": 5,
+          "text": "The loop-counting lesson finally made nested loops click for me."
+        },
+        {
+          "by": "kabir",
+          "rating": 4,
+          "text": "Short and to the point. I would have liked a lesson on recursion too."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Measuring growth",
+          "lectures": [
+            {
+              "id": "big-o-1",
+              "title": "What Big-O measures",
+              "description": "Big-O describes how the work grows as the input grows. It does not tell you how many milliseconds something takes."
+            },
+            {
+              "id": "big-o-2",
+              "title": "Counting loops",
+              "description": "One loop over n items is O(n). A loop inside a loop is O(n²). Count the nesting and you usually have the answer."
+            }
+          ]
+        },
+        {
+          "name": "Using it",
+          "lectures": [
+            {
+              "id": "big-o-3",
+              "title": "Why O(1) wins",
+              "description": "A constant-time lookup does the same work for ten items or ten million. This is where the academy gets its name."
+            },
+            {
+              "id": "big-o-4",
+              "title": "Trading space for time",
+              "description": "Storing what you have already seen costs memory and often removes a whole loop."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hash-maps",
+      "name": "Hash Maps in Practice",
+      "category": "dsa",
+      "instructor": "sara",
+      "price": 499,
+      "daysAgo": 96,
+      "students": 132,
+      "description": "The most useful structure in interviews and in production. See how lookups stay fast, and what happens when they do not.",
+      "learn": "Explain how a key becomes an array index\nHandle collisions with chaining\nTurn an O(n²) search into one pass",
+      "tags": [
+        "hash-map",
+        "interview",
+        "patterns"
+      ],
+      "requirements": [
+        "You know what an array index is",
+        "Big-O from Scratch, or the same basics"
+      ],
+      "reviews": [
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "I had used objects for years without knowing what a bucket was. Clear diagrams."
+        },
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "Two Sum in one pass is the best explanation of that problem I have seen."
+        }
+      ],
+      "sections": [
+        {
+          "name": "How lookups work",
+          "lectures": [
+            {
+              "id": "hash-maps-1",
+              "title": "How a hash map finds a key",
+              "description": "The key is hashed to a number, and that number picks the bucket. There is no searching, which is why it is O(1) on average."
+            },
+            {
+              "id": "hash-maps-2",
+              "title": "When two keys collide",
+              "description": "Different keys can land in the same bucket. Chaining keeps both, and resizing keeps the chains short."
+            }
+          ]
+        },
+        {
+          "name": "Patterns",
+          "lectures": [
+            {
+              "id": "hash-maps-3",
+              "title": "Two Sum in one pass",
+              "description": "Remember every number you have seen. For each new number, check whether its partner is already there."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-pointers",
+      "name": "Two Pointers and Sliding Window",
+      "category": "dsa",
+      "instructor": "sara",
+      "price": 599,
+      "daysAgo": 61,
+      "students": 87,
+      "description": "Two patterns that turn a surprising number of array and string problems into a single pass.",
+      "learn": "Decide when two pointers apply\nGrow and shrink a window without recounting\nSolve longest-substring problems in O(n)",
+      "tags": [
+        "arrays",
+        "strings",
+        "patterns"
+      ],
+      "requirements": [
+        "You are comfortable with arrays and loops"
+      ],
+      "reviews": [
+        {
+          "by": "kabir",
+          "rating": 4,
+          "text": "The window animation is what made it stick."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Two pointers",
+          "lectures": [
+            {
+              "id": "two-pointers-1",
+              "title": "Two pointers on a sorted array",
+              "description": "Start at both ends. The sum tells you which pointer to move, so every step rules out a whole row of pairs."
+            }
+          ]
+        },
+        {
+          "name": "Sliding window",
+          "lectures": [
+            {
+              "id": "two-pointers-2",
+              "title": "The sliding window",
+              "description": "When the window moves by one, add the item that enters and subtract the one that leaves. Never recount the middle."
+            },
+            {
+              "id": "two-pointers-3",
+              "title": "Longest substring without repeats",
+              "description": "Grow the window to the right. When a character repeats, shrink from the left until it does not."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event-loop",
+      "name": "The JavaScript Event Loop",
+      "category": "web",
+      "instructor": "dev",
+      "price": 0,
+      "daysAgo": 120,
+      "students": 176,
+      "description": "Why setTimeout(fn, 0) does not run right away, and how to predict the order of any async code you read.",
+      "learn": "Trace the call stack by hand\nOrder promises and timers correctly\nAvoid blocking the main thread",
+      "tags": [
+        "javascript",
+        "async",
+        "browser"
+      ],
+      "requirements": [
+        "Basic JavaScript functions"
+      ],
+      "reviews": [
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "I now answer the classic output question without guessing."
+        }
+      ],
+      "sections": [
+        {
+          "name": "One thread",
+          "lectures": [
+            {
+              "id": "event-loop-1",
+              "title": "The call stack",
+              "description": "JavaScript does one thing at a time. The call stack records what it is doing and what to return to."
+            },
+            {
+              "id": "event-loop-2",
+              "title": "Microtasks before timers",
+              "description": "When the stack is empty, all promise callbacks run before the next timer does."
+            }
+          ]
+        },
+        {
+          "name": "Practice",
+          "lectures": [
+            {
+              "id": "event-loop-3",
+              "title": "Predict the output",
+              "description": "A four-line snippet that catches many experienced developers. Work it out before the answer appears."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "react-state",
+      "name": "React State That Scales",
+      "category": "web",
+      "instructor": "dev",
+      "price": 799,
+      "daysAgo": 45,
+      "students": 64,
+      "description": "Most React bugs are state in the wrong place. Learn where it belongs and how much of it you can delete.",
+      "learn": "Choose between local, lifted and global state\nReplace syncing effects with derived values\nDecide when Redux is worth its cost",
+      "tags": [
+        "react",
+        "redux",
+        "state"
+      ],
+      "requirements": [
+        "You have built at least one React component"
+      ],
+      "reviews": [
+        {
+          "by": "riya",
+          "rating": 5,
+          "text": "I removed three useEffects from my project after the second lesson."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Where state lives",
+          "lectures": [
+            {
+              "id": "react-state-1",
+              "title": "Keep state close",
+              "description": "Put state in the lowest component that needs it, and lift it only when a sibling needs it too."
+            },
+            {
+              "id": "react-state-2",
+              "title": "Derive, do not sync",
+              "description": "If a value can be calculated from other state, calculate it while rendering. It can then never be out of date."
+            }
+          ]
+        },
+        {
+          "name": "Going global",
+          "lectures": [
+            {
+              "id": "react-state-3",
+              "title": "When to reach for Redux",
+              "description": "Reach for a store when distant parts of the page change the same data. This site uses one for the session and the cart."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "express-apis",
+      "name": "REST APIs with Express",
+      "category": "backend",
+      "instructor": "sara",
+      "price": 699,
+      "daysAgo": 75,
+      "students": 103,
+      "description": "Build an API that is predictable to call and hard to break. Every example comes from the code behind this site.",
+      "learn": "Name routes so they explain themselves\nReject bad input before it reaches your logic\nReturn every error in one shape",
+      "tags": [
+        "node",
+        "express",
+        "api"
+      ],
+      "requirements": [
+        "Basic JavaScript",
+        "You have called an API with fetch"
+      ],
+      "reviews": [
+        {
+          "by": "meera",
+          "rating": 4,
+          "text": "The error handling lesson alone was worth it."
+        },
+        {
+          "by": "riya",
+          "rating": 5,
+          "text": "Practical. I copied the validation pattern into my own project the same day."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Shape",
+          "lectures": [
+            {
+              "id": "express-apis-1",
+              "title": "Designing routes",
+              "description": "Use nouns for the resource and let the HTTP method be the verb. The status code tells the caller what happened."
+            }
+          ]
+        },
+        {
+          "name": "Safety",
+          "lectures": [
+            {
+              "id": "express-apis-2",
+              "title": "Validate at the edge",
+              "description": "Check the request once, at the door. Code after that point can trust what it receives."
+            },
+            {
+              "id": "express-apis-3",
+              "title": "One place for errors",
+              "description": "Throw errors where they happen and format them in a single handler, so clients only learn one shape."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mongo-indexes",
+      "name": "MongoDB Indexes Explained",
+      "category": "backend",
+      "instructor": "sara",
+      "price": 549,
+      "daysAgo": 28,
+      "students": 41,
+      "description": "Your query was fast with a hundred documents. Find out why it is slow with a million, and fix it in one line.",
+      "learn": "Tell a collection scan from an index scan\nOrder the fields in a compound index\nRead the output of explain()",
+      "tags": [
+        "mongodb",
+        "performance",
+        "database"
+      ],
+      "requirements": [
+        "You have written a MongoDB query"
+      ],
+      "reviews": [
+        {
+          "by": "arjun",
+          "rating": 4,
+          "text": "Good intuition for field order in compound indexes."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Finding documents",
+          "lectures": [
+            {
+              "id": "mongo-indexes-1",
+              "title": "Scan or seek",
+              "description": "Without an index the database reads every document. With one it walks a sorted tree and jumps to the match."
+            },
+            {
+              "id": "mongo-indexes-2",
+              "title": "Compound indexes",
+              "description": "Put equality fields first, then the sort field, then ranges. The order decides which queries the index can serve."
+            }
+          ]
+        },
+        {
+          "name": "Proving it",
+          "lectures": [
+            {
+              "id": "mongo-indexes-3",
+              "title": "Reading explain()",
+              "description": "Compare documents examined with documents returned. When the two are close, the index is doing its job."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-design",
+      "name": "System Design Basics",
+      "category": "system-design",
+      "instructor": "dev",
+      "price": 999,
+      "daysAgo": 12,
+      "students": 38,
+      "description": "The three moves behind most system design answers: add servers, add a cache, and protect both.",
+      "learn": "Explain what makes a server stateless\nChoose what to cache and for how long\nProtect an API with rate limits",
+      "tags": [
+        "scaling",
+        "caching",
+        "interview"
+      ],
+      "requirements": [
+        "You have deployed at least one small app"
+      ],
+      "reviews": [
+        {
+          "by": "kabir",
+          "rating": 5,
+          "text": "A calm introduction to a topic that usually feels huge."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Handling more traffic",
+          "lectures": [
+            {
+              "id": "system-design-1",
+              "title": "From one server to many",
+              "description": "Servers that remember nothing between requests can be copied freely. A load balancer spreads the traffic across them."
+            },
+            {
+              "id": "system-design-2",
+              "title": "Caching",
+              "description": "Keep the answers people ask for most in memory. The hard part is deciding when an answer is too old."
+            }
+          ]
+        },
+        {
+          "name": "Staying up",
+          "lectures": [
+            {
+              "id": "system-design-3",
+              "title": "Rate limiting",
+              "description": "Give every client a budget of requests. One noisy client then cannot take the service down for everyone."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
