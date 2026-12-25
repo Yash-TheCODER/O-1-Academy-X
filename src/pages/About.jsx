@@ -1,106 +1,120 @@
-import React,{useEffect} from "react"
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import FoundingStory from "../assets/Images/FoundingStory.png"
-import BannerImage1 from "../assets/Images/aboutus1.webp"
-import BannerImage2 from "../assets/Images/aboutus2.webp"
-import BannerImage3 from "../assets/Images/aboutus3.webp"
+import Button from "../components/ui/Button";
+import { usePageTitle } from "../hooks/usePageTitle";
 
-import ContactFormSection from "../components/core/AboutPage/ContactFormSection"
-import LearningGrid from "../components/core/AboutPage/LearningGrid"
-import Quote from "../components/core/AboutPage/Quote"
-import StatsComponenet  from "../components/core/AboutPage/Stats"
-import HighlightText from "../components/core/HomePage/HighlightText"
-import ReviewSlider from "../components/common/ReviewSlider"
-import Footer from "../components/common/Footer"
+const SOURCE = "https://github.com/Yash-TheCODER/O-1-Academy-X/blob/main/";
 
+const DECISIONS = [
+  {
+    title: "Guest mode is the whole app, not a tour",
+    text: "Every request in the site goes through one function. For guests, it is answered by a second version of the API that runs in the browser and returns the same shapes. No page knows the difference, and the real database never sees a guest.",
+    file: "src/demo/demoApi.js",
+  },
+  {
+    title: "A payment cannot be charged twice",
+    text: "Each checkout carries an idempotency key, and a unique index makes sure one key means one order. After paying, students get what the stored order says, never what the browser claims. If they close the tab, the webhook finishes the job.",
+    file: "backend/controllers/Payments.js",
+  },
+  {
+    title: "Balances are added up, never stored",
+    text: "Money is kept in whole paise in an append-only, double-entry ledger. A balance is the sum of its history, so it can always be explained. The database model refuses to save an entry whose sides differ, or to change one that exists.",
+    file: "backend/services/ledgerService.js",
+  },
+  {
+    title: "Refunds survive a dropped connection",
+    text: "If the gateway refunds a student but its answer never reaches us, trying again must not pay them twice. Before each attempt the server takes a lock and asks the gateway what already happened.",
+    file: "backend/services/refundService.js",
+  },
+  {
+    title: "Nobody can withdraw the same money twice",
+    text: "Earnings stay on hold until their refund window closes. A database rule allows one open payout per instructor, so two requests sent at the same moment cannot both succeed.",
+    file: "backend/services/payoutService.js",
+  },
+  {
+    title: "Paid videos stay on the server",
+    text: "The public course page lists every lesson, but only the first one comes with a video address. The rest are sent once the server has checked that you are enrolled.",
+    file: "backend/services/courseService.js",
+  },
+];
 
+const STACK = [
+  ["Front end", "React 18, Redux Toolkit, React Router, Tailwind CSS, Vite"],
+  ["API", "Node.js, Express, Mongoose, Zod"],
+  ["Data", "MongoDB, with a unique index behind every rule that money depends on"],
+  ["Services", "Razorpay for payments, Cloudinary for media, Brevo for email"],
+  ["Tests", "Node's test runner against a real MongoDB, Vitest for the browser side"],
+];
 
+const box = "grid content-center justify-items-center rounded-lg px-4 py-5 text-center font-semibold";
 
-const About = () => {
-
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,
-    });
-    AOS.refresh();
-  }, []);
+function Architecture() {
   return (
-    
-    <div>
-
-      <section className="bg-richblack-700">
-        <div className="relative mx-auto flex w-11/12 max-w-maxContent flex-col justify-between gap-10 text-center text-white">
-
-            <header data-aos="zoom-in" className="mx-auto py-20 text-4xl font-semibold lg:w-[70%]">  Driving Innovation in Online Education for a  <HighlightText text={"Brighter Future"} />
-                <p data-aos="zoom-in-down" className="mx-auto mt-3 text-center text-base font-medium text-richblack-300 lg:w-[85%]"> Studynotion is at the forefront of driving innovation in online education. We're passionate about creating a brighter future by offering cutting-edge courses, leveraging emerging technologies, and nurturing a vibrant learning community. </p>             
-            </header>
-
-          <div className="sm:h-[70px] lg:h-[150px]"> </div>             {/* define gap between heading and image */}
-
-          <div className="absolute bottom-0 left-[50%] grid w-[100%] translate-x-[-50%] translate-y-[30%] grid-cols-3 gap-3 lg:gap-5">
-            <img  data-aos="flip-right" src={BannerImage1} alt="" />
-            <img  data-aos="flip-right" src={BannerImage2} alt="" />
-            <img  data-aos="flip-right" src={BannerImage3} alt="" />
+    <figure className="reveal mt-14">
+      <div className="grid items-stretch gap-3 md:grid-cols-[1fr_auto_1.3fr_auto_1.6fr] md:gap-4">
+        <div className={`${box} bg-yellow-50 text-richblack-900`}>Pages<span className="text-sm font-normal">Same code for everyone</span></div>
+        <Arrow />
+        <div className="grid gap-3">
+          <div className={`${box} bg-caribbeangreen-100 text-richblack-900`}>Sandbox API<span className="text-sm font-normal">Guests: runs in the browser</span></div>
+          <div className={`${box} bg-blue-50 text-richblack-900`}>Express API<span className="text-sm font-normal">Members: checks identity, input and ownership</span></div>
+        </div>
+        <Arrow />
+        <div className="grid gap-3">
+          <div className={`${box} border-2 border-dashed border-richblack-500 font-normal`}>This browser's storage</div>
+          <div className="grid grid-cols-2 gap-3">
+            {["MongoDB", "Razorpay", "Cloudinary", "Brevo"].map((name) => <div key={name} className={`${box} bg-richblack-700 py-3 text-richblack-5`}>{name}</div>)}
           </div>
         </div>
-      </section>
+      </div>
+      <figcaption className="mt-4 text-sm text-richblack-200">Where a request goes. Guests and members use the same pages, and only the last step differs.</figcaption>
+    </figure>
+  );
+}
 
-      <section className="border-b border-richblack-700">
-        <div className="mx-auto flex w-11/12 max-w-maxContent flex-col justify-between gap-10 text-richblack-500">
-          <div className="h-[100px] "></div>         {/* this div used to give the height b/w section_1 and section_2 */}
-            <Quote />
-        </div>
-      </section>
+function Arrow() {
+  return (
+    <svg viewBox="0 0 40 16" aria-hidden="true" className="mx-auto h-4 w-10 rotate-90 self-center md:rotate-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 8h35M30 2l7 6-7 6" />
+    </svg>
+  );
+}
 
-      <section>
-        <div className="mx-auto flex w-11/12 max-w-maxContent flex-col justify-between gap-10 text-richblack-500">
+export default function About() {
+  usePageTitle("How it's built");
+  return (
+    <div className="page w-full py-12 sm:py-20">
+      <h1 className="max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-8xl">Go ahead, look inside.</h1>
+      <p className="mt-6 max-w-2xl text-xl">
+        O(1) Academy X is a full-stack course platform by Yash Kumar Rastogi. The visible part is simple: watch, learn, get paid. This page is about the parts you cannot see.
+      </p>
+      <Architecture />
 
-          <div className="flex flex-col items-center gap-10 lg:flex-row justify-between">                               {/* Our Founding Story paragraph and image*/}
-
-            <div className="my-24 flex lg:w-[50%] flex-col gap-10">
-                <h1 className="bg-gradient-to-br from-[#833AB4] via-[#FD1D1D] to-[#FCB045] bg-clip-text text-4xl font-semibold text-transparent lg:w-[70%] "> Our Founding Story </h1>              
-                <p className="text-base font-medium text-richblack-300 lg:w-[95%]"> Our e-learning platform was born out of a shared vision and passion for transforming education. It all began with a group of educators, technologists, and lifelong learners who recognized the need for accessible, flexible, and high-quality learning opportunities in a rapidly evolving digital world. </p>
-                <p className="text-base font-medium text-richblack-300 lg:w-[95%]">  As experienced educators ourselves, we witnessed firsthand the limitations and challenges of traditional education systems. We believed that education should not be confined to the walls of a classroom or restricted by geographical boundaries. We envisioned a platform that could bridge these gaps and empower individuals from all walks of life to unlock their full potential. </p>
-            </div>
+      <div className="mt-20 divide-y divide-richblack-700 border-y border-richblack-700">
+        {DECISIONS.map(({ title, text, file }) => (
+          <section key={title} className="reveal grid gap-3 py-8 md:grid-cols-2 md:gap-12 md:py-10">
+            <h2 className="text-2xl font-bold sm:text-4xl">{title}</h2>
             <div>
-              <img  src={FoundingStory}  alt="" className="shadow-[0_0_20px_0] shadow-[#FC6767]"  />
+              <p className="text-lg">{text}</p>
+              <a href={SOURCE + file} className="link mt-3 inline-block break-all font-mono text-sm">{file}</a>
             </div>
-  
-          </div>
-
-          <div className="flex flex-col items-center lg:gap-10 lg:flex-row justify-between">                             {/* Our vision and mission */}
-            <div className="my-24 flex lg:w-[40%] flex-col gap-10">
-              <h1 className="bg-gradient-to-b from-[#FF512F] to-[#F09819] bg-clip-text text-4xl font-semibold text-transparent lg:w-[70%] "> Our Vision </h1>
-              <p className="text-base font-medium text-richblack-300 lg:w-[95%]"> With this vision in mind, we set out on a journey to create an e-learning platform that would revolutionize the way people learn. Our team of dedicated experts worked tirelessly to develop a robust and intuitive platform that combines  cutting-edge technology with engaging content, fostering a dynamic and interactive learning experience.</p>
-            </div>
-            <div className="my-24 flex lg:w-[40%] flex-col gap-10">
-              <h1 className="bg-gradient-to-b from-[#1FA2FF] via-[#12D8FA] to-[#A6FFCB] text-transparent bg-clip-text text-4xl font-semibold lg:w-[70%] "> Our Mission  </h1>
-              <p className="text-base font-medium text-richblack-300 lg:w-[95%]">  Our mission goes beyond just delivering courses online. We wanted to create a vibrant community of learners, where individuals can connect, collaborate, and learn from one another. We believe that knowledge thrives in an environment of sharing and dialogue, and we foster this spirit of collaboration through forums, live sessions, and networking opportunities. </p>
-            </div>
-
-          </div>
-          
-        </div>
-      </section>
-
-      <StatsComponenet />                 {/* it shows stats (5k studend , 10+ courses) */}
-
-      <section className="mx-auto mt-20 flex w-11/12 max-w-maxContent flex-col justify-between gap-10 text-white">
-        <LearningGrid />
-        <ContactFormSection />
-      </section>
-
-
-      <div className="relative mx-auto my-20 flex w-11/12 max-w-maxContent flex-col items-center justify-between gap-8 bg-richblack-900 text-white">
-        <h1 className="text-center text-4xl font-semibold mt-8">  Reviews from other learners  </h1>
-        <ReviewSlider />
+          </section>
+        ))}
       </div>
 
-      <Footer />                       {/* <Footer /> */}
+      <section className="mt-20 grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+        <h2 className="text-4xl font-extrabold tracking-tight">Made with</h2>
+        <dl className="grid gap-4">
+          {STACK.map(([name, items]) => (
+            <div key={name} className="grid gap-1 sm:grid-cols-[8rem_1fr]">
+              <dt className="font-semibold text-richblack-5">{name}</dt>
+              <dd>{items}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
+      <div className="mt-20 flex flex-wrap gap-3">
+        <Button to="/guest" size="lg">Try it as a guest</Button>
+        <a href="https://github.com/Yash-TheCODER/O-1-Academy-X" className="link inline-flex min-h-14 items-center px-4 text-lg">Read the source</a>
+      </div>
     </div>
-  
-)};
-
-export default About
+  );
+}

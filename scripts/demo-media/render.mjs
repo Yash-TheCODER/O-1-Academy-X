@@ -28,10 +28,10 @@ const css = `
   * { box-sizing: border-box; margin: 0 }
   body { width: 960px; height: 540px; background: #000814; color: #F1F2FF; font-family: Display; overflow: hidden; position: relative }
   .title { position: absolute; left: 56px; top: 36px; font-size: 20px; color: #AFB2BF }
-  .stage { position: absolute; inset: 84px 56px 176px; display: grid; place-items: center; align-content: center }
-  .say { position: absolute; left: 56px; right: 56px; bottom: 56px; height: 104px; font-size: 32px; line-height: 1.25; font-weight: 600; display: flex; align-items: flex-end; text-wrap: balance }
+  .stage { position: absolute; inset: 96px 56px 196px; display: grid; place-items: center; align-content: center }
+  .say { position: absolute; left: 56px; right: 56px; bottom: 80px; height: 100px; font-size: 32px; line-height: 1.25; font-weight: 600; display: flex; align-items: flex-end; text-wrap: balance }
   .say.big { height: auto; bottom: auto; top: 50%; transform: translateY(-50%); font-size: 48px; line-height: 1.15 }
-  .bar { position: absolute; left: 56px; right: 56px; bottom: 26px; display: flex; gap: 6px }
+  .bar { position: absolute; left: 56px; right: 56px; top: 72px; display: flex; gap: 6px }
   .bar i { flex: 1; height: 4px; border-radius: 2px; background: #2C333F } .bar i.on { background: #FFD60A }
   pre { font: 500 21px/1.65 Mono; justify-self: start; width: 100% }
   pre div { padding: 0 16px; border-radius: 6px; white-space: pre } pre.hl div { color: #838894 } pre div.on { color: #000814 !important; background: #FFD60A }

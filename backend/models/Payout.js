@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const payoutSchema = new mongoose.Schema(
   {
     instructor: { type: mongoose.Schema.Types.ObjectId, ref: "user", required: true },
+    instructorName: String, // shown in the journal, even after the account is gone
     amount: { type: Number, required: true, default: 0 }, // paise
     status: { type: String, enum: ["requested", "paid", "rejected"], default: "requested" },
     bankReference: String, // UTR of the bank transfer

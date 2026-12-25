@@ -32,7 +32,7 @@ const claim = async (order, item) => {
   const refund = await Refund.findOneAndUpdate(
     { ...key, $or: [{ status: "failed" }, { status: "pending", lockedAt: { $lt: new Date(Date.now() - LOCK_MS) } }] },
     { status: "pending", lockedAt: new Date(), $unset: { failure: 1 } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!refund) throw new ApiError(409, "This refund is already being processed");
   return refund;

@@ -1,16 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     fontFamily: {
-      inter: ["Inter", "sans-serif"],
-      "edu-sa": ["Edu SA Beginner", "cursive"],
-      mono: ["Roboto Mono", "monospace"],
+      sans: ["Inter Variable", "system-ui", "sans-serif"],
+      display: ["Bricolage Grotesque Variable", "system-ui", "sans-serif"],
+      mono: ["JetBrains Mono Variable", "ui-monospace", "monospace"],
     },
     colors: {
       white: "#fff",
       black: "#000",
-      transparent: "#ffffff00",
+      transparent: "transparent",
+      current: "currentColor",
       richblack: {
         5: "#F1F2FF",
         25: "#DBDDEA",
@@ -128,6 +129,19 @@ module.exports = {
       maxWidth: {
         maxContent: "1260px",
         maxContentTab: "650px"
+      },
+      keyframes: {
+        rise: { from: { opacity: "0", transform: "translateY(1rem)" }, to: { opacity: "1", transform: "none" } },
+        pop: { from: { opacity: "0", transform: "scale(0.96)" }, to: { opacity: "1", transform: "none" } },
+        load: { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(0.95)" } },
+        unmask: { from: { transform: "translateY(110%)" }, to: { transform: "none" } },
+      },
+      animation: {
+        // Starts late, so fast page changes show no bar at all.
+        load: "load 8s 0.15s cubic-bezier(0.1, 0.8, 0.2, 1) both",
+        rise: "rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both",
+        pop: "pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both",
+        unmask: "unmask 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both",
       },
     },
   },

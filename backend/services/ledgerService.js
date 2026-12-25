@@ -64,7 +64,7 @@ const recordPayoutRequest = (payout) =>
     type: "payout_request",
     reference: `payout:${payout._id}:requested`,
     entries: [debit(ACCOUNTS.instructor(payout.instructor), payout.amount), credit(ACCOUNTS.payoutsPending, payout.amount)],
-    memo: "Payout requested",
+    memo: payout.instructorName,
     actor: String(payout.instructor),
   });
 
@@ -73,7 +73,7 @@ const recordPayoutPaid = (payout, actor) =>
     type: "payout_paid",
     reference: `payout:${payout._id}:paid`,
     entries: [debit(ACCOUNTS.payoutsPending, payout.amount), credit(ACCOUNTS.gateway, payout.amount)],
-    memo: "Payout sent",
+    memo: payout.instructorName,
     actor,
   });
 
@@ -82,7 +82,7 @@ const recordPayoutRejected = (payout, actor) =>
     type: "payout_rejected",
     reference: `payout:${payout._id}:rejected`,
     entries: [debit(ACCOUNTS.payoutsPending, payout.amount), credit(ACCOUNTS.instructor(payout.instructor), payout.amount)],
-    memo: "Payout returned to balance",
+    memo: payout.instructorName,
     actor,
   });
 

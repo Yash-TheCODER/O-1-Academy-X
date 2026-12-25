@@ -1,31 +1,29 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { readStored } from "../utils/storage";
 
-
-const initialState = {                                 
-  signupData: null,                                    
-  loading: false,    //localStorage is similar to sessionStorage, except that while localStorage data has no expiration time, sessionStorage data gets cleared when the page session ends — that is, when the page is closed.
-  token: localStorage.getItem("token")? (JSON.parse(localStorage.getItem("token"))) : (null),
-    // token: localStorage.getItem("token") || (null),
-};
-
+// Guests get a token too, so routing and role checks treat them like any other user.
+// The API layer sees this prefix and answers in the browser instead of calling the server.
+const GUEST_PREFIX = "guest-";
 
 const authSlice = createSlice({
   name: "auth",
-  initialState: initialState,
-
-  reducers: {              //reducers are functions that control changes to a Redux store's state.
-    setSignupData(state, value) {
-      state.signupData = value.payload;
+  initialState: {
+    signupData: null, // kept between the sign-up form and the email code page
+    token: readStored("token", null),
+  },
+  reducers: {
+    setSignupData(state, action) {
+      state.signupData = action.payload;
     },
-    setLoading(state, value) {
-      state.loading = value.payload;
-    },
-    setToken(state, value) {
-      state.token = value.payload;
+    setToken(state, action) {
+      state.token = action.payload;
     },
   },
 });
 
-export const { setSignupData, setLoading, setToken } = authSlice.actions;
+export const guestToken = (accountType) => `${GUEST_PREFIX}${accountType.toLowerCase()}`;
+export const isGuestToken = (token) => typeof token === "string" && token.startsWith(GUEST_PREFIX);
+export const selectIsGuest = (state) => isGuestToken(state.auth.token);
 
+export const { setSignupData, setToken } = authSlice.actions;
 export default authSlice.reducer;

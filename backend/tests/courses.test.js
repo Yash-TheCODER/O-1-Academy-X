@@ -139,6 +139,16 @@ test("edit: ignores fields an instructor must not set", async () => {
   assert.equal(saved.studentsEnrolled.length, 0);
 });
 
+test("publish: needs a lecture in every section", async () => {
+  const owner = await createUser("Instructor");
+  const course = await createCourse(owner, { status: "Draft" });
+  const publish = () => api("post", "/course/editCourse").set(owner.auth).send({ courseId: course._id, status: "Published" });
+  await api("post", "/course/addSection").set(owner.auth).send({ courseId: course._id, sectionName: "Empty" });
+  assert.equal((await publish()).status, 400);
+  await Course.updateOne({ _id: course._id }, { $pop: { courseContent: 1 } });
+  assert.equal((await publish()).status, 200);
+});
+
 test("delete: is refused once students are enrolled", async () => {
   const owner = await createUser("Instructor");
   const course = await createCourse(owner);

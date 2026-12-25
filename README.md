@@ -1,202 +1,114 @@
-# Hi, I'm Yash! 👋
-I am a Full Stack web developer and competitve programmer.
+# O(1) Academy X
 
-# O(1) Academy-X [```live```](https://study-sphere-yash-rastogi-frontend.vercel.app/)
+Short courses for developers, on a platform you can look inside. Students learn and earn certificates, instructors publish courses and get paid, and a finance team keeps the books in a double-entry ledger.
 
-O(1) Academy-X is a fully functional ed-tech platform that enables users to create, consume, and rate educational content. The platform is built using the MERN stack, which includes ReactJS, NodeJS, MongoDB, and ExpressJS.
+**[Open the site](https://study-sphere-yash-rastogi-frontend.vercel.app/)** and choose **Try as guest**. No sign-up, no email. You get a full copy of the platform with sample data that lives in your browser.
 
-## O(1) Academy-X aims to provide:
-* A seamless and interactive learning experience for students, making education more accessible and engaging.
-* A platform for instructors to showcase their expertise and connect with learners across the globe.
+![Finance console: the books balance](src/assets/tour/finance.webp)
 
-## System Architecture
+## What you can do
 
-The O(1) Academy-X ed-tech platform consists of three main components: the front end, the back end, and the database. The platform follows a client-server architecture, with the front end serving as the client and the back end and database serving as the server.
+| As a | You can |
+| --- | --- |
+| **Student** | Search and filter courses, watch the first lesson of each for free, buy several at once, continue where you stopped, print a certificate, ask for a refund |
+| **Instructor** | Build a course in three steps, publish or unpublish it, see enrollments by month, withdraw earnings |
+| **Finance team** | Check the trial balance, open any journal entry, approve payouts, find missing payments with reconciliation |
 
-### Front-end
+Guests can switch between all three. A checklist in the top bar suggests what to try next. A course you publish as an instructor shows up when you come back as a student, and a purchase shows up in the ledger.
 
-The front end of the platform is built using ReactJS. ReactJS allows for the creation of dynamic and responsive user interfaces, which are critical for providing an engaging learning experience to the students. The front end communicates with the back end using RESTful API calls.
+## How it works
 
-### Back-end
+```mermaid
+flowchart LR
+  pages[React pages] --> request["request()"]
+  request -->|guest| sandbox[Sandbox API in the browser] --> storage[(localStorage)]
+  request -->|member| api[Express API] --> mongo[(MongoDB)]
+  api --> razorpay[Razorpay]
+  api --> cloudinary[Cloudinary]
+  api --> brevo[Brevo]
+  razorpay -.->|webhook| api
+```
 
-The back end of the platform is built using NodeJS and ExpressJS. The back end provides APIs for the front end to consume, which include functionalities such as user authentication, course creation, and course consumption. The back end also handles the logic for processing and storing the course content and user data.
+**Guest mode.** Every call goes through [`request()`](src/services/apiconnector.js). For guests it is answered by [`demoApi.js`](src/demo/demoApi.js), which has the same paths and response shapes as the server. The pages do not know the difference, and the real database never sees a guest.
 
-### Database
+**Payments.** The server stores an order before it opens Razorpay, and enrolls students in what that order says, never in what the browser sends. Each checkout has an idempotency key, so a retry returns the same order. If a student closes the tab after paying, the webhook or the reconciliation job finishes the enrollment.
 
-The database for the platform is built using MongoDB, which is a NoSQL database that provides a flexible and scalable data storage solution. MongoDB allows for the storage of unstructured and semi-structured data. The database stores the course content, user data, and other relevant information related to the platform.
+**Ledger.** Every sale, refund and payout is one balanced journal entry in whole paise. Entries are never edited or deleted, and balances are always added up from them.
 
+| Event | Debit | Credit |
+| --- | --- | --- |
+| Sale of ₹500 | Gateway 500 | Instructor 400, platform fees 100 |
+| Refund | Instructor 400, platform fees 100 | Gateway 500 |
+| Payout requested | Instructor 400 | Payouts pending 400 |
+| Payout sent | Payouts pending 400 | Gateway 400 |
 
-## Front-end
+**Rules around money**
 
-The front end of O(1) Academy-X has all the necessary pages that an ed-tech platform should have. Some of these pages are:
+- Refunds are open for 30 days, until half of the course is done.
+- Earnings are on hold until that window closes, so a payout never includes money that may have to go back.
+- One refund per purchase and one open payout per instructor. Unique indexes enforce both, so two requests at the same moment cannot both succeed.
+- A refund that failed half-way checks with Razorpay before it tries again.
 
-### For Students:
-1. **Homepage:**
-    - Brief introduction to the platform
-    - Links to the course list and user details
+**Access.** Paid video URLs are only sent to enrolled students. Instructors can only change their own courses. Input is validated with Zod, and fields a schema does not list are dropped.
 
-2. **Course List:**
-    - List of all available courses
-    - Course descriptions
-    - Course ratings
-    - Option to add courses to wishlist or cart
+## Run it
 
-3. **Wishlist:**
-    - Display of courses added to the student's wishlist
-    - Option to remove courses from the wishlist
-    - Option to move courses from wishlist to cart
+You need Node 20.19 or newer.
 
-4. **Cart Checkout:**
-    - Overview of courses in the cart
-    - Payment options
-    - Confirmation of course purchase
+Guest mode only, without a database or keys:
 
-5. **Course Content:**
-    - Detailed content for a particular course
-    - Videos and other related materials
-    - Progress tracking for the course
+```sh
+npm install
+npm start
+```
 
-6. **User Details:**
-    - Student's account details including name, email, etc.
-    - Overview of enrolled courses
-    - Links to edit account details
+Everything:
 
-7. **User Edit Details:**
-    - Form to edit account details like name, email, and password
+```sh
+docker compose up -d                 # MongoDB
+cp .env.example .env
+cp backend/.env.example backend/.env
+npm install
+npm --prefix backend install
+npm --prefix backend run seed        # sample courses and accounts
+npm run dev                          # site on :3000, API on :4000
+```
 
-8. **Progress Tracking:**
-    - Track learning progress with detailed analytics and reports for students and instructors
+The seed prints two accounts you can log in with. Without a Brevo key, emails such as the sign-up code are printed in the API's console. Uploads need Cloudinary keys and paid courses need Razorpay test keys. Free courses work without either.
 
-### For Instructors:
-1. **Dashboard:**
-    - Overview of the instructor's courses
-    - Ratings and feedback for each course
+| Command | What it does |
+| --- | --- |
+| `npm test` | Front-end tests: the guest sandbox and the main pages |
+| `npm --prefix backend test` | API tests against a real MongoDB on port 27017 |
+| `npm run lint` | ESLint for both parts |
+| `npm --prefix backend run make-admin -- you@example.com` | Gives an existing account access to the finance console |
+| `npm --prefix backend run reconcile` | Compares the books with Razorpay, for a daily scheduled job |
 
-2. **Insights:**
-    - Detailed insights into the instructor's courses
-    - Number of views, clicks, and other relevant metrics
+## Deploy
 
-3. **Course Management Pages:**
-    - Create, update, and delete courses
-    - Manage course content and pricing
+**Site (Vercel).** [`vercel.json`](vercel.json) has the build settings. Set `REACT_APP_BASE_URL` to the API address, ending in `/api/v1`, and `REACT_APP_RAZORPAY_KEY` to the public key id.
 
-4. **View and Edit Profile Details:**
-    - View and edit account details.
+**API (Render).** Root directory `backend`, start command `npm start`, health check `/health`. [`render.yaml`](render.yaml) lists every variable, and [`backend/.env.example`](backend/.env.example) explains them. To use the webhook, point Razorpay's `payment.captured` event at `/api/v1/payment/webhook` and set `RAZORPAY_WEBHOOK_SECRET`.
 
-### For Admin:
-1. **Dashboard:**
-    - Overview of the platform's courses, instructors, and students
+Release both together: the site and the API changed in step.
 
-2. **Insights:**
-    - Detailed insights into the platform's metrics
-    - Number of registered users, courses, and revenue
+## Where things are
 
-3. **Instructor Management:**
-    - Manage the platform's instructors
-    - Account details, courses, and ratings
-
-4. **Other Relevant Pages:**
-    - Access to user management and course management pages
-
-## Back-end
-
-The back end of O(1) Academy-X provides a range of features and functionalities, including:
-
-1. **User Authentication and Authorization:**
-    - Students and instructors can sign up and log in using their email addresses and password
-    - Supports OTP (One-Time Password) verification and forgot password functionality for added security
-
-2. **Course Management:**
-    - Instructors can create, read, update, and delete courses
-    - Manage course content and media
-    - Students can view and rate courses
-
-3. **Payment Integration:**
-    - Students can purchase and enroll in courses by completing the checkout flow
-    - Razorpay integration for payment handling
-
-4. **Cloud-based Media Management:**
-    - StudySphere uses Cloudinary to store and manage all media content, including images, videos, and documents
-
-5. **Markdown Formatting:**
-    - Course content in document format is stored in Markdown format
-    - Easier display and rendering on the front end
-
-## Data Models and Database Schema
-
-The back end of O(1) Academy-X uses a range of data models and database schemas to manage data, including:
-1. **Student Schema:**
-    - Includes fields such as name, email, password, and course details for each student.
-
-2. **Instructor Schema:**
-    - Includes fields such as name, email, password, and course details for each instructor.
-
-3. **Course Schema:**
-    - Includes fields such as course name, description, instructor details, and media content.
-
-## API Design
-
-The O(1) Academy-X platform's API is designed following the REST architectural style. The API is implemented using Node.js and Express.js. It uses JSON for data exchange and follows standard HTTP request methods such as GET, POST, PUT, and DELETE.
-
-### Sample list of API endpoints and their functionalities:
-1. **/api/auth/signup (POST)** - Create a new user (student or instructor) account.
-2. **/api/auth/login (POST)** – Log in using existing credentials and generate a JWT token.
-3. **/api/auth/verify-otp (POST)** - Verify the OTP sent to the user's registered email.
-4. **/api/auth/forgot-password (POST)** - Send an email with a password reset link to the registered email.
-5. **/api/courses (GET)** - Get a list of all available courses.
-6. **/api/courses/:id (GET)** - Get details of a specific course by ID.
-7. **/api/courses (POST)** - Create a new course.
-8. **/api/courses/:id (PUT)** - Update an existing course by ID.
-9. **/api/courses/:id (DELETE)** - Delete a course by ID.
-10. **/api/courses/:id/rate (POST)** - Add a rating (out of 5) to a course.
-
-### Sample API requests and responses:
-1. **GET /api/courses: Get all courses**
-   - Response: A list of all courses in the database
-
-2. **GET /api/courses/:id: Get a single course by ID**
-   - Response: The course with the specified ID
-
-3. **POST /api/courses: Create a new course**
-   - Request: The course details in the request body
-   - Response: The newly created course
-
-4. **PUT /api/courses/:id: Update an existing course by ID**
-   - Request: The updated course details in the request body
-   - Response: The updated course
-
-5. **DELETE /api/courses/:id: Delete a course by ID**
-   - Response: A success message indicating that the course has been deleted.
-
-## Installation and Setup
-
-This starter pack includes a basic setup for using **Tailwind CSS with React**. To start building your own components and styles, follow these steps:
-
-1. Clone the repository to your local machine.
-    ```sh
-    git clone https://github.com/username/study-sphere.git
-    ```
-
-2. Install the required packages.
-    ```sh
-    npm install
-    ```
-
-3. Start the development server.
-    ```sh
-    npm run dev
-    ```
-
-4. Open the project in your browser at [http://localhost:3000](http://localhost:3000) to view your project.
-
-## Contributing
-
-Contributions are welcome! If you have any suggestions or find any issues, please feel free to open an issue or a pull request.
+```
+src/
+  pages/               one file per route, each loaded when it is opened
+  components/          grouped by feature, shared pieces in ui/
+  demo/                the guest sandbox and its sample content
+  services/            API calls, session, checkout
+backend/
+  controllers/         HTTP in and out
+  services/            ledger, refunds, payouts, enrollment, reconciliation
+  models/              Mongoose schemas and the indexes the rules depend on
+  middlewares/         auth, validation, rate limits, uploads, errors
+  tests/
+scripts/demo-media/    renders the sample lessons and screenshots
+```
 
 ## Contact
 
-- Email: yashykr2002@gmail.com
-- LinkedIn: [Yash Kumar Rastogi](https://www.linkedin.com/in/yash-kumar-rastogi/)
-
-
-
+Yash Kumar Rastogi, [LinkedIn](https://www.linkedin.com/in/yash-kumar-rastogi/), yashykr2002@gmail.com

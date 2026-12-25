@@ -1,81 +1,32 @@
-import { useState } from "react"
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai"
-import { BiArrowBack } from "react-icons/bi"
-import { useDispatch, useSelector } from "react-redux"
-import { Link, useLocation, useNavigate } from "react-router-dom"
-import { resetPassword } from "../services/operations/authAPI"
-import Spinner from "../components/common/Spinner"
+import { useForm } from "react-hook-form";
+import { useNavigate, useParams } from "react-router-dom";
+import AuthLayout from "../components/layout/AuthLayout";
+import Button from "../components/ui/Button";
+import Field from "../components/ui/Field";
+import { useAction } from "../hooks/useAction";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { api } from "../services/apiconnector";
 
+export default function UpdatePassword() {
+  usePageTitle("Choose a new password");
+  const { token } = useParams();
+  const navigate = useNavigate();
+  const { register, handleSubmit, formState: { errors } } = useForm();
+  const [save, busy] = useAction(
+    async ({ password }) => {
+      await api.post("/auth/reset-password", { password, confirmPassword: password, token });
+      navigate("/login");
+    },
+    { success: "Password updated. You can log in now" }
+  );
 
-function UpdatePassword(){
-
-  const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const location = useLocation()
-  const { loading } = useSelector((state) => state.auth)
-
-  const [formData, setFormData] = useState({password: "",  confirmPassword: "",})
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-
-  const { password, confirmPassword } = formData
-
-  const handleOnChange = (e) => {
-    setFormData((prevData) => ({...prevData, [e.target.name]: e.target.value, }))
-  }
-
-  const handleOnSubmit = (e) => {
-    e.preventDefault()
-    const token = location.pathname.split("/").at(-1)
-    dispatch(resetPassword(password, confirmPassword, token, navigate))
-  }
-
-  
   return (
-
-    <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
-      { loading ? ( <Spinner/> ) : (
-                
-          <div className="max-w-[500px] p-4 lg:p-8">
-
-              <h1 className="text-[1.875rem] font-semibold leading-[2.375rem] text-richblack-5">  Choose new password </h1>
-              <p className="my-4 text-[1.125rem] leading-[1.625rem] text-richblack-100">  Almost done. Enter your new password and youre all set.  </p>
-                
-              <form onSubmit={handleOnSubmit}>
-
-                <label className = "flex flex-col gap-2 relative">
-                    <p className="flex gap-1 font-normal text-sm text-richblack-5"> New Password <sup className="text-pink-200 text-sm font-normal">*</sup>  </p>        
-                    <input required  type={showPassword ? "text" : "password"}  name="password" value={password}  onChange={handleOnChange} placeholder="Enter Your Password"  className="bg-richblack-800 p-3 rounded-lg inputShadow text-base font-medium text-richblack-5 outline-none"  />                
-                    <span  onClick={() => setShowPassword((prev) => !prev)} className="absolute cursor-pointer right-3 top-10"  >         
-                      {showPassword ? (<AiOutlineEyeInvisible fontSize={24} fill="#AFB2BF" />) : (<AiOutlineEye fontSize={24} fill="#AFB2BF" /> )}      
-                    </span>        
-                </label>
-
-                <label className="relative flex flex-col gap-2">
-                    <p className="flex gap-1 font-normal text-sm text-richblack-5">  Confirm New Password <sup className="text-pink-200 text-sm font-normal">*</sup> </p>
-                    <input required type={showConfirmPassword ? "text" : "password"} name="confirmPassword"  value={confirmPassword}  onChange={handleOnChange}  placeholder="Confirm Password"  className="bg-richblack-800 p-3 rounded-lg inputShadow text-base font-medium text-richblack-5 outline-none" />           
-                    <span onClick={() => setShowConfirmPassword((prev) => !prev)}  className="absolute cursor-pointer right-3 top-10" >            
-                      {showConfirmPassword ? ( <AiOutlineEyeInvisible fontSize={24} fill="#AFB2BF" /> ) : ( <AiOutlineEye fontSize={24} fill="#AFB2BF" />  )}            
-                    </span>
-                </label>
-
-                <button  type="submit"  className="mt-6 w-full rounded-[8px] bg-yellow-50 py-[12px] px-[12px] font-medium text-richblack-900" > Reset Password </button>
-                
-              </form>
-
-              <div className="mt-6 flex items-center justify-between">
-                <Link to="/login">
-                  <p className="flex items-center gap-x-2 text-richblack-5"> <BiArrowBack /> Back To Login  </p>        
-                </Link>
-              </div>
-
-          </div>
-          
-            )
-       }
-    </div>
-  
-)}
-
-
-export default UpdatePassword
+    <AuthLayout title="Choose a new password">
+      <form onSubmit={handleSubmit(save)} noValidate className="grid gap-5">
+        <Field label="New password" type="password" autoComplete="new-password" hint="At least 8 characters" error={errors.password?.message}
+          {...register("password", { required: "Choose a password", minLength: { value: 8, message: "Use at least 8 characters" } })} />
+        <Button type="submit" size="lg" busy={busy}>Save password</Button>
+      </form>
+    </AuthLayout>
+  );
+}

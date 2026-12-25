@@ -1,235 +1,202 @@
-import React, { useEffect, useState } from "react"
-import { BiInfoCircle } from "react-icons/bi"
-import { HiOutlineGlobeAlt } from "react-icons/hi"
-// import { ReactMarkdown } from "react-markdown/lib/react-markdown"
-import { useDispatch, useSelector } from "react-redux"
-import { useNavigate, useParams } from "react-router-dom"
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { HiChevronDown, HiLockClosed, HiPlay } from "react-icons/hi2";
+import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useParams } from "react-router-dom";
+import { prefetchCourse, previewLecture } from "../components/course/coursePreview";
+import Avatar from "../components/ui/Avatar";
+import Button from "../components/ui/Button";
+import Modal from "../components/ui/Modal";
+import { ErrorState, PageLoader } from "../components/ui/States";
+import { Stars } from "../components/ui/Stars";
+import { useCheckout } from "../hooks/useCheckout";
+import { usePageTitle } from "../hooks/usePageTitle";
+import { useRequest } from "../hooks/useRequest";
+import { addToCart, selectInCart } from "../slices/cartSlice";
+import { completeTask } from "../slices/guestSlice";
+import { formatDate, formatPrice, fullName, plural } from "../utils/format";
+import { imageUrl } from "../utils/media";
 
-import ConfirmationModal from "../components/common/ConfirmationModal"
-import Footer from "../components/common/Footer"
-import RatingStars from "../components/common/RatingStars"
-import CourseAccordionBar from "../components/core/Course/CourseAccordionBar"
-import CourseDetailsCard from "../components/core/Course/CourseDetailsCard"
-import { formatDate } from "../services/formatDate"
-import { fetchCourseDetails } from "../services/operations/courseDetailsAPI"
-import { buyCourse } from "../services/operations/studentFeaturesAPI"
-import GetAvgRating from "../utils/avgRating"
-import Error from "./Error"
+const clock = (seconds) => {
+  const total = Math.round(parseFloat(seconds) || 0);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+};
+const toLines = (text = "") => text.split("\n").map((line) => line.trim()).filter(Boolean);
 
+function Curriculum({ course, onPreview }) {
+  return (
+    <div className="panel divide-y divide-richblack-700 overflow-hidden">
+      {course.courseContent.map((section, i) => (
+        <details key={section._id} open={i === 0} className="group">
+          <summary className="flex cursor-pointer items-center gap-3 px-5 py-4 font-semibold text-richblack-5 hover:bg-richblack-700">
+            <HiChevronDown className="shrink-0 transition group-open:rotate-180" />
+            {section.sectionName}
+            <span className="ml-auto shrink-0 text-sm font-normal text-richblack-200">{plural(section.subSection.length, "lesson")}</span>
+          </summary>
+          <ul className="pb-2">
+            {section.subSection.map((lecture) => (
+              <li key={lecture._id}>
+                {lecture.isPreview ? (
+                  <button type="button" onClick={onPreview} className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-richblack-700">
+                    <HiPlay className="shrink-0 text-yellow-50" />
+                    <span className="text-richblack-5">{lecture.title}</span>
+                    <span className="link shrink-0 text-sm">Watch free</span>
+                    <span className="ml-auto font-mono text-sm">{clock(lecture.timeDuration)}</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 px-5 py-2.5">
+                    <HiLockClosed aria-label="Locked" className="shrink-0 text-richblack-300" />
+                    {lecture.title}
+                    <span className="ml-auto font-mono text-sm">{clock(lecture.timeDuration)}</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  );
+}
 
+export default function CourseDetails() {
+  const { courseId } = useParams();
+  // The card that was clicked already has the title, price and cover. Show them at once.
+  const card = useLocation().state?.card;
+  const token = useSelector((state) => state.auth.token);
+  const request = useRequest(() => prefetchCourse(courseId), [courseId, token]);
+  const inCart = useSelector(selectInCart(courseId));
+  const { checkout, busy, dialog } = useCheckout();
+  const [previewing, setPreviewing] = useState(false);
+  const dispatch = useDispatch();
 
-function CourseDetails(){
-
-  const { user } = useSelector((state) => state.profile)
-  const { token } = useSelector((state) => state.auth)
-  const { loading } = useSelector((state) => state.profile)
-  const { paymentLoading } = useSelector((state) => state.course)
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
-
-  const { courseId } = useParams()                     // Getting courseId from url parameter
-   
-  // Declear a state to save the course details
-  const [response, setResponse] = useState(null)
-  const [confirmationModal, setConfirmationModal] = useState(null)
+  const loaded = request.data?.data;
+  const course = loaded?.courseDetails ?? (card?._id === courseId ? card : null);
+  usePageTitle(course?.courseName ?? "Course");
 
   useEffect(() => {
-    ;(async () => {                     // Calling fetchCourseDetails fucntion to fetch the details
-      try {
-        const res = await fetchCourseDetails(courseId)
-        setResponse(res)
-      } 
-      catch (error) {
-        console.log("Could not fetch Course Details")
-      }
-    })()
-  }, [courseId])
+    if (loaded) dispatch(completeTask("open-course"));
+  }, [loaded, dispatch]);
 
-  // Calculating Avg Review count
-  const [avgReviewCount, setAvgReviewCount] = useState(0)
-  useEffect(() => {
-    const count = GetAvgRating(response?.data?.courseDetails.ratingAndReviews)
-    setAvgReviewCount(count)
-  }, [response])
+  if (request.error) return <ErrorState error={request.error} onRetry={request.reload} />;
+  if (!course) return <PageLoader />;
 
-
-  // Collapse all
-  // const [collapse, setCollapse] = useState("")
-  const [isActive, setIsActive] = useState(Array(0))
-
-  const handleActive = (id) => {
-    setIsActive( !isActive.includes(id) ? isActive.concat([id]) : isActive.filter((e) => e != id))
-  }
-
-  // Total number of lectures
-  const [totalNoOfLectures, setTotalNoOfLectures] = useState(0)
-  useEffect(() => {
-    let lectures = 0
-    response?.data?.courseDetails?.courseContent?.forEach((sec) => {
-      lectures += sec.subSection.length || 0
-    })
-    setTotalNoOfLectures(lectures)
-  }, [response])
-
-  if(loading || !response){
-    return (
-      <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
-        <div className="spinner"></div>
-      </div>
-    )
-  }
-  if(!response.success) return <Error/>
-
-  const {
-    _id: course_id,
-    courseName,
-    courseDescription,
-    thumbnail,
-    price,
-    whatYouWillLearn,
-    courseContent,
-    ratingAndReviews,
-    instructor,
-    studentsEnrolled,
-    createdAt,
-  } = response.data?.courseDetails
-
-  const handleBuyCourse = () => {
-    if(token) {
-      buyCourse(token, [courseId], user, navigate, dispatch)
-      return
-    } 
-    setConfirmationModal({
-      text1: "You are not logged in!",
-      text2: "Please login to Purchase Course.",
-      btn1Text: "Login",
-      btn2Text: "Cancel",
-      btn1Handler: () => navigate("/login"),
-      btn2Handler: () => setConfirmationModal(null),
-    })
-  }
-
-  if(paymentLoading) {
-    return (
-      <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
-        <div className="spinner"></div>
-      </div>
-    )
-  }
-
+  const preview = loaded && previewLecture(course);
+  const share = () =>
+    navigator.clipboard.writeText(window.location.href).then(
+      () => toast.success("Link copied"),
+      () => toast.error("Your browser did not allow copying. Copy the address bar instead")
+    );
+  const add = () => {
+    dispatch(addToCart(course));
+    toast.success("Added to your cart");
+  };
 
   return (
     <>
-      <div className={`relative w-full bg-richblack-800`}>
+      <div className="border-b border-richblack-700 bg-richblack-800">
+        <div className="page grid gap-8 py-8 lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-14 lg:py-14">
+          <button type="button" onClick={() => setPreviewing(true)} disabled={!preview} aria-label="Watch the first lesson free"
+            className="group relative aspect-video overflow-hidden rounded-xl bg-richblack-700 lg:order-2" style={{ viewTransitionName: "course-cover" }}>
+            <img src={imageUrl(course.thumbnail, 1000)} alt="" className="h-full w-full object-cover transition duration-500 group-enabled:group-hover:scale-105" />
+            {preview && (
+              <span className="absolute bottom-4 left-4 flex animate-rise items-center gap-2 rounded-md bg-richblack-900 px-4 py-2.5 font-semibold text-richblack-5 transition group-hover:bg-yellow-50 group-hover:text-richblack-900">
+                <HiPlay /> First lesson free
+              </span>
+            )}
+          </button>
 
-        {/* Hero Section */}
-        <div className="mx-auto box-content px-4 lg:w-[1260px] 2xl:r elative ">
-
-          <div className="mx-auto grid min-h-[450px] max-w-m axContentTab justify-items-center py-8 lg:mx-0 lg:justify-items-start lg:py-0 xl:max-w-[810px]">
-            
-            <div className="relative block max-h-[30rem] lg:hidden">
-              <div className="absolute bottom-0 left-0 h-full w-full shadow-[#161D29_0px_-64px_36px_-28px_inset]"></div>
-              <img src={thumbnail} alt="course thumbnail"  className="aspect-auto w-full" />
+          <div>
+            <h1 className="text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">{course.courseName}</h1>
+            <p className="mt-4 text-lg">{course.courseDescription}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              {course.ratingCount > 0 && <span className="flex items-center gap-2"><Stars value={course.averageRating} size={18} /> {course.averageRating.toFixed(1)} from {plural(course.ratingCount, "review")}</span>}
+              <span>{plural(course.studentCount ?? 0, "student")}</span>
+              {course.instructor && <span>By {fullName(course.instructor)}</span>}
             </div>
 
-            <div className={`z-30 my-5 flex flex-col justify-center gap-4 py-5 text-lg text-richblack-5`} >
-              <div>
-                <p className="text-4xl font-bold text-richblack-5 sm:text-[42px]"> {courseName} </p>
-              </div>
-              <p className={`text-richblack-200`}>{courseDescription}</p>
-              <div className="text-md flex flex-wrap items-center gap-2">
-                <span className="text-yellow-25">{avgReviewCount}</span>
-                <RatingStars Review_Count={avgReviewCount} Star_Size={24} />
-                <span>{`(${ratingAndReviews.length} reviews)`}</span>
-                <span>{`${studentsEnrolled.length} students enrolled`}</span>
-              </div>
-              <div>
-                <p className=""> Created By {`${instructor.firstName} ${instructor.lastName}`} </p>
-              </div>
-              <div className="flex flex-wrap gap-5 text-lg">
-                <p className="flex items-center gap-2"> {" "}<BiInfoCircle /> Created at {formatDate(createdAt)} </p>
-                <p className="flex items-center gap-2"> {" "} <HiOutlineGlobeAlt /> English </p>
-              </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              {!loaded ? (
+                <span className="skeleton h-14 w-64" />
+              ) : loaded.isEnrolled ? (
+                <Button to={`/view-course/${courseId}`} size="lg">Continue learning</Button>
+              ) : loaded.isOwner ? (
+                <Button to={`/dashboard/edit-course/${courseId}`} size="lg">Edit this course</Button>
+              ) : (
+                <>
+                  <span className="mr-2 font-display text-4xl font-bold text-richblack-5">{formatPrice(course.price)}</span>
+                  <Button size="lg" busy={busy} onClick={() => checkout([courseId])}>{course.price > 0 ? "Buy now" : "Enroll for free"}</Button>
+                  {course.price > 0 && (inCart ? <Button to="/cart" size="lg" variant="secondary">Go to cart</Button> : <Button size="lg" variant="secondary" onClick={add}>Add to cart</Button>)}
+                </>
+              )}
             </div>
-
-            <div className="flex w-full flex-col gap-4 border-y border-y-richblack-500 py-4 lg:hidden">
-              <p className="space-x-3 pb-4 text-3xl font-semibold text-richblack-5"> Rs. {price} </p>
-              <button className="yellowButton" onClick={handleBuyCourse}> Buy Now </button>
-              <button className="blackButton">Add to Cart</button>
-            </div>
-
-          </div>
-
-          {/* Courses Card */}
-          <div className="right-[1rem] top-[60px] mx-auto hidden min-h-[600px] w-1/3 max-w-[410px] translate-y-24 md:translate-y-0 lg:absolute  lg:block">
-            <CourseDetailsCard course = {response?.data?.courseDetails} setConfirmationModal={setConfirmationModal} handleBuyCourse={handleBuyCourse} />
-          </div>
-
-        </div>
-
-      </div>
-
-      <div className="mx-auto box-content px-4 text-start text-richblack-5 lg:w-[1260px]">
-        <div className="mx-auto max-w-maxContentTab lg:mx-0 xl:max-w-[810px]">
-
-          {/* What will you learn section */}
-          <div className="my-8 border border-richblack-600 p-8">
-            <p className="text-3xl font-semibold">What you'll learn</p>
-            <div className="mt-5">
-              {/* <ReactMarkdown>{whatYouWillLearn}</ReactMarkdown> */}
-              <p className='font-medium text-base text-[#C5C7D4] ' >{whatYouWillLearn}</p>
-            </div>
-          </div>
-
-          {/* Course Content Section */}
-          <div className="max-w-[830px] ">
-
-            <div className="flex flex-col gap-3">
-              <p className="text-[28px] font-semibold">Course Content</p>
-              <div className="flex flex-wrap justify-between gap-2">
-
-                <div className="flex gap-2">
-                  <span> {courseContent.length} {`section(s)`} </span>
-                  <span> {totalNoOfLectures} {`lecture(s)`} </span>
-                  <span>{response.data?.totalDuration} total length</span>
-                </div>
-
-                <div>
-                  <button className="text-yellow-25"  onClick={() => setIsActive([])}> Collapse all sections </button>
-                </div>
-
-              </div>
-            </div>
-
-            {/* Course Details Accordion */}
-            <div className="py-4">
-              { courseContent?.map((course, index) => (
-                 <CourseAccordionBar course={course} key = {index} isActive = {isActive} handleActive = {handleActive} />
-                                ))
-                }
-            </div>
-
-            {/* Author Details */}
-            <div className="mb-12 py-4">
-              <p className="text-[28px] font-semibold">Author</p>
-              <div className="flex items-center gap-4 py-4">
-                <img src = {instructor.image ? instructor.image : `https://api.dicebear.com/5.x/initials/svg?seed=${instructor.firstName} ${instructor.lastName}`}  alt="Author"  className="h-14 w-14 rounded-full object-cover" />
-                <p className="text-lg">{`${instructor.firstName} ${instructor.lastName}`}</p>
-              </div>
-              <p className="text-richblack-50">  {instructor?.additionalDetails?.about}  </p>
-            </div>
-            
+            <p className="mt-4 text-sm text-richblack-200">
+              {course.price > 0 && !loaded?.isEnrolled && "Refundable for 30 days, until half of it is done. "}
+              <button type="button" onClick={share} className="link">Copy link</button>
+            </p>
           </div>
         </div>
       </div>
 
-      <Footer />
+      {loaded && (
+        <div className="page grid animate-rise gap-12 py-12 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid gap-12">
+            <section>
+              <h2 className="text-3xl font-bold">What you will be able to do</h2>
+              <ul className="mt-4 grid gap-3 text-lg">
+                {toLines(course.whatYouWillLearn).map((line) => <li key={line} className="border-l-4 border-yellow-50 pl-4">{line}</li>)}
+              </ul>
+            </section>
+            <section>
+              <h2 className="text-3xl font-bold">Lessons</h2>
+              <p className="mb-4 mt-1">{plural(course.totalLectures, "lesson")}, {loaded.totalDuration} in total</p>
+              <Curriculum course={course} onPreview={() => setPreviewing(true)} />
+            </section>
+            <section>
+              <h2 className="text-3xl font-bold">Reviews</h2>
+              {course.ratingAndReviews.length === 0 ? (
+                <p className="mt-3">No reviews yet. Finish the course and write the first one.</p>
+              ) : (
+                <ul className="mt-5 grid gap-6">
+                  {course.ratingAndReviews.slice(0, 10).map((review) => (
+                    <li key={review._id} className="flex gap-4">
+                      <Avatar person={review.user} size={44} />
+                      <div>
+                        <p className="flex flex-wrap items-center gap-x-3 font-medium text-richblack-5">{fullName(review.user)} <Stars value={review.rating} /></p>
+                        <p className="mt-1">{review.review}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
-      {confirmationModal && <ConfirmationModal modalData = {confirmationModal} />}
+          <div className="grid content-start gap-10">
+            <section>
+              <h2 className="text-2xl font-bold">Your instructor</h2>
+              <div className="mt-4 flex items-center gap-4">
+                <Avatar person={course.instructor} size={56} />
+                <p className="text-lg font-semibold text-richblack-5">{fullName(course.instructor)}</p>
+              </div>
+              {course.instructor?.additionalDetails?.about && <p className="mt-3">{course.instructor.additionalDetails.about}</p>}
+            </section>
+            <section>
+              <h2 className="text-2xl font-bold">Before you start</h2>
+              <ul className="mt-3 grid list-disc gap-1.5 pl-5 marker:text-richblack-400">{course.instructions?.map((item) => <li key={item}>{item}</li>)}</ul>
+            </section>
+            <p className="text-sm text-richblack-200">Published {formatDate(course.createdAt)}</p>
+          </div>
+        </div>
+      )}
 
+      {previewing && (
+        <Modal title={preview.title} onClose={() => setPreviewing(false)} width="max-w-3xl">
+          <video src={preview.videoUrl} controls autoPlay playsInline className="aspect-video w-full rounded-md bg-richblack-900" />
+          <p className="mt-4">{preview.description}</p>
+        </Modal>
+      )}
+      {dialog}
     </>
-  
-)}
-
-
-export default CourseDetails
+  );
+}

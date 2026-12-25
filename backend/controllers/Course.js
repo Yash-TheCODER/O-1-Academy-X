@@ -27,7 +27,7 @@ exports.createCourse = asyncHandler(async (req, res) => {
   await requireCategory(req.body.category);
 
   const image = await uploadToCloudinary(thumbnail, { type: "image" });
-  const course = await Course.create({ ...req.body, instructor: req.user.id, thumbnail: image.secure_url });
+  const course = await Course.create({ ...req.body, status: "Draft", instructor: req.user.id, thumbnail: image.secure_url });
 
   await User.updateOne({ _id: req.user.id }, { $addToSet: { courses: course._id } });
   await Category.updateOne({ _id: course.category }, { $addToSet: { courses: course._id } });
@@ -40,6 +40,10 @@ exports.editCourse = asyncHandler(async (req, res) => {
   const { courseId, ...updates } = req.body;
   const course = await requireOwnedCourse(courseId, req.user.id);
 
+  if (updates.status === "Published" && course.status !== "Published") {
+    const empty = await Section.exists({ _id: { $in: course.courseContent }, subSection: { $size: 0 } });
+    if (!course.courseContent.length || empty) throw new ApiError(400, "Add at least one lecture to every section before you publish");
+  }
   if (updates.category && String(course.category) !== updates.category) {
     await requireCategory(updates.category);
     await Category.updateOne({ _id: course.category }, { $pull: { courses: course._id } });

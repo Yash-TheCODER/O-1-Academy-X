@@ -1,3 +1,135 @@
+/* Inter keeps the rupee sign in an extended set of 85 kB. These files hold only that sign.
+   JetBrains Mono has none at all, so it borrows the one from Inter. */
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  src: url("./assets/fonts/inter-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-weight: 200 800;
+  src: url("./assets/fonts/bricolage-grotesque-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-weight: 100 800;
+  src: url("./assets/fonts/inter-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    scrollbar-color: #424854 transparent;
+  }
+
+  body {
+    @apply bg-richblack-900 font-sans text-richblack-50 antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply font-display text-richblack-5;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-yellow-50;
+  }
+
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 8 20 / 0.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-maxContent px-4 sm:px-6;
+  }
+  .panel {
+    @apply rounded-lg border border-richblack-700 bg-richblack-800;
+  }
+  .field {
+    @apply w-full rounded-md border border-richblack-600 bg-richblack-800 px-3 py-2.5 text-richblack-5 placeholder:text-richblack-300 focus:border-yellow-50 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-pink-100;
+  }
+  .link {
+    @apply font-medium text-yellow-50 underline decoration-yellow-50/40 underline-offset-4 hover:decoration-yellow-50;
+  }
+  .loader {
+    @apply h-10 w-10 animate-spin rounded-full border-4 border-richblack-700 border-t-yellow-50;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-md bg-richblack-700;
+  }
+}
+
+/* Sections rise into place as they are scrolled to. This runs off the main thread, and
+   browsers without scroll-driven animations simply show the section. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes reveal {
+    from {
+      opacity: 0.2;
+      transform: translateY(2.5rem);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+/* Course covers grow from the card into the course page, and catalog cards slide to
+   their new place when the order changes. */
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The certificate prints on its own, on one landscape page. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body {
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

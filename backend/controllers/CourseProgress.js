@@ -14,7 +14,7 @@ exports.updateCourseProgress = asyncHandler(async (req, res) => {
   const progress = await CourseProgress.findOneAndUpdate(
     { courseID: courseId, userId: req.user.id },
     { $addToSet: { completedVideos: subsectionId } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!progress) throw new ApiError(403, "Enroll in this course to track progress");
 

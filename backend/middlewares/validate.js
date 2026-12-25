@@ -94,7 +94,7 @@ const schemas = {
     limit: z.coerce.number().int().min(1).max(50).catch(12),
   }),
   courseId: z.object({ courseId: id }),
-  createCourse: z.object({ ...course, status: status.catch("Draft") }),
+  createCourse: z.object(course),
   editCourse: z.object({ ...course, status }).partial().extend({ courseId: id }),
   createSection: z.object({ courseId: id, sectionName: text("Section name", 120) }),
   updateSection: z.object({ courseId: id, sectionId: id, sectionName: text("Section name", 120) }),

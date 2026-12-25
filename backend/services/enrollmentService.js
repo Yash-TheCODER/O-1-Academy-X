@@ -10,7 +10,7 @@ const enroll = async (userId, courseId) => {
   const progress = await CourseProgress.findOneAndUpdate(
     { courseID: courseId, userId },
     { $setOnInsert: { completedVideos: [] } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   );
   await Course.updateOne({ _id: courseId }, { $addToSet: { studentsEnrolled: userId } });
   await User.updateOne({ _id: userId }, { $addToSet: { courses: courseId, courseProgress: progress._id } });
@@ -38,7 +38,7 @@ exports.completeOrder = async (order, paymentId) => {
   const justPaid = await Order.findOneAndUpdate(
     { _id: order._id, status: "created" },
     { status: "paid", razorpayPaymentId: paymentId, paidAt },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!justPaid) return;
 

@@ -1,0 +1,26 @@
+# Render blueprint for the API. In the dashboard: New > Blueprint, then fill in the
+# values marked sync: false. An existing service can stay as it is.
+services:
+  - type: web
+    name: o1-academy-x-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: MONGODB_URL, sync: false }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: BREVO_API_KEY, sync: false }
+      - { key: BREVO_SENDER_EMAIL, sync: false }
+      - { key: CONTACT_INBOX, sync: false }
+      - { key: CLOUD_NAME, sync: false }
+      - { key: API_KEY, sync: false }
+      - { key: API_SECRET, sync: false }
+      - { key: FOLDER_NAME, value: academy }
+      - { key: RAZORPAY_KEY, sync: false }
+      - { key: RAZORPAY_SECRET, sync: false }
+      - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
