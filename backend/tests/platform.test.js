@@ -1,7 +1,8 @@
 const { describe, test, before, after, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+const { createHmac } = require("node:crypto");
 const { api, connect, disconnect, reset, createUser } = require("./helpers");
-const { createMemoryStore, createPlatform, playHistory, isBalanced } = require("../core/index.mjs");
+const { createMemoryStore, createPlatform, draftEvidence, playHistory, isBalanced } = require("../core/index.mjs");
 const { createMongoStore } = require("../platform/mongoStore");
 const { PayEvent, PayView, ApiKey, AssistantCall } = require("../platform/models");
 
@@ -161,6 +162,18 @@ for (const [name, createStore] of [["memory", createMemoryStore], ["mongo", crea
       assert.deepEqual([(await delivery()).status, (await delivery()).attempts.map(({ status }) => status)], ["delivered", [503, 503, 200]]);
     });
 
+    test("webhooks are signed, and a receiver can check them", async () => {
+      const { id } = await pay();
+      const [delivery] = (await platform.getPayment(M, id)).deliveries;
+      const { secret, header, body } = await platform.signedRequest(M, delivery.id);
+      const [time, signature] = header.split(",").map((part) => part.split("=")[1]);
+      const expected = createHmac("sha256", secret).update(`${time}.${body}`).digest("hex");
+      assert.equal(signature, expected);
+      assert.equal(JSON.parse(body).payment.id, id);
+      assert.equal((await platform.signedRequest(M, delivery.id)).secret, secret, "the secret stays the same");
+      await assert.rejects(platform.signedRequest("merchant-2", delivery.id), { code: "not_found" });
+    });
+
     test("a crash after the events are saved is repaired: journal, webhook and view", async () => {
       const { postJournal, addDelivery, savePayment } = store;
       const crash = async () => { throw new Error("server stopped"); };
@@ -219,6 +232,21 @@ test("a payment view can be rebuilt from its events", async () => {
   await platform.rebuild(M, payment.id);
   assert.deepEqual((await platform.listPayments(M)).payments[0], payment);
   assert.equal((await platform.ledger(M)).total, 1, "rebuilding must not record the money twice");
+});
+
+test("the sample day is complete at any hour: two lost payments, and an open dispute that can be won", async () => {
+  const day = Date.parse("2026-12-25T00:00:00Z");
+  await Promise.all(Array.from({ length: 24 }, async (_, hour) => {
+    const store = createMemoryStore();
+    const end = day + hour * 3600_000;
+    await playHistory({ createPlatform, store, merchantId: M, end });
+    const platform = createPlatform({ store, now: () => end });
+    const open = (await platform.listDisputes(M)).filter(({ dispute }) => dispute.status === "open");
+    assert.equal(open.length, 1, `hour ${hour}`);
+    assert.deepEqual(draftEvidence({ payment: open[0] }).missing, [], `hour ${hour}`);
+    assert.equal((await platform.reconcile(M, { stuckAfter: 0 })).captured.length, 2, `hour ${hour}`);
+    assert.ok((await platform.ledger(M)).balanced, `hour ${hour}`);
+  }));
 });
 
 test("API: keys are shown once, stored hashed, and work for payments", async () => {

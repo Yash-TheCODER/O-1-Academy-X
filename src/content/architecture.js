@@ -77,6 +77,7 @@ export const AI_STEPS = [
 
 export const NOT_REAL = [
   "The banks are simulated. They answer at once, so the speed measured here is our own work, not a bank's.",
+  "The shop that receives webhooks is simulated too. Messages are stored, signed and sent again, but they do not leave this site.",
   "No real money moves. Moving it in India needs a payment aggregator licence from the RBI, an escrow account and a PCI audit.",
   "The numbers come from one machine. Nobody has run this at 1,000 a second, and the plan above is a plan.",
   "Reconciliation starts when you press the button. In production it would run every few minutes, from files the banks send.",

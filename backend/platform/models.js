@@ -25,7 +25,7 @@ const PayDelivery = define(
   { paymentId: String, event: String, status: String, attempts: [Mixed], nextAt: Number, createdAt: String },
   [[{ nextAt: 1 }, { partialFilterExpression: { nextAt: { $type: "number" } } }], [{ merchantId: 1, createdAt: -1 }], [{ paymentId: 1 }]]
 );
-const PayConfig = define("PayConfig", { strategy: String, down: { type: [String], default: undefined }, breakers: Mixed, risk: Mixed, endpointUp: Boolean });
+const PayConfig = define("PayConfig", { strategy: String, down: { type: [String], default: undefined }, breakers: Mixed, risk: Mixed, endpointUp: Boolean, webhookSecret: String });
 const PaySettlement = define("PaySettlement", { amount: Number, received: Number, payments: Number, at: String }, [[{ merchantId: 1, at: -1 }]]);
 const PayReconciliation = define("PayReconciliation", { at: String, matched: Number, captured: [Mixed], failed: [Mixed], mismatched: [Mixed] }, [[{ merchantId: 1, at: -1 }]]);
 // Stands in for the banks' own databases.

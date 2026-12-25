@@ -49,6 +49,7 @@ exports.reconcile = send((req) => platform.reconcile(req.merchantId, { stuckAfte
 exports.listReconciliations = send((req) => platform.listReconciliations(req.merchantId));
 exports.listDeliveries = send((req) => platform.listDeliveries(req.merchantId, req.query));
 exports.replayDelivery = send((req) => platform.replayDelivery(req.merchantId, req.params.id));
+exports.signedRequest = send((req) => platform.signedRequest(req.merchantId, req.params.id));
 
 exports.explain = send(async (req) => assistant.explain(req.merchantId, await details(req)));
 exports.evidence = send(async (req) => {

@@ -23,6 +23,7 @@ router.route("/reconciliations").get(api.listReconciliations).post(api.reconcile
 router.route("/settings").get(api.settings).patch(validate(schemas.platformSettings), api.updateSettings);
 router.get("/webhooks", validate(schemas.pageQuery, "query"), api.listDeliveries);
 router.post("/webhooks/:id/replay", api.replayDelivery);
+router.get("/webhooks/:id/request", api.signedRequest);
 
 router.post("/payments/:id/explain", assistantLimiter, api.explain);
 router.post("/payments/:id/dispute/draft", assistantLimiter, api.evidence);

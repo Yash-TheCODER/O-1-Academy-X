@@ -30,7 +30,9 @@ const EXAMPLES = [
   { title: "Refund part of it", text: "Amounts are in paise. A refund larger than what is left is refused.", code: (key) => `curl -X POST ${API}/platform/payments/PAYMENT_ID/refunds \\\n  -H "Authorization: Bearer ${key}" \\\n  -H "Content-Type: application/json" \\\n  -d '{ "amount": 50000, "reason": "Cancelled one seat" }'` },
   {
     title: "Check a webhook", text: "Compare signatures on the raw body, and refuse messages older than five minutes.",
-    code: () => `const [time, signature] = parse(request.headers["nodal-signature"]);
+    code: () => `// Nodal-Signature: t=1766650000,v1=5f2c...
+const [time, signature] = request.headers["nodal-signature"]
+  .split(",").map((part) => part.split("=")[1]);
 const expected = createHmac("sha256", secret)
   .update(\`\${time}.\${rawBody}\`)
   .digest("hex");

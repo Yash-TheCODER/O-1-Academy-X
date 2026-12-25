@@ -63,6 +63,7 @@ const ROUTES = {
   updateSettings: (body) => ["PATCH", "/settings", { body }],
   listDeliveries: (query) => ["GET", "/webhooks", { params: clean(query) }],
   replayDelivery: (id) => ["POST", `/webhooks/${id}/replay`],
+  signedRequest: (id) => ["GET", `/webhooks/${id}/request`],
   explain: (id) => ["POST", `/payments/${id}/explain`],
   draftEvidence: (id) => ["POST", `/payments/${id}/dispute/draft`],
   ask: (question) => ["POST", "/assistant", { body: { question } }],
@@ -88,7 +89,7 @@ const subscribe = (listener) => {
   return () => listeners.delete(listener);
 };
 
-const READS = new Set(["overview", "listPayments", "getPayment", "listDisputes", "ledger", "statement", "listSettlements", "listReconciliations", "settings", "listDeliveries", "explain", "draftEvidence", "ask", "listKeys"]);
+const READS = new Set(["overview", "listPayments", "getPayment", "listDisputes", "ledger", "statement", "listSettlements", "listReconciliations", "settings", "listDeliveries", "signedRequest", "explain", "draftEvidence", "ask", "listKeys"]);
 const TOUR_STEPS = { reconcile: "reconcile", settle: "settle", answerDispute: "dispute", ask: "ask" };
 
 export const call = async (name, ...args) => {

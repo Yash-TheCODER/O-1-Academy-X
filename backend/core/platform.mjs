@@ -301,13 +301,15 @@ export function createPlatform({ store, now = Date.now, random = Math.random, ne
       await store.saveDelivery({ ...next, attempts: [...delivery.attempts, next.attempts.at(-1)] });
       return next;
     },
-    async signedRequest(merchantId, id, secret) {
+    // The exact request a receiver gets. The secret is made the first time it is needed.
+    async signedRequest(merchantId, id) {
       const delivery = await store.getDelivery(merchantId, id);
       if (!delivery) throw new DomainError("not_found", "We could not find that delivery", 404);
-      const { payment } = await platform.getPayment(merchantId, delivery.paymentId);
+      if (!(await getConfig(merchantId)).webhookSecret) await store.saveConfig(merchantId, { webhookSecret: newId("whsec") });
+      const [{ webhookSecret: secret }, payment] = await Promise.all([getConfig(merchantId), load(merchantId, delivery.paymentId)]);
       const body = JSON.stringify({ id: delivery.id, event: delivery.event, payment: { id: payment.id, amount: payment.amount, status: payment.status } });
-      const timestamp = Math.floor(new Date(delivery.createdAt).getTime() / 1000);
-      return { body, timestamp, signature: await sign(secret, timestamp, body) };
+      const timestamp = Math.floor(now() / 1000);
+      return { secret, body, header: `t=${timestamp},v1=${await sign(secret, timestamp, body)}` };
     },
 
     // Finds payments whose events were saved but whose journal, webhooks or view were not, because

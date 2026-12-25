@@ -83,6 +83,14 @@ test("a visitor can buy a course, and the payment shows up in the console", asyn
   expect(payments.map(({ status }) => status)).toEqual(["captured", "failed"]);
 });
 
+test("a webhook shows the signed request", async () => {
+  const user = userEvent.setup();
+  open("/console/webhooks");
+  await user.click((await (await main()).findAllByRole("button", { name: "See request" }))[0]);
+  const dialog = within(await screen.findByRole("dialog"));
+  expect(await dialog.findByText(/Nodal-Signature: t=\d+,v1=[0-9a-f]{64}/)).toBeInTheDocument();
+});
+
 test("teaching and admin pages need a real account", async () => {
   const router = open("/dashboard/finance");
   await waitFor(() => expect(router.state.location.pathname).toBe("/login"));

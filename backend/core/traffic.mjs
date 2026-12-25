@@ -67,7 +67,9 @@ export async function playHistory({ createPlatform, store, merchantId, end }) {
   await platform.openDispute(merchantId, lost, "not_as_described");
   await platform.answerDispute(merchantId, lost, { items: ["receipt"], summary: "" });
   await platform.decideDispute(merchantId, lost);
-  await platform.openDispute(merchantId, at(0.4).id, "not_recognised");
+  // Left open for the visitor. A card, because its OTP is evidence that can win this one.
+  const open = captured.slice(Math.floor(captured.length * 0.35), Math.floor(captured.length * 0.55)).find(({ method }) => method === "card") ?? at(0.4);
+  await platform.openDispute(merchantId, open.id, "not_recognised");
 
   clock = end - 0.3 * HOUR;
   for (const [name, email, rupees] of [["Nikhil Jain", "nikhil.jain@example.com", 2499], ["Sneha Pillai", "sneha.pillai@example.com", 11999]]) {
