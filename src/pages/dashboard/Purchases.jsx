@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
+import { forgetCourses } from "../../components/course/coursePreview";
 import ReportProblem from "../../components/finance/ReportProblem";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import PageHeading from "../../components/ui/PageHeading";
@@ -23,6 +24,7 @@ export default function Purchases() {
   const [refund, busy] = useAction(async () => {
     const { message } = await api.post("/payment/refund", { orderId: refunding.order._id, courseId: refunding.item.course._id });
     toast.success(message);
+    forgetCourses();
     setRefunding(null);
     request.reload();
   });

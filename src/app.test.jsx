@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -107,6 +107,16 @@ test("the finance team can draft a reply and decide a dispute", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(await screen.findByText("Refunded")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "The books balance" })).toBeInTheDocument();
+});
+
+test("a course page asks again after someone logs in, because they may own the course", async () => {
+  serverWith("getCourseDetails", { courseDetails: oldCourse, totalDuration: "12s", isEnrolled: false });
+  open("/courses/owned");
+  expect(await (await main()).findByRole("button", { name: "Buy now" })).toBeInTheDocument();
+  serverWith("getCourseDetails", { courseDetails: oldCourse, totalDuration: "12s", isEnrolled: true });
+  act(() => store.dispatch(setToken("a-token")));
+  expect(await screen.findByRole("link", { name: "Continue learning" })).toBeInTheDocument();
+  vi.unstubAllGlobals();
 });
 
 test("a course page survives an old server that leaves fields out", async () => {

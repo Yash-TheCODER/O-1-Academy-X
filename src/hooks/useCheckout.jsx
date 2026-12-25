@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { forgetCourses } from "../components/course/coursePreview";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import { confirmPayment, createOrder, openRazorpay } from "../services/checkout";
@@ -23,6 +24,7 @@ export function useCheckout() {
 
   const finish = (courseIds) => {
     attempt.current = {};
+    forgetCourses();
     setStep(null);
     courseIds.forEach((id) => dispatch(removeFromCart(id)));
     toast.success(courseIds.length > 1 ? "You're enrolled in all of them" : "You're enrolled");
