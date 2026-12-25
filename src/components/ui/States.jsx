@@ -17,7 +17,7 @@ function SlowNotice() {
   if (!slow || isGuest) return null;
   return (
     <div role="status" className="panel mx-auto mt-8 max-w-lg animate-rise p-5 text-center">
-      <p className="font-semibold text-richblack-5">The course server is waking up</p>
+      <p className="font-semibold text-ink">The course server is waking up</p>
       <p className="mt-1 text-sm">It sleeps when nobody is around, and starting can take a minute. Guest mode is ready right now.</p>
       <Button to="/guest" size="sm" className="mt-4">Explore as a guest</Button>
     </div>

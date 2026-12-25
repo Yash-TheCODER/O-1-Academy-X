@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
+import ReportProblem from "../../components/finance/ReportProblem";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import PageHeading from "../../components/ui/PageHeading";
 import { EmptyState, RequestState } from "../../components/ui/States";
@@ -18,6 +19,7 @@ export default function Purchases() {
   usePageTitle("Purchases");
   const request = useRequest(() => api.get("/payment/history"));
   const [refunding, setRefunding] = useState(null);
+  const [reporting, setReporting] = useState(null);
   const [refund, busy] = useAction(async () => {
     const { message } = await api.post("/payment/refund", { orderId: refunding.order._id, courseId: refunding.item.course._id });
     toast.success(message);
@@ -36,24 +38,32 @@ export default function Purchases() {
             <ul className="grid gap-5">
               {data.map((order) => (
                 <li key={order._id} className="panel">
-                  <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-richblack-700 px-5 py-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-line px-5 py-3 text-sm">
                     <span>{formatDate(order.paidAt)}</span>
-                    {order.razorpayPaymentId && <span className="font-mono text-richblack-200">{order.razorpayPaymentId}</span>}
-                    <span className="font-semibold text-richblack-5">{order.amount ? formatPaise(order.amount) : "Free"}</span>
+                    {order.razorpayPaymentId && <span className="font-mono text-body">{order.razorpayPaymentId}</span>}
+                    <span className="font-semibold text-ink">{order.amount ? formatPaise(order.amount) : "Free"}</span>
                   </div>
-                  <ul className="divide-y divide-richblack-700 px-5">
+                  <ul className="divide-y divide-line px-5">
                     {order.items.map((item) => (
                       <li key={item.courseName} className="flex flex-wrap items-center gap-4 py-4">
                         {item.course?.thumbnail && <img src={imageUrl(item.course.thumbnail, 200)} alt="" className="aspect-video w-20 rounded object-cover" />}
-                        <span className="flex-1 font-medium text-richblack-5">{item.courseName}</span>
+                        <span className="flex-1 font-medium text-ink">{item.courseName}</span>
                         {item.refundedAt ? (
                           <span className="text-sm">Refunded on {formatDate(item.refundedAt)}</span>
                         ) : (
                           <>
                             <span className="font-mono">{item.price ? formatPaise(item.price) : "Free"}</span>
-                            {item.course && canRefund(order, item) && <Button variant="secondary" size="sm" onClick={() => setRefunding({ order, item })}>Get a refund</Button>}
+                            {item.dispute?.status === "open" || item.dispute?.status === "refunding" ? (
+                              <span className="text-sm">We are looking into it</span>
+                            ) : item.course && item.price > 0 && !item.dispute && (
+                              <span className="flex flex-wrap gap-2">
+                                {canRefund(order, item) && <Button variant="secondary" size="sm" onClick={() => setRefunding({ order, item })}>Get a refund</Button>}
+                                <Button variant="ghost" size="sm" onClick={() => setReporting({ order, item })}>Report a problem</Button>
+                              </span>
+                            )}
                           </>
                         )}
+                        {item.dispute?.reply && <p className="w-full rounded-2xl bg-bg p-4 text-sm"><span className="font-medium text-ink">Our answer: </span>{item.dispute.reply}</p>}
                       </li>
                     ))}
                   </ul>
@@ -63,6 +73,7 @@ export default function Purchases() {
           )
         }
       </RequestState>
+      {reporting && <ReportProblem {...reporting} onClose={() => setReporting(null)} onDone={() => { setReporting(null); request.reload(); }} />}
       {refunding && (
         <ConfirmDialog title={`Refund ${refunding.item.courseName}?`} confirmLabel={`Refund ${formatPaise(refunding.item.price)}`} onConfirm={refund} busy={busy} onClose={() => setRefunding(null)}>
           You will lose access to the course and your progress in it. The money goes back to the way you paid.

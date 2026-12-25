@@ -13,8 +13,8 @@ const WIDE = 1024;
 function Ring({ share }) {
   return (
     <svg viewBox="0 0 36 36" className="h-6 w-6 -rotate-90" fill="none" strokeWidth="6" aria-hidden="true">
-      <circle cx="18" cy="18" r={RADIUS} className="stroke-richblack-500" />
-      <circle cx="18" cy="18" r={RADIUS} className="stroke-yellow-50 transition-all duration-700" strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - share)} />
+      <circle cx="18" cy="18" r={RADIUS} className="stroke-line" />
+      <circle cx="18" cy="18" r={RADIUS} className="stroke-accent transition-all duration-700" strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - share)} />
     </svg>
   );
 }
@@ -62,7 +62,7 @@ export default function GuestChecklist() {
   return (
     <div ref={root} className="relative">
       <button type="button" aria-expanded={checklistOpen} onClick={() => dispatch(setChecklistOpen(!checklistOpen))}
-        className="flex min-h-9 items-center gap-2 rounded px-2 font-medium text-richblack-5 hover:bg-richblack-600">
+        className="flex min-h-9 items-center gap-2 rounded px-2 font-medium text-ink hover:bg-raised">
         <Ring share={tasks.length ? finished / tasks.length : 0} />
         <span className="max-w-[60vw] truncate">{next ? `Next: ${next.title}` : "Tour finished"}</span>
         <HiChevronDown className={`shrink-0 transition ${checklistOpen ? "rotate-180" : ""}`} />
@@ -78,15 +78,15 @@ export default function GuestChecklist() {
               return (
                 <li key={task.id}>
                   <Row {...(task.to && { to: task.to })} {...(task.switchTo && { type: "button", onClick: () => switchRole(task) })}
-                    className={`flex w-full gap-3 rounded-md p-2.5 text-left ${task.to || task.switchTo ? "hover:bg-richblack-700" : ""}`}>
-                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${isDone ? "bg-caribbeangreen-100 text-richblack-900" : task === next ? "border-2 border-yellow-50" : "border-2 border-richblack-500"}`}>
+                    className={`flex w-full gap-3 rounded-xl p-2.5 text-left ${task.to || task.switchTo ? "hover:bg-raised" : ""}`}>
+                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${isDone ? "bg-good text-on-accent" : task === next ? "border-2 border-accent" : "border-2 border-line"}`}>
                       {isDone && <HiCheck />}
                     </span>
                     <span>
-                      <span className={`block font-medium ${isDone ? "text-richblack-300" : "text-richblack-5"}`}>
+                      <span className={`block font-medium ${isDone ? "text-muted" : "text-ink"}`}>
                         {task.title}{isDone && <span className="sr-only"> (done)</span>}
                       </span>
-                      {!isDone && <span className="block text-richblack-200">{task.hint}</span>}
+                      {!isDone && <span className="block text-body">{task.hint}</span>}
                     </span>
                   </Row>
                 </li>

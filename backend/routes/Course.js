@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const {
-  createCourse, getAllCourses, getCourseDetails, getFullCourseDetails, editCourse, getInstructorCourses, deleteCourse,
+  createCourse, getAllCourses, getCourseDetails, getFullCourseDetails, editCourse, getInstructorCourses, deleteCourse, askLesson,
 } = require("../controllers/Course");
 const { showAllCategories, createCategory } = require("../controllers/Category");
 const { createSection, updateSection, deleteSection } = require("../controllers/Section");
@@ -8,6 +8,7 @@ const { createSubSection, updateSubSection, deleteSubSection } = require("../con
 const { createRating, getAllRating } = require("../controllers/RatingAndReview");
 const { updateCourseProgress } = require("../controllers/CourseProgress");
 const { auth, optionalAuth, isInstructor, isStudent, isAdmin } = require("../middlewares/auth");
+const { assistantLimiter } = require("../middlewares/rateLimiters");
 const { upload } = require("../middlewares/upload");
 const { validate, schemas } = require("../middlewares/validate");
 
@@ -20,6 +21,7 @@ router.get("/getReviews", getAllRating);
 // Students
 router.post("/getFullCourseDetails", auth, validate(schemas.courseId), getFullCourseDetails);
 router.post("/updateCourseProgress", auth, isStudent, validate(schemas.progress), updateCourseProgress);
+router.post("/askLesson", auth, assistantLimiter, validate(schemas.askLesson), askLesson);
 router.post("/createRating", auth, isStudent, validate(schemas.rating), createRating);
 
 // Instructors. Each controller also checks that the course belongs to the caller.

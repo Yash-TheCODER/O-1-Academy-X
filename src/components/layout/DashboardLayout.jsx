@@ -24,11 +24,11 @@ export default function DashboardLayout() {
   const { user } = useSelector((state) => state.profile);
   return (
     <div className="page flex w-full flex-1 flex-col gap-6 pb-20 md:flex-row md:gap-10">
-      <nav aria-label="Dashboard" className="no-print -mx-4 overflow-x-auto border-b border-richblack-700 px-4 scrollbar-none md:mx-0 md:overflow-visible md:w-48 md:shrink-0 md:border-b-0 md:px-0 md:pt-10">
+      <nav aria-label="Dashboard" className="no-print -mx-4 overflow-x-auto border-b border-line px-4 scrollbar-none md:mx-0 md:overflow-visible md:w-48 md:shrink-0 md:border-b-0 md:px-0 md:pt-10">
         <ul className="flex gap-1 py-2 md:sticky md:top-32 md:flex-col">
           {LINKS[user.accountType].map(({ to, label, icon: Icon }) => (
             <li key={to}>
-              <NavLink to={to} className={({ isActive }) => `flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 font-medium transition ${isActive ? "bg-richblack-700 text-richblack-5" : "hover:bg-richblack-800 hover:text-richblack-5"}`}>
+              <NavLink to={to} className={({ isActive }) => `flex min-h-11 items-center gap-3 whitespace-nowrap rounded-xl px-3 font-medium transition ${isActive ? "bg-raised text-ink" : "hover:bg-surface hover:text-ink"}`}>
                 <Icon className="text-xl" /> {label}
               </NavLink>
             </li>

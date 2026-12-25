@@ -1,14 +1,17 @@
 const LedgerTransaction = require("../models/LedgerTransaction");
 const { splitPayment } = require("../utils/money");
 
-// Chart of accounts. Assets grow with debits. Everything else grows with credits.
+// Chart of accounts. Assets and costs grow with debits. Everything else grows with credits.
 const ACCOUNTS = {
   gateway: "gateway", // asset: money Razorpay has collected for us
   platformFees: "platform_fees", // income: our share of each sale
   payoutsPending: "payouts_pending", // liability: requested by instructors, not sent yet
+  gatewayFees: "gateway_fees", // cost: what Razorpay charges for each payment
+  gstOnFees: "gst_on_fees", // asset: tax on those fees, claimed back later
+  onHold: "disputes_on_hold", // liability: disputed money that belongs to nobody yet
   instructor: (id) => `instructor:${id}`, // liability: what we owe one instructor
 };
-const isAsset = (account) => account === ACCOUNTS.gateway;
+const growsWithDebits = (account) => [ACCOUNTS.gateway, ACCOUNTS.gatewayFees, ACCOUNTS.gstOnFees].includes(account);
 
 const REFUND_WINDOW_DAYS = 30;
 const refundCutoff = () => new Date(Date.now() - REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000);
@@ -59,6 +62,34 @@ const recordRefund = (order, item) =>
     purchasedAt: order.paidAt,
   });
 
+// Razorpay keeps its fee and the GST on it. The platform pays for this, not the instructor.
+const recordCharge = (order) =>
+  post({
+    type: "charge",
+    reference: `charge:${order._id}`,
+    entries: [debit(ACCOUNTS.gatewayFees, order.gatewayFee), debit(ACCOUNTS.gstOnFees, order.gatewayTax), credit(ACCOUNTS.gateway, order.gatewayFee + order.gatewayTax)],
+    memo: order.items.map(({ courseName }) => courseName).join(", "),
+    actor: "system",
+  });
+
+// A dispute takes the sale back out of both shares and puts it on hold. Refunding sends it to
+// the student, rejecting gives it back to the two shares.
+const disputeEntry = (step, entriesFor) => (dispute, order, actor) => {
+  const shares = purchaseEntries({ price: dispute.amount, instructor: dispute.instructor }).slice(1);
+  return post({
+    type: `dispute_${step}`,
+    reference: `dispute:${dispute._id}:${step}`,
+    entries: entriesFor(shares, dispute.amount),
+    memo: dispute.courseName,
+    actor: String(actor ?? dispute.decidedBy ?? dispute.user),
+    course: dispute.course,
+    purchasedAt: order.paidAt,
+  });
+};
+const recordDisputeOpened = disputeEntry("opened", (shares, amount) => [...shares.map(reverse), credit(ACCOUNTS.onHold, amount)]);
+const recordDisputeRefunded = disputeEntry("refunded", (shares, amount) => [debit(ACCOUNTS.onHold, amount), credit(ACCOUNTS.gateway, amount)]);
+const recordDisputeRejected = disputeEntry("rejected", (shares, amount) => [debit(ACCOUNTS.onHold, amount), ...shares]);
+
 const recordPayoutRequest = (payout) =>
   post({
     type: "payout_request",
@@ -101,7 +132,7 @@ const accountTotals = async (match = {}) => {
     account: _id,
     debits,
     credits,
-    balance: isAsset(_id) ? debits - credits : credits - debits,
+    balance: growsWithDebits(_id) ? debits - credits : credits - debits,
   }));
 };
 
@@ -128,5 +159,6 @@ const instructorBalance = async (instructorId) => {
 module.exports = {
   ACCOUNTS, REFUND_WINDOW_DAYS, refundCutoff,
   recordPurchase, recordRefund, recordPayoutRequest, recordPayoutPaid, recordPayoutRejected,
+  recordCharge, recordDisputeOpened, recordDisputeRefunded, recordDisputeRejected,
   trialBalance, instructorBalance,
 };

@@ -1,7 +1,7 @@
 import Button from "../components/ui/Button";
 import { usePageTitle } from "../hooks/usePageTitle";
 
-const SOURCE = "https://github.com/Yash-TheCODER/O-1-Academy-X/blob/main/";
+const SOURCE = `https://github.com/Yash-TheCODER/O-1-Academy-X/blob/${import.meta.env.REACT_APP_COMMIT || "main"}/`;
 
 const DECISIONS = [
   {
@@ -25,6 +25,16 @@ const DECISIONS = [
     file: "backend/services/refundService.js",
   },
   {
+    title: "Disputed money belongs to nobody",
+    text: "When a student reports a problem, the sale moves out of both shares and onto hold, so it cannot be paid out in the meantime. The finance team sees the facts and decides. One database rule allows a single dispute per purchase, and a refund can only leave once.",
+    file: "backend/services/disputeService.js",
+  },
+  {
+    title: "The assistant writes, a person decides",
+    text: "It answers questions from a lesson's own text and drafts replies to disputes. It gets facts from our records, never a name or an email, and it has no way to move money or change data. If Claude is slow, down or not set up, built-in rules answer instead.",
+    file: "backend/services/assistantService.js",
+  },
+  {
     title: "Nobody can withdraw the same money twice",
     text: "Earnings stay on hold until their refund window closes. A database rule allows one open payout per instructor, so two requests sent at the same moment cannot both succeed.",
     file: "backend/services/payoutService.js",
@@ -40,31 +50,43 @@ const STACK = [
   ["Front end", "React 18, Redux Toolkit, React Router, Tailwind CSS, Vite"],
   ["API", "Node.js, Express, Mongoose, Zod"],
   ["Data", "MongoDB, with a unique index behind every rule that money depends on"],
-  ["Services", "Razorpay for payments, Cloudinary for media, Brevo for email"],
+  ["Services", "Razorpay for payments, Cloudinary for media, Brevo for email, Claude for the assistant"],
   ["Tests", "Node's test runner against a real MongoDB, Vitest for the browser side"],
 ];
 
-const box = "grid content-center justify-items-center rounded-lg px-4 py-5 text-center font-semibold";
+const GROWTH = [
+  ["A few hundred students", "One API server and one database", "Nothing. The catalog is cached for a minute, lists are paged, and every query has an index."],
+  ["Tens of thousands", "Rate limits and the cache live in one server's memory", "They move to Redis. The API keeps no other state, so more servers can stand behind a load balancer. Emails and reconciliation go to a queue."],
+  ["Millions", "One database, and videos from one place", "Lists read from replicas. Balances use a nightly total plus today's entries. Videos stream in small parts from a CDN. The ledger is split by instructor, because every question about it names one."],
+];
+
+const LIMITS = [
+  "Payouts are approved here, but someone still sends the bank transfer by hand.",
+  "Disputes start on this site. Chargebacks that a bank opens with Razorpay are not connected yet.",
+  "The assistant has no memory between questions, and it only knows the lesson you are in.",
+];
+
+const box = "grid content-center justify-items-center rounded-2xl px-4 py-5 text-center font-semibold";
 
 function Architecture() {
   return (
     <figure className="reveal mt-14">
       <div className="grid items-stretch gap-3 md:grid-cols-[1fr_auto_1.3fr_auto_1.6fr] md:gap-4">
-        <div className={`${box} bg-yellow-50 text-richblack-900`}>Pages<span className="text-sm font-normal">Same code for everyone</span></div>
+        <div className={`${box} bg-accent-soft text-ink`}>Pages<span className="text-sm font-normal">Same code for everyone</span></div>
         <Arrow />
         <div className="grid gap-3">
-          <div className={`${box} bg-caribbeangreen-100 text-richblack-900`}>Sandbox API<span className="text-sm font-normal">Guests: runs in the browser</span></div>
-          <div className={`${box} bg-blue-50 text-richblack-900`}>Express API<span className="text-sm font-normal">Members: checks identity, input and ownership</span></div>
+          <div className={`${box} bg-info-soft text-ink`}>Sandbox API<span className="text-sm font-normal">Guests: runs in the browser</span></div>
+          <div className={`${box} bg-accent-soft text-ink`}>Express API<span className="text-sm font-normal">Members: checks identity, input and ownership</span></div>
         </div>
         <Arrow />
         <div className="grid gap-3">
-          <div className={`${box} border-2 border-dashed border-richblack-500 font-normal`}>This browser's storage</div>
+          <div className={`${box} border-2 border-dashed border-line font-normal`}>This browser's storage</div>
           <div className="grid grid-cols-2 gap-3">
-            {["MongoDB", "Razorpay", "Cloudinary", "Brevo"].map((name) => <div key={name} className={`${box} bg-richblack-700 py-3 text-richblack-5`}>{name}</div>)}
+            {["MongoDB", "Razorpay", "Cloudinary", "Claude"].map((name) => <div key={name} className={`${box} bg-raised py-3 text-ink`}>{name}</div>)}
           </div>
         </div>
       </div>
-      <figcaption className="mt-4 text-sm text-richblack-200">Where a request goes. Guests and members use the same pages, and only the last step differs.</figcaption>
+      <figcaption className="mt-4 text-sm text-body">Where a request goes. Guests and members use the same pages, and only the last step differs.</figcaption>
     </figure>
   );
 }
@@ -81,13 +103,13 @@ export default function About() {
   usePageTitle("How it's built");
   return (
     <div className="page w-full py-12 sm:py-20">
-      <h1 className="max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-8xl">Go ahead, look inside.</h1>
+      <h1 className="max-w-4xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Go ahead, look inside.</h1>
       <p className="mt-6 max-w-2xl text-xl">
         O(1) Academy X is a full-stack course platform by Yash Kumar Rastogi. The visible part is simple: watch, learn, get paid. This page is about the parts you cannot see.
       </p>
       <Architecture />
 
-      <div className="mt-20 divide-y divide-richblack-700 border-y border-richblack-700">
+      <div className="mt-20 divide-y divide-line border-y border-line">
         {DECISIONS.map(({ title, text, file }) => (
           <section key={title} className="reveal grid gap-3 py-8 md:grid-cols-2 md:gap-12 md:py-10">
             <h2 className="text-2xl font-bold sm:text-4xl">{title}</h2>
@@ -99,12 +121,30 @@ export default function About() {
         ))}
       </div>
 
+      <section className="mt-20">
+        <h2 className="text-4xl font-bold tracking-tight">What changes when more people come</h2>
+        <div className="panel mt-6 overflow-x-auto">
+          <table className="w-full min-w-[44rem] text-left">
+            <thead className="text-sm text-muted"><tr><th className="px-5 py-3 font-medium">Students</th><th className="px-3 font-medium">What gets tight</th><th className="px-5 font-medium">What we change</th></tr></thead>
+            <tbody className="divide-y divide-line border-t border-line">
+              {GROWTH.map(([size, limit, change]) => <tr key={size} className="align-top"><td className="px-5 py-4 font-semibold text-ink">{size}</td><td className="px-3 py-4">{limit}</td><td className="max-w-md px-5 py-4">{change}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-muted">The first row is what runs today. The other two are the plan, not something we have measured.</p>
+      </section>
+
       <section className="mt-20 grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-        <h2 className="text-4xl font-extrabold tracking-tight">Made with</h2>
+        <h2 className="text-4xl font-bold tracking-tight">Not done yet</h2>
+        <ul className="grid gap-3 text-lg">{LIMITS.map((text) => <li key={text} className="border-l-2 border-muted pl-4">{text}</li>)}</ul>
+      </section>
+
+      <section className="mt-20 grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+        <h2 className="text-4xl font-bold tracking-tight">Made with</h2>
         <dl className="grid gap-4">
           {STACK.map(([name, items]) => (
             <div key={name} className="grid gap-1 sm:grid-cols-[8rem_1fr]">
-              <dt className="font-semibold text-richblack-5">{name}</dt>
+              <dt className="font-semibold text-ink">{name}</dt>
               <dd>{items}</dd>
             </div>
           ))}

@@ -3,6 +3,7 @@ import Hero from "../components/home/Hero";
 import HowItWorks from "../components/home/HowItWorks";
 import MoneyFlow from "../components/home/MoneyFlow";
 import Button from "../components/ui/Button";
+import Illustration from "../components/ui/Illustration";
 import { RequestState } from "../components/ui/States";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
@@ -20,7 +21,7 @@ export default function Home() {
 
       <section className="page pt-20">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Popular right now</h2>
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Popular right now</h2>
           <Button to="/catalog" variant="secondary">All courses</Button>
         </div>
         <RequestState request={popular} skeleton={<div className={row}>{[1, 2, 3, 4].map((n) => <CourseCardSkeleton key={n} />)}</div>}>
@@ -31,10 +32,13 @@ export default function Home() {
       <HowItWorks />
       <MoneyFlow />
 
-      <section className="page grid justify-items-start gap-6 py-24 sm:py-32">
-        <h2 className="reveal max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">Go on, press all the buttons.</h2>
+      <section className="page grid items-center gap-10 py-24 sm:py-28 lg:grid-cols-2">
+        <Illustration name="student" className="rounded-3xl lg:order-2" />
+        <div className="grid justify-items-start gap-6">
+        <h2 className="reveal max-w-4xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Go on, press all the buttons.</h2>
         <p className="reveal max-w-xl text-lg">Guest mode is a full copy of the platform that lives in your browser. Buy courses, publish one, approve a payout. One click resets it.</p>
         <Button to="/guest" size="lg">Try it as a guest</Button>
+        </div>
       </section>
     </>
   );

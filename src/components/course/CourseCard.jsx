@@ -38,25 +38,25 @@ export default function CourseCard({ course }) {
 
   return (
     <Link to={path} viewTransition state={{ card: course }} onPointerEnter={startPreview} onPointerLeave={stopPreview}
-      className="group flex h-full flex-col rounded-lg outline-offset-4">
-      <div className="relative aspect-video overflow-hidden rounded-lg bg-richblack-700" style={{ viewTransitionName: opening ? "course-cover" : undefined }}>
+      className="group flex h-full flex-col rounded-2xl outline-offset-4">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-raised" style={{ viewTransitionName: opening ? "course-cover" : undefined }}>
         <img src={imageUrl(course.thumbnail, 640)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105" />
         {previewUrl && (
           <video src={previewUrl} muted playsInline loop autoPlay onPlaying={() => setPlaying(true)}
-            className={`absolute inset-0 h-full w-full bg-richblack-900 object-cover transition-opacity duration-300 ${playing ? "opacity-100" : "opacity-0"}`} />
+            className={`absolute inset-0 h-full w-full bg-bg object-cover transition-opacity duration-300 ${playing ? "opacity-100" : "opacity-0"}`} />
         )}
       </div>
-      <h3 className="mt-4 text-xl font-bold leading-tight group-hover:text-yellow-50">{course.courseName}</h3>
-      <p className="mt-1 text-sm text-richblack-200">{fullName(course.instructor)}</p>
+      <h3 className="mt-4 text-xl font-bold leading-tight group-hover:text-accent">{course.courseName}</h3>
+      <p className="mt-1 text-sm text-body">{fullName(course.instructor)}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {course.ratingCount > 0 ? (
-          <span className="flex items-center gap-1.5"><Stars value={course.averageRating} /> {course.averageRating.toFixed(1)}</span>
+          <span className="flex items-center gap-1.5"><Stars value={course.averageRating} /> {(course.averageRating ?? 0).toFixed(1)}</span>
         ) : (
-          <span className="text-richblack-200">No reviews yet</span>
+          <span className="text-body">No reviews yet</span>
         )}
-        {course.totalLectures > 0 && <span className="text-richblack-200">{plural(course.totalLectures, "lesson")}, {course.totalDuration}</span>}
+        {course.totalLectures > 0 && <span className="text-body">{plural(course.totalLectures, "lesson")}{course.level && `, ${course.level.toLowerCase()}`}</span>}
       </div>
-      <p className={`mt-auto pt-3 text-lg font-semibold ${course.price > 0 ? "text-richblack-5" : "text-caribbeangreen-100"}`}>{formatPrice(course.price)}</p>
+      <p className={`mt-auto pt-3 text-lg font-semibold ${course.price > 0 ? "text-ink" : "text-good"}`}>{formatPrice(course.price)}</p>
     </Link>
   );
 }

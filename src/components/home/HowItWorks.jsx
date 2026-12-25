@@ -39,11 +39,11 @@ export default function HowItWorks() {
   return (
     <section id="how-it-works" className="page py-20 lg:py-28">
       <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <h2 className="max-w-2xl text-4xl font-extrabold leading-none tracking-tight sm:text-6xl">One platform, three seats at the table.</h2>
-        <div role="group" aria-label="Show the platform as" className="flex w-fit rounded-lg bg-richblack-800 p-1">
+        <h2 className="max-w-2xl text-4xl font-bold leading-none tracking-tight sm:text-6xl">One platform, three seats at the table.</h2>
+        <div role="group" aria-label="Show the platform as" className="flex w-fit rounded-2xl bg-surface p-1">
           {Object.entries(TOUR).map(([key, { label }]) => (
             <button key={key} type="button" aria-pressed={role === key} onClick={() => choose(key)}
-              className={`min-h-11 rounded-md px-4 font-semibold transition ${role === key ? "bg-yellow-50 text-richblack-900" : "hover:text-richblack-5"}`}>
+              className={`min-h-11 rounded-xl px-4 font-semibold transition ${role === key ? "bg-accent text-on-accent" : "hover:text-ink"}`}>
               {label}
             </button>
           ))}
@@ -54,7 +54,7 @@ export default function HowItWorks() {
         <ol ref={list} className="grid gap-12 lg:gap-0 lg:pb-[12vh]">
           {steps.map(({ title, text, image }, i) => (
             <li key={title} data-step={i} className={`transition-opacity duration-300 lg:flex lg:min-h-[44vh] lg:flex-col lg:justify-center ${active === i ? "" : "lg:opacity-40"}`}>
-              <img src={image} alt="" loading="lazy" width="1200" height="750" className="mb-5 w-full rounded-lg border border-richblack-700 lg:hidden" />
+              <img src={image} alt="" loading="lazy" width="1200" height="750" className="mb-5 w-full rounded-2xl border border-line lg:hidden" />
               <h3 className="text-2xl font-bold sm:text-3xl">{title}</h3>
               <p className="mt-3 max-w-md text-lg">{text}</p>
             </li>
@@ -62,7 +62,7 @@ export default function HowItWorks() {
         </ol>
         <div className="hidden lg:block">
           <div className="sticky top-[calc(50vh-15rem)]">
-            <div className="relative aspect-[8/5] overflow-hidden rounded-xl border border-richblack-600 bg-richblack-800">
+            <div className="relative aspect-[8/5] overflow-hidden rounded-xl border border-line bg-surface">
               {steps.map(({ title, image }, i) => (
                 <img key={image} src={image} alt={`Screenshot: ${title}`} loading="lazy" width="1200" height="750" aria-hidden={active !== i}
                   className={`absolute inset-0 h-full w-full object-cover object-top transition duration-500 ${active === i ? "" : i < active ? "-translate-y-6 opacity-0" : "translate-y-6 opacity-0"}`} />

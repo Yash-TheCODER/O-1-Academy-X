@@ -1,5 +1,6 @@
 const CourseProgress = require("../models/CourseProgress");
 const Course = require("../models/Course");
+const Dispute = require("../models/Dispute");
 const Order = require("../models/Order");
 const Refund = require("../models/Refund");
 const Section = require("../models/Section");
@@ -10,15 +11,26 @@ const { unenroll } = require("./enrollmentService");
 
 const LOCK_MS = 2 * 60 * 1000;
 
-const progressShare = async (userId, courseId) => {
+const lessonProgress = async (userId, courseId) => {
   const [progress, course] = await Promise.all([
     CourseProgress.findOne({ userId, courseID: courseId }).lean(),
     Course.findById(courseId, "courseContent").lean(),
   ]);
   const sections = await Section.find({ _id: { $in: course?.courseContent ?? [] } }, "subSection").lean();
-  const total = sections.reduce((sum, section) => sum + section.subSection.length, 0);
-  return total ? (progress?.completedVideos.length ?? 0) / total : 0;
+  return { done: progress?.completedVideos.length ?? 0, total: sections.reduce((sum, section) => sum + section.subSection.length, 0) };
 };
+exports.lessonProgress = lessonProgress;
+
+// A paid course that this student bought and still has.
+const findPurchase = async (orderId, courseId, userId) => {
+  const order = await Order.findOne({ _id: orderId, user: userId, status: "paid" });
+  const item = order?.items.find(({ course }) => course.equals(courseId));
+  if (!item) throw new ApiError(404, "We could not find that purchase");
+  if (item.refundedAt) throw new ApiError(409, "This course was already refunded");
+  if (item.price === 0) throw new ApiError(400, "Free courses have nothing to refund");
+  return { order, item };
+};
+exports.findPurchase = findPurchase;
 
 // Only one request at a time may talk to Razorpay about a refund. A lock older than
 // two minutes belongs to a request that died, so the next one may take over.
@@ -46,15 +58,9 @@ const sendToGateway = async (order, refund) => {
   return match ?? payments.refund(order.razorpayPaymentId, { amount: refund.amount, notes: { refund: String(refund._id) } });
 };
 
-exports.refundCourse = async ({ orderId, courseId, userId }) => {
-  const order = await Order.findOne({ _id: orderId, user: userId, status: "paid" });
-  const item = order?.items.find(({ course }) => course.equals(courseId));
-  if (!item) throw new ApiError(404, "We could not find that purchase");
-  if (item.refundedAt) throw new ApiError(409, "This course was already refunded");
-  if (item.price === 0) throw new ApiError(400, "Free courses have nothing to refund");
-  if (order.paidAt < refundCutoff()) throw new ApiError(400, `Refunds are available for ${REFUND_WINDOW_DAYS} days after purchase`);
-  if ((await progressShare(userId, courseId)) >= 0.5) throw new ApiError(400, "Refunds are available until half of the course is done");
-
+// Sends the money for one course back, exactly once, and takes away access. A refund and a
+// dispute that the student wins both end here. They only differ in what the ledger says.
+exports.returnMoney = async (order, item, record) => {
   const refund = await claim(order, item);
   let gatewayRefund;
   try {
@@ -66,8 +72,19 @@ exports.refundCourse = async ({ orderId, courseId, userId }) => {
   }
 
   // The money is on its way back. Everything from here on can be repeated safely.
-  await recordRefund(order, item);
-  await unenroll(userId, courseId);
-  await Order.updateOne({ _id: order._id, "items.course": courseId }, { $set: { "items.$.refundedAt": new Date() } });
+  await record(order, item);
+  await unenroll(order.user, item.course);
+  await Order.updateOne({ _id: order._id, "items.course": item.course }, { $set: { "items.$.refundedAt": new Date() } });
   await Refund.updateOne({ _id: refund._id }, { status: "processed", razorpayRefundId: gatewayRefund.id });
+};
+
+exports.refundCourse = async ({ orderId, courseId, userId }) => {
+  const { order, item } = await findPurchase(orderId, courseId, userId);
+  if (order.paidAt < refundCutoff()) throw new ApiError(400, `Refunds are available for ${REFUND_WINDOW_DAYS} days after purchase`);
+  const { done, total } = await lessonProgress(userId, courseId);
+  if (total && done / total >= 0.5) throw new ApiError(400, "Refunds are available until half of the course is done");
+  if (await Dispute.exists({ order: orderId, course: courseId, status: { $in: ["open", "refunding"] } })) {
+    throw new ApiError(409, "We are already looking into this purchase");
+  }
+  await exports.returnMoney(order, item, recordRefund);
 };

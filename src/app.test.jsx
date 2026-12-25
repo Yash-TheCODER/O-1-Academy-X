@@ -2,9 +2,10 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { routes } from "./router";
 import { leaveGuestMode } from "./services/session";
+import { setToken } from "./slices/authSlice";
 import { store } from "./store";
 
 const open = (path) => {
@@ -28,17 +29,19 @@ test("home explains the platform even when the server is unreachable", async () 
   open("/");
   expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Learn it once. Recall it in O(1).");
   expect(screen.getByRole("heading", { name: /three seats/ })).toBeInTheDocument();
-  expect(await screen.findByRole("alert")).toHaveTextContent(/explore as a guest/i);
+  expect(await screen.findByRole("heading", { name: "Big-O from Scratch" })).toBeInTheDocument(); // the sample courses need no server
 });
 
 test("the home page ledger always balances", async () => {
   const user = userEvent.setup();
   open("/");
   await user.click(await screen.findByRole("button", { name: /Sell a/ }));
+  await user.click(screen.getByRole("button", { name: "Dispute it" }));
+  await user.click(screen.getByRole("button", { name: "The student is wrong" }));
   await user.click(screen.getByRole("button", { name: "Pay the instructor" }));
   const ledger = screen.getByRole("region", { name: "Ledger entries" });
   expect(within(ledger).getByText("Payout")).toBeInTheDocument();
-  expect(screen.getAllByText("₹900")).toHaveLength(2); // total debits and total credits
+  expect(screen.getAllByText("₹1,911.80")).toHaveLength(2); // total debits and total credits
 });
 
 test("private pages send visitors to log in, and offer guest mode there", async () => {
@@ -67,4 +70,44 @@ test("each role only reaches its own pages", async () => {
   expect(await screen.findByRole("heading", { name: "The books balance" })).toBeInTheDocument();
   await router.navigate("/dashboard/earnings");
   await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard/finance"));
+});
+
+test("a visitor can buy without a form: they go on as a guest and keep their cart", async () => {
+  const user = userEvent.setup();
+  const router = open("/courses/python");
+  await user.click(await (await main()).findByRole("button", { name: "Buy now" }));
+  await user.click(await screen.findByRole("button", { name: "Pay ₹199" }));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/dashboard/enrolled-courses"));
+  expect(await (await main()).findByRole("heading", { name: "Python, the Useful Parts" })).toBeInTheDocument();
+});
+
+test("the finance team can draft a reply and decide a dispute", async () => {
+  const user = userEvent.setup();
+  await enterAs(user, "Finance");
+  await user.click(await screen.findByRole("button", { name: "Decide" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("button", { name: "Draft a reply" }));
+  expect(await dialog.findByText("Suggestion: refund the student.")).toBeInTheDocument();
+  await user.click(dialog.getByRole("button", { name: "Refund the student" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(await screen.findByText("Refunded")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "The books balance" })).toBeInTheDocument();
+});
+
+// The live server still runs the first version of the API, which sends fewer fields. The
+// course page used to crash on that.
+test("a course page survives an old server that leaves fields out", async () => {
+  store.dispatch(setToken("a-token"));
+  const course = {
+    _id: "old", courseName: "C bootcamp class", courseDescription: "All basics of C", price: 499, thumbnail: "x.png", tag: ["c"], instructions: ["None"], whatYouWillLearn: "Basics",
+    instructor: { _id: "i", firstName: "Asha", lastName: "Rao", additionalDetails: { about: null } }, ratingAndReviews: [{ _id: "r", rating: 4, review: "Good" }], studentsEnrolled: ["a"], createdAt: "2024-07-01T00:00:00Z",
+    courseContent: [{ _id: "s", sectionName: "Start", subSection: [{ _id: "l", title: "Hello", timeDuration: "12.5", description: "First" }] }],
+  };
+  const reply = (body, status) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  vi.stubGlobal("fetch", vi.fn(async (url) =>
+    String(url).includes("getCourseDetails") ? reply({ success: true, data: { courseDetails: course, totalDuration: "12s" } }, 200) : reply({ success: false, message: "Not there" }, 404)));
+  open("/courses/old");
+  expect(await screen.findByRole("heading", { name: "C bootcamp class" })).toBeInTheDocument();
+  expect(screen.getByText(/1 lesson\./)).toBeInTheDocument();
+  vi.unstubAllGlobals();
 });

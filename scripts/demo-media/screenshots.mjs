@@ -15,7 +15,7 @@ const target = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..
 const work = await mkdtemp(path.join(os.tmpdir(), "tour-"));
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1000, height: 625 }, deviceScaleFactor: 1.4, reducedMotion: "reduce" });
+const context = await browser.newContext({ viewport: { width: 1000, height: 625 }, deviceScaleFactor: 1.4, reducedMotion: "reduce", colorScheme: "light" });
 const page = await context.newPage();
 
 const shoot = async (name, scrollTo) => {
@@ -37,7 +37,7 @@ const enter = async (role) => {
 
 await enter("Student");
 await page.goto(`${site}/catalog`);
-await page.getByText("10 courses").waitFor();
+await page.getByText("13 courses").waitFor();
 await shoot("catalog", page.getByPlaceholder(/Search by topic/));
 for (const course of ["payments", "hash-maps"]) {
   await page.goto(`${site}/courses/${course}`);
@@ -55,6 +55,9 @@ await page.locator("video").evaluate(async (video) => {
   await new Promise((resolve) => video.addEventListener("seeked", resolve, { once: true }));
 });
 await shoot("player");
+await page.getByRole("button", { name: "Give me the key points" }).click();
+await page.getByText("Answered by built-in rules").waitFor();
+await shoot("helper", page.getByRole("heading", { name: /Stuck\?/ }));
 await page.goto(`${site}/view-course/big-o`);
 await page.getByRole("button", { name: "Finish the course" }).click();
 await page.waitForURL("**/certificate/**");
@@ -75,6 +78,12 @@ await page.goto(`${site}/dashboard/finance`);
 await page.getByRole("button", { name: "Run reconciliation", exact: true }).click();
 await page.getByText(/Found 1 missing/).waitFor();
 await shoot("reconcile", page.getByRole("heading", { name: "Reconciliation" }));
+
+await page.goto(`${site}/dashboard/finance`);
+await page.getByRole("button", { name: "Decide", exact: true }).click();
+await page.getByRole("button", { name: "Draft a reply" }).click();
+await page.getByText(/^Suggestion/).waitFor();
+await shoot("dispute");
 
 await browser.close();
 await rm(work, { recursive: true });

@@ -24,5 +24,5 @@ export default [
     },
   },
   { files: ["backend/**/*.js"], languageOptions: { sourceType: "commonjs", globals: globals.node } },
-  { files: ["scripts/**/*.mjs", "*.config.js"], languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly" } } },
+  { files: ["scripts/**/*.mjs", "*.config.js"], languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly", ImageData: "readonly" } } },
 ];

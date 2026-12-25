@@ -11,7 +11,8 @@ export const formatPaise = (paise) => exactRupees.format(paise / 100);
 export const formatDate = (date) =>
   date ? new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
 
-export const plural = (count, word) => `${count.toLocaleString("en-IN")} ${word}${count === 1 ? "" : "s"}`;
+// The count can be missing when an older server answers. Showing 0 beats breaking the page.
+export const plural = (count, word) => `${(count ?? 0).toLocaleString("en-IN")} ${word}${count === 1 ? "" : "s"}`;
 
 export const slugify = (name) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 

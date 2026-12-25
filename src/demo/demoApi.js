@@ -1,11 +1,12 @@
+import { adviseOnDispute, answerFromLesson } from "../../backend/shared/assistant.mjs";
 import { RequestError } from "../services/RequestError";
 import { guestToken } from "../slices/authSlice";
 import { ACCOUNT_TYPE, COURSE_STATUS } from "../utils/constants";
-import { fullName } from "../utils/format";
+import { formatPaise, fullName } from "../utils/format";
 import { readStored, writeStored } from "../utils/storage";
 import content from "./content.json";
 import {
-  createSampleBooks, instructorAccount, instructorBalance, MIN_PAYOUT, recordPayout, recordPurchase, recordRefund,
+  createSampleBooks, instructorAccount, instructorBalance, MIN_PAYOUT, recordCharge, recordDispute, recordPayout, recordPurchase, recordRefund,
   REFUND_WINDOW_DAYS, statementFor, trialBalance,
 } from "./demoLedger";
 import durations from "./durations.json";
@@ -14,11 +15,14 @@ import durations from "./durations.json";
 // same response shapes, so every page works for guests without knowing about guest mode.
 // Its data lives in localStorage and never reaches the server or other visitors.
 
-const STORAGE_KEY = "demo";
+const STORAGE_KEY = "demo-2"; // a new number when the shape of the data changes
 const FALLBACK_VIDEO = "/demo/lessons/big-o-3.mp4";
 const DAY = 24 * 60 * 60 * 1000;
 // New enrollments per month for the sample instructor. Adds up to her sample students.
-const SAMPLE_TREND = [38, 71, 96, 112, 124, 136];
+const SAMPLE_TREND = [50, 93, 126, 147, 162, 178];
+// Someone without an account who is only looking.
+const VISITOR = { _id: null, accountType: null };
+const DISPUTE_DAYS = 120;
 
 export const GUEST_USERS = {
   [ACCOUNT_TYPE.STUDENT]: {
@@ -42,6 +46,7 @@ function toPerson({ id, firstName, lastName }) {
 const createCourses = () => content.courses.map((course) => ({
   _id: course.id,
   courseName: course.name,
+  level: course.level,
   courseDescription: course.description,
   whatYouWillLearn: course.learn,
   price: course.price,
@@ -62,8 +67,8 @@ const createCourses = () => content.courses.map((course) => ({
   courseContent: course.sections.map((section, i) => ({
     _id: `${course.id}-section-${i + 1}`,
     sectionName: section.name,
-    subSection: section.lectures.map(({ id, title, description }) => ({
-      _id: id, title, description, videoUrl: `/demo/lessons/${id}.mp4`, timeDuration: `${durations[id]}`,
+    subSection: section.lectures.map(({ id, title, description, notes, quiz }) => ({
+      _id: id, title, description, notes, quiz, videoUrl: `/demo/lessons/${id}.mp4`, timeDuration: `${durations[id]}`,
     })),
   })),
 }));
@@ -88,7 +93,7 @@ const createDatabase = () => {
     },
     orders: [guestOrder],
     pendingOrders: {},
-    ...createSampleBooks(courses, people, guestOrder),
+    ...createSampleBooks(courses, people, guestOrder, Object.fromEntries(content.students.map((person) => [person.id, toPerson(person)]))),
   };
 };
 
@@ -135,6 +140,7 @@ const categoryOf = (id) => {
 const toCard = (course) => ({
   _id: course._id,
   courseName: course.courseName,
+  level: course.level,
   courseDescription: course.courseDescription,
   price: course.price,
   thumbnail: course.thumbnail,
@@ -169,8 +175,8 @@ const lockLectures = (course) => {
     ...course,
     courseContent: course.courseContent.map((section) => ({
       ...section,
-      subSection: section.subSection.map(({ videoUrl, ...lecture }) =>
-        lecture._id === first._id ? { ...lecture, isPreview: true, videoUrl } : { ...lecture, isPreview: false }
+      subSection: section.subSection.map(({ videoUrl, notes, quiz, ...lecture }) =>
+        lecture._id === first._id ? { ...lecture, isPreview: true, videoUrl, notes, quiz } : { ...lecture, isPreview: false }
       ),
     })),
   };
@@ -302,6 +308,14 @@ const routes = {
     return { data: { completedVideos: enrollment.completed } };
   },
 
+  "POST /course/askLesson": ({ body, user }) => {
+    const course = findCourse(body.courseId);
+    if (course.instructor !== user._id && !db.enrollments[course._id]) throw new RequestError("Enroll in this course to ask about it", 403);
+    const lecture = lecturesOf(course).find(({ _id }) => _id === body.lectureId);
+    if (!lecture) throw new RequestError("We could not find that lesson", 404);
+    return { data: { source: "rules", answer: answerFromLesson(body.question, lecture) } };
+  },
+
   "POST /course/createRating": ({ body, user }) => {
     const course = findCourse(body.courseId);
     if (!db.enrollments[course._id]) throw new RequestError("Enroll in this course to review it", 403);
@@ -413,13 +427,37 @@ const routes = {
     delete db.pendingOrders[body.razorpay_order_id];
     return {};
   },
-  "GET /payment/history": () => ({ data: db.orders }),
+  "GET /payment/history": () => ({
+    data: db.orders.map((order) => ({
+      ...order,
+      items: order.items.map((item) => ({ ...item, dispute: db.disputes.find((dispute) => dispute.order._id === order._id && dispute.course === item.course._id) })),
+    })),
+  }),
+  "POST /payment/dispute": ({ body, user }) => {
+    const order = db.orders.find(({ _id }) => _id === body.orderId);
+    const item = order?.items.find(({ course }) => course._id === body.courseId);
+    if (!item) throw new RequestError("We could not find that purchase", 404);
+    if (item.refundedAt) throw new RequestError("This course was already refunded", 409);
+    if (item.price === 0) throw new RequestError("Free courses have nothing to refund", 400);
+    if (db.disputes.some((dispute) => dispute.order._id === order._id && dispute.course === body.courseId)) throw new RequestError("You have already reported this purchase", 409);
+    if (Date.now() - new Date(order.paidAt) > DISPUTE_DAYS * DAY) throw new RequestError(`Problems can be reported for ${DISPUTE_DAYS} days after purchase`, 400);
+    const dispute = {
+      _id: newId(), order: { _id: order._id, paidAt: order.paidAt }, course: body.courseId, courseName: item.courseName, instructor: item.instructor,
+      user: personOf(user._id), amount: item.price, reason: body.reason, message: body.message, status: "open", createdAt: new Date().toISOString(),
+    };
+    db.disputes.unshift(dispute);
+    recordDispute(db.ledger, dispute, "opened");
+    return { message: "We are looking into it. The money is on hold until we decide" };
+  },
   "POST /payment/refund": ({ body }) => {
     const order = db.orders.find(({ _id }) => _id === body.orderId);
     const item = order?.items.find(({ course }) => course._id === body.courseId);
     if (!item) throw new RequestError("We could not find that purchase", 404);
     if (item.refundedAt) throw new RequestError("This course was already refunded", 409);
     if (item.price === 0) throw new RequestError("Free courses have nothing to refund", 400);
+    if (db.disputes.some((dispute) => dispute.order._id === order._id && dispute.course === body.courseId && dispute.status === "open")) {
+      throw new RequestError("We are already looking into this purchase", 409);
+    }
     if (Date.now() - new Date(order.paidAt) > REFUND_WINDOW_DAYS * DAY) {
       throw new RequestError(`Refunds are available for ${REFUND_WINDOW_DAYS} days after purchase`, 400);
     }
@@ -472,9 +510,32 @@ const routes = {
     recordPayout(db.ledger, payout, body.decision);
     return { message: body.decision === "paid" ? "Payout marked as paid" : "Payout returned to the instructor" };
   },
+  "GET /finance/disputes": () => ({
+    data: db.disputes.map((dispute) => ({ ...dispute, facts: factsOf(dispute) })).sort((a, b) => (b.status === "open") - (a.status === "open")),
+  }),
+  "POST /finance/disputes/draft": ({ body }) => {
+    const dispute = findDispute(body.disputeId);
+    return { data: { source: "rules", ...adviseOnDispute({ ...dispute, ...factsOf(dispute), studentName: dispute.user.firstName, amount: formatPaise(dispute.amount) }) } };
+  },
+  "POST /finance/disputes/settle": ({ body }) => {
+    const dispute = findDispute(body.disputeId);
+    if (dispute.status !== "open") throw new RequestError("This dispute was already decided", 409);
+    const refunded = body.decision === "refund";
+    Object.assign(dispute, { facts: factsOf(dispute), status: refunded ? "refunded" : "rejected", reply: body.reply });
+    recordDispute(db.ledger, dispute, dispute.status);
+    const item = refunded && db.orders.find(({ _id }) => _id === dispute.order._id)?.items.find(({ course }) => course._id === dispute.course);
+    if (item) {
+      item.refundedAt = new Date().toISOString();
+      delete db.enrollments[dispute.course];
+    }
+    return { message: refunded ? "Refunded to the student" : "Closed. The money is back with the instructor" };
+  },
   "POST /finance/reconcile": () => {
     const lost = db.lostOrders.splice(0);
-    for (const order of lost) order.items.forEach((item) => recordPurchase(db.ledger, order, item));
+    for (const order of lost) {
+      order.items.forEach((item) => recordPurchase(db.ledger, order, item));
+      recordCharge(db.ledger, order, order.items.reduce((sum, { price }) => sum + price, 0), order.items[0].courseName);
+    }
     const { balanced, debits, credits } = trialBalance(db.ledger);
     return {
       data: {
@@ -535,6 +596,20 @@ const routes = {
 const accountNames = () =>
   Object.fromEntries(content.instructors.map(({ id }) => [instructorAccount(id), fullName(personOf(id))]));
 
+const findDispute = (id) => {
+  const dispute = db.disputes.find(({ _id }) => _id === id);
+  if (!dispute) throw new RequestError("We could not find that dispute", 404);
+  return dispute;
+};
+// The sample dispute brings its own facts. For the guest's own, they come from the sandbox.
+const factsOf = (dispute) =>
+  dispute.facts ?? {
+    lessonsDone: db.enrollments[dispute.course]?.completed.length ?? 0,
+    lessonsTotal: lecturesOf(findCourse(dispute.course)).length,
+    otherPayments: 0,
+    daysAfterPurchase: Math.max(0, Math.round((new Date(dispute.createdAt) - new Date(dispute.order.paidAt)) / DAY)),
+  };
+
 function completeOrder(courses) {
   const items = courses.map(({ _id, thumbnail, courseName, instructor, price }) => ({
     course: { _id, thumbnail }, courseName, instructor, price: price * 100,
@@ -547,6 +622,7 @@ function completeOrder(courses) {
     db.enrollments[item.course._id] ??= { completed: [], completedAt: null };
     if (item.price > 0) recordPurchase(db.ledger, order, item, order.paidAt);
   }
+  if (amount) recordCharge(db.ledger, order, amount, items.map(({ courseName }) => courseName).join(", "), order.paidAt);
   db.orders.unshift(order);
 }
 
@@ -559,7 +635,7 @@ export async function handleDemoRequest(method, path, { body, params, token }) {
 
   const role = Object.values(ACCOUNT_TYPE).find((type) => guestToken(type) === token);
   await new Promise((resolve) => setTimeout(resolve, LATENCY)); // long enough for loading states to show
-  const result = await route({ body, params, user: db.users[role] });
+  const result = await route({ body, params, user: db.users[role] ?? VISITOR });
   if (method !== "GET") writeStored(STORAGE_KEY, db);
   // A copy, so the pages cannot change the database by changing a response.
   return structuredClone({ success: true, ...result });

@@ -15,8 +15,8 @@ before(() => connect("finance"));
 after(disconnect);
 beforeEach(reset);
 
-const buy = async (student, course) => {
-  const orderId = stubRazorpay();
+const buy = async (student, course, charges) => {
+  const orderId = stubRazorpay(charges);
   await api("post", "/payment/capturePayment").set(student.auth).send({ courses: [course._id] });
   await api("post", "/payment/verifyPayment").set(student.auth)
     .send({ razorpay_order_id: orderId, razorpay_payment_id: "pay_1", razorpay_signature: signPayment(orderId, "pay_1") });
@@ -173,9 +173,83 @@ test("reconcile: finds a payment we never heard about and repairs missing entrie
   assert.equal((await run()).ledger.repaired, 0);
 });
 
+const report = (student, order, course, reason = "not_as_described") =>
+  api("post", "/payment/dispute").set(student.auth).send({ orderId: order._id, courseId: course._id, reason, message: "It is very short" });
+const balances = async () => Object.fromEntries((await trialBalance()).accounts.map(({ account, balance }) => [account, balance]));
+
+test("charges: the gateway's fee and its GST are booked once, and the platform pays them", async () => {
+  const { teacher, student, admin, course } = await setup(500);
+  const order = await buy(student, course, { fee: 1180, tax: 180 });
+  assert.deepEqual(await balances(), { gateway: 48820, gateway_fees: 1000, gst_on_fees: 180, [`instructor:${teacher.id}`]: 40000, platform_fees: 10000 });
+
+  // The fee was not known yet when this student paid. Reconciliation asks again.
+  await buy(await createUser(), course);
+  getRazorpay().payments.fetch = async () => ({ fee: 1180, tax: 180 });
+  await api("post", "/finance/reconcile").set(admin.auth);
+  await api("post", "/finance/reconcile").set(admin.auth);
+  assert.equal(await LedgerTransaction.countDocuments({ type: "charge" }), 2);
+  assert.ok((await trialBalance()).balanced);
+  assert.ok(!JSON.stringify((await api("get", "/payment/history").set(student.auth)).body).includes("gatewayFee"), "students do not see our costs");
+  assert.ok(order);
+});
+
+test("dispute: holds the money, and a refund returns it exactly once", async () => {
+  const { teacher, student, admin, course } = await setup(500);
+  const gateway = stubRefunds();
+  const order = await buy(student, course);
+  assert.equal((await report(await createUser(), order, course)).status, 404);
+  const reports = await Promise.all([report(student, order, course), report(student, order, course)]);
+  assert.deepEqual(reports.map(({ status }) => status).sort(), [201, 409]);
+  assert.deepEqual(await balances(), { disputes_on_hold: 50000, gateway: 50000, [`instructor:${teacher.id}`]: 0, platform_fees: 0 });
+  assert.equal((await refund(student, order, course)).status, 409, "not while it is disputed");
+
+  const { body } = await api("get", "/finance/disputes").set(admin.auth);
+  assert.deepEqual(body.data[0].facts, { lessonsDone: 0, lessonsTotal: 2, otherPayments: 0, daysAfterPurchase: 0 });
+  const settle = (auth) => api("post", "/finance/disputes/settle").set(auth).send({ disputeId: body.data[0]._id, decision: "refund", reply: "Sorry about that" });
+  assert.equal((await settle(student.auth)).status, 403);
+
+  gateway.failNext = "after"; // the refund went through, but the answer got lost
+  assert.equal((await settle(admin.auth)).status, 502);
+  const statuses = (await Promise.all([settle(admin.auth), settle(admin.auth)])).map(({ status }) => status);
+  assert.ok(statuses.includes(200));
+  assert.equal(gateway.refunds.length, 1);
+  assert.equal(await Course.exists({ _id: course._id, studentsEnrolled: student.id }), null);
+  assert.deepEqual(await balances(), { disputes_on_hold: 0, gateway: 0, [`instructor:${teacher.id}`]: 0, platform_fees: 0 });
+
+  const history = (await api("get", "/payment/history").set(student.auth)).body.data;
+  assert.deepEqual(history[0].items[0].dispute, { status: "refunded", reply: "Sorry about that" });
+  assert.equal((await api("post", "/finance/reconcile").set(admin.auth)).body.data.ledger.repaired, 0, "it is not booked as a refund as well");
+});
+
+test("dispute: rejecting gives the money back to both shares, and lost entries are repaired", async () => {
+  const { teacher, student, admin, course } = await setup(500);
+  await report(student, await buy(student, course), course, "charged_twice");
+  const [dispute] = (await api("get", "/finance/disputes").set(admin.auth)).body.data;
+  const settle = (decision) => api("post", "/finance/disputes/settle").set(admin.auth).send({ disputeId: dispute._id, decision, reply: "There is one payment" });
+  assert.equal((await settle("reject")).status, 200);
+  assert.equal((await settle("refund")).status, 409);
+  const after = { disputes_on_hold: 0, gateway: 50000, [`instructor:${teacher.id}`]: 40000, platform_fees: 10000 };
+  assert.deepEqual(await balances(), after);
+  assert.ok(await Course.exists({ _id: course._id, studentsEnrolled: student.id }));
+
+  await LedgerTransaction.collection.deleteMany({ type: /^dispute/ });
+  assert.equal((await api("post", "/finance/reconcile").set(admin.auth)).body.data.ledger.repaired, 2);
+  assert.deepEqual(await balances(), after);
+});
+
+test("assistant: drafts a reply for the finance team without a key", async () => {
+  const { student, admin, course } = await setup(500);
+  await report(student, await buy(student, course), course);
+  const [dispute] = (await api("get", "/finance/disputes").set(admin.auth)).body.data;
+  assert.equal((await api("post", "/finance/disputes/draft").set(student.auth).send({ disputeId: dispute._id })).status, 403);
+  const { data } = (await api("post", "/finance/disputes/draft").set(admin.auth).send({ disputeId: dispute._id })).body;
+  assert.deepEqual([data.source, data.decision], ["rules", "refund"]);
+  assert.match(data.reply, /^Hi Test,.*₹500/);
+});
+
 test("the books are only visible to admins", async () => {
   const { teacher, student, admin } = await setup();
-  for (const path of ["/finance/overview", "/finance/journal"]) {
+  for (const path of ["/finance/overview", "/finance/journal", "/finance/disputes"]) {
     assert.equal((await api("get", path).set(student.auth)).status, 403);
     assert.equal((await api("get", path).set(teacher.auth)).status, 403);
     assert.equal((await api("get", path).set(admin.auth)).status, 200);

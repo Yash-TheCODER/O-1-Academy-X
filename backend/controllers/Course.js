@@ -5,6 +5,7 @@ const SubSection = require("../models/SubSection");
 const User = require("../models/User");
 const CourseProgress = require("../models/CourseProgress");
 const mongoose = require("mongoose");
+const assistant = require("../services/assistantService");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const cache = require("../utils/cache");
@@ -107,4 +108,14 @@ exports.deleteCourse = asyncHandler(async (req, res) => {
   forgetPublicData();
 
   res.json({ success: true, message: "Course deleted" });
+});
+
+// Answers a question about one lesson, from that lesson only.
+exports.askLesson = asyncHandler(async (req, res) => {
+  const { courseId, lectureId, question } = req.body;
+  const { course, isEnrolled, isOwner } = await loadCourse(courseId);
+  if (!isEnrolled(req.user.id) && !isOwner(req.user.id)) throw new ApiError(403, "Enroll in this course to ask about it");
+  const lecture = course.courseContent.flatMap((section) => section.subSection).find(({ _id }) => _id.equals(lectureId));
+  if (!lecture) throw new ApiError(404, "We could not find that lesson");
+  res.json({ success: true, data: await assistant.askLesson(question, lecture) });
 });

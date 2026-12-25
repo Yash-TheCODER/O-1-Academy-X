@@ -30,6 +30,9 @@ const coursesSchema = new mongoose.Schema({
 	price: {
 		type: Number,
 	},
+	level: {
+		type: String, // Beginner, Intermediate or Advanced
+	},
 	thumbnail: {
 		type: String,
 	},

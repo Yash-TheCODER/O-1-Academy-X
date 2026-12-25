@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>O(1) Academy X: short courses for developers</title>
     <meta name="description" content="Watch short lessons, track your progress and earn certificates, or publish courses of your own. Try all of it as a guest, no sign-up needed." />
-    <meta name="theme-color" content="#000814" />
+    <meta name="theme-color" content="#E9ECF2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1C212B" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Before the first paint, so the page never flashes in the wrong theme.
+      try {
+        const saved = JSON.parse(localStorage.getItem("theme"));
+        document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <meta property="og:title" content="O(1) Academy X" />
     <meta property="og:description" content="Short courses for developers. Try all of it as a guest, no sign-up needed." />
     <meta property="og:type" content="website" />

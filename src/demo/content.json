@@ -6,6 +6,11 @@
       "description": "How money moves through software, and how to make sure none of it goes missing."
     },
     {
+      "id": "languages",
+      "name": "Programming Languages",
+      "description": "Learn a language by the ideas that make it different, not by its syntax."
+    },
+    {
       "id": "dsa",
       "name": "Data Structures and Algorithms",
       "description": "Recognise the pattern behind a problem, then pick the structure that makes it fast."
@@ -114,7 +119,21 @@
             {
               "id": "payments-1",
               "title": "The life of a payment",
-              "description": "A payment is authorised, captured and later settled. The money reaches your bank days after the customer sees a green tick."
+              "description": "A payment is authorised, captured and later settled. The money reaches your bank days after the customer sees a green tick.",
+              "notes": [
+                "**Authorise** means the bank promises the money and holds it. **Capture** means the money is really taken. **Settlement** is when it reaches the merchant, usually one or two working days later.",
+                "This is why a shop can show a green tick today and still not have the money. Systems that treat the three steps as one get their numbers wrong."
+              ],
+              "quiz": {
+                "question": "When does the merchant have the money?",
+                "options": [
+                  "When it is authorised",
+                  "When it is captured",
+                  "When it is settled"
+                ],
+                "answer": 2,
+                "why": "Until settlement, the money is still with the payment company."
+              }
             }
           ]
         },
@@ -124,16 +143,45 @@
             {
               "id": "payments-2",
               "title": "Idempotency keys",
-              "description": "Give every attempt a key. When the same key arrives again, return the first answer instead of charging again."
+              "description": "Give every attempt a key. When the same key arrives again, return the first answer instead of charging again.",
+              "notes": [
+                "A customer taps Pay, the connection drops, and the app tries again. Without a key, the server cannot know that both requests mean the same purchase.",
+                "The client makes a random key once per checkout and sends it with every try. The server stores it with a **unique index**, so only the first request creates an order. Buy a course here twice in a row: the second click gets the first order back."
+              ],
+              "quiz": {
+                "question": "Who should create the idempotency key?",
+                "options": [
+                  "The bank",
+                  "The client, once per checkout",
+                  "The database, once per request"
+                ],
+                "answer": 1,
+                "why": "Only the client knows that two requests belong to the same click."
+              }
             },
             {
               "id": "payments-3",
               "title": "Trusting a webhook",
-              "description": "Anyone can send a request to your webhook URL. The signature proves who sent it and that nothing was changed."
+              "description": "Anyone can send a request to your webhook URL. The signature proves who sent it and that nothing was changed.",
+              "notes": [
+                "A webhook URL is public. Anyone can send `payment.captured` to it and hope for a free course.",
+                "The provider signs each message with a shared secret. You calculate the same signature over the **raw body** and compare the two in constant time. Parse the JSON only after that."
+              ],
+              "quiz": {
+                "question": "What do you calculate the signature over?",
+                "options": [
+                  "The parsed JSON",
+                  "The raw bytes of the body",
+                  "The URL"
+                ],
+                "answer": 1,
+                "why": "Parsing and printing JSON again can change spaces or order, and then the signature no longer matches."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Intermediate"
     },
     {
       "id": "ledgers",
@@ -173,12 +221,40 @@
             {
               "id": "ledgers-1",
               "title": "Every rupee has two sides",
-              "description": "Money never appears or disappears. Each movement leaves one account and enters another, so the two sides always match."
+              "description": "Money never appears or disappears. Each movement leaves one account and enters another, so the two sides always match.",
+              "notes": [
+                "Someone buys a course for ₹500. The gateway now holds ₹500 for us: that is a **debit**. We owe the instructor ₹400 and keep ₹100: those are **credits**.",
+                "Debit and credit do not mean bad and good. They are the two sides of the same movement, and they always add up to the same amount."
+              ],
+              "quiz": {
+                "question": "A ₹500 sale has a debit of ₹500. What do its credits add up to?",
+                "options": [
+                  "₹400",
+                  "₹500",
+                  "₹100"
+                ],
+                "answer": 1,
+                "why": "Both sides of an entry are always equal. Here ₹400 and ₹100."
+              }
             },
             {
               "id": "ledgers-2",
               "title": "Never edit, only add",
-              "description": "A ledger is append-only. A refund is a new entry that reverses the old one, so the full history stays readable."
+              "description": "A ledger is append-only. A refund is a new entry that reverses the old one, so the full history stays readable.",
+              "notes": [
+                "If you change an old entry, nobody can see what it said before. So a ledger only ever grows. A mistake is fixed with a new entry that reverses the old one.",
+                "Balances are not stored either. They are added up from the entries, so they can always be explained. This site refuses to edit an entry at the database level."
+              ],
+              "quiz": {
+                "question": "How do you undo a wrong entry?",
+                "options": [
+                  "Delete it",
+                  "Edit the amount",
+                  "Add a second entry that reverses it"
+                ],
+                "answer": 2,
+                "why": "The history stays readable, and the balance is right again."
+              }
             }
           ]
         },
@@ -188,11 +264,26 @@
             {
               "id": "ledgers-3",
               "title": "Reconciliation",
-              "description": "Compare your records with the payment provider's every day. Small differences are easy to explain on the day they happen."
+              "description": "Compare your records with the payment provider's every day. Small differences are easy to explain on the day they happen.",
+              "notes": [
+                "Your ledger can balance perfectly and still be wrong, because it only agrees with itself. **Reconciliation** compares it with someone else's records.",
+                "Do it every day. A difference from yesterday takes minutes to explain. The same difference after three months takes a week."
+              ],
+              "quiz": {
+                "question": "What does a balanced ledger not prove?",
+                "options": [
+                  "That debits equal credits",
+                  "That it matches the bank",
+                  "That entries were added"
+                ],
+                "answer": 1,
+                "why": "Only a comparison with the bank's own records can show that."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Beginner"
     },
     {
       "id": "big-o",
@@ -232,12 +323,40 @@
             {
               "id": "big-o-1",
               "title": "What Big-O measures",
-              "description": "Big-O describes how the work grows as the input grows. It does not tell you how many milliseconds something takes."
+              "description": "Big-O describes how the work grows as the input grows. It does not tell you how many milliseconds something takes.",
+              "notes": [
+                "Milliseconds depend on the machine, the language and the weather. Growth does not. Big-O asks one question: when the input gets ten times larger, what happens to the work?",
+                "That is why constants disappear. `2n` and `100n` both double when `n` doubles, so both are **O(n)**."
+              ],
+              "quiz": {
+                "question": "An algorithm does 3n + 20 steps. What is its Big-O?",
+                "options": [
+                  "O(3n)",
+                  "O(n)",
+                  "O(n + 20)"
+                ],
+                "answer": 1,
+                "why": "Constants and smaller terms do not change how it grows."
+              }
             },
             {
               "id": "big-o-2",
               "title": "Counting loops",
-              "description": "One loop over n items is O(n). A loop inside a loop is O(n²). Count the nesting and you usually have the answer."
+              "description": "One loop over n items is O(n). A loop inside a loop is O(n²). Count the nesting and you usually have the answer.",
+              "notes": [
+                "One loop over `n` items is O(n). Two loops one after the other are still O(n), because `n + n` is `2n`.",
+                "A loop **inside** another runs `n` times for each of `n` items: O(n²). When the inner loop halves what is left, it is O(n log n)."
+              ],
+              "quiz": {
+                "question": "Two loops, one after the other, over the same list. What is it?",
+                "options": [
+                  "O(n)",
+                  "O(n²)",
+                  "O(log n)"
+                ],
+                "answer": 0,
+                "why": "n + n is 2n, and the constant is dropped. Only nesting multiplies."
+              }
             }
           ]
         },
@@ -247,16 +366,45 @@
             {
               "id": "big-o-3",
               "title": "Why O(1) wins",
-              "description": "A constant-time lookup does the same work for ten items or ten million. This is where the academy gets its name."
+              "description": "A constant-time lookup does the same work for ten items or ten million. This is where the academy gets its name.",
+              "notes": [
+                "Finding a name in an unsorted list means looking at each one. In a sorted list you can halve it each time. With a hash map you go straight to it.",
+                "For a million items that is up to a million steps, about twenty, and one. The race on the home page shows exactly this."
+              ],
+              "quiz": {
+                "question": "A binary search over a million items needs about how many steps?",
+                "options": [
+                  "20",
+                  "1,000",
+                  "500,000"
+                ],
+                "answer": 0,
+                "why": "Two to the power of twenty is about a million."
+              }
             },
             {
               "id": "big-o-4",
               "title": "Trading space for time",
-              "description": "Storing what you have already seen costs memory and often removes a whole loop."
+              "description": "Storing what you have already seen costs memory and often removes a whole loop.",
+              "notes": [
+                "To find duplicates you can compare every pair, which is O(n²). Or remember what you have seen in a set, which is O(n) time and O(n) memory.",
+                "Memory is usually cheap, and time is what users feel. But for very large inputs the memory itself becomes the limit, so say both costs in an interview."
+              ],
+              "quiz": {
+                "question": "What do you pay for turning O(n²) into O(n) with a set?",
+                "options": [
+                  "Nothing",
+                  "Extra memory",
+                  "Accuracy"
+                ],
+                "answer": 1,
+                "why": "The set holds up to n items."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Beginner"
     },
     {
       "id": "hash-maps",
@@ -296,12 +444,40 @@
             {
               "id": "hash-maps-1",
               "title": "How a hash map finds a key",
-              "description": "The key is hashed to a number, and that number picks the bucket. There is no searching, which is why it is O(1) on average."
+              "description": "The key is hashed to a number, and that number picks the bucket. There is no searching, which is why it is O(1) on average.",
+              "notes": [
+                "A hash function turns the key into a number. The remainder after dividing by the number of buckets picks the place. No other key has to be looked at.",
+                "The same key always gives the same number, which is why keys must not change after you use them."
+              ],
+              "quiz": {
+                "question": "Why is a lookup O(1) on average?",
+                "options": [
+                  "The keys are sorted",
+                  "The key itself tells you where to look",
+                  "The map is kept small"
+                ],
+                "answer": 1,
+                "why": "The position is calculated, not searched for."
+              }
             },
             {
               "id": "hash-maps-2",
               "title": "When two keys collide",
-              "description": "Different keys can land in the same bucket. Chaining keeps both, and resizing keeps the chains short."
+              "description": "Different keys can land in the same bucket. Chaining keeps both, and resizing keeps the chains short.",
+              "notes": [
+                "With more keys than buckets, two keys must share one. **Chaining** keeps a small list in each bucket and walks through it.",
+                "As the map fills up, the chains get longer. So it grows to twice the size and places every key again. Most inserts are cheap, and a few are expensive."
+              ],
+              "quiz": {
+                "question": "What happens if every key lands in the same bucket?",
+                "options": [
+                  "Lookups become O(n)",
+                  "The map throws an error",
+                  "Nothing changes"
+                ],
+                "answer": 0,
+                "why": "The whole map is then one long list."
+              }
             }
           ]
         },
@@ -311,11 +487,26 @@
             {
               "id": "hash-maps-3",
               "title": "Two Sum in one pass",
-              "description": "Remember every number you have seen. For each new number, check whether its partner is already there."
+              "description": "Remember every number you have seen. For each new number, check whether its partner is already there.",
+              "notes": [
+                "The slow way compares every pair. The fast way asks a better question: for this number, which partner would I need, and have I already seen it?",
+                "Store each number with its position as you go. One pass, O(n). The same idea solves many problems that start with \"find two things that...\"."
+              ],
+              "quiz": {
+                "question": "The target is 9 and the current number is 2. What do you look up?",
+                "options": [
+                  "2",
+                  "9",
+                  "7"
+                ],
+                "answer": 2,
+                "why": "9 - 2 is 7, the only number that could complete the pair."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Beginner"
     },
     {
       "id": "two-pointers",
@@ -349,7 +540,21 @@
             {
               "id": "two-pointers-1",
               "title": "Two pointers on a sorted array",
-              "description": "Start at both ends. The sum tells you which pointer to move, so every step rules out a whole row of pairs."
+              "description": "Start at both ends. The sum tells you which pointer to move, so every step rules out a whole row of pairs.",
+              "notes": [
+                "In a sorted array, a sum that is too small can only grow if the left pointer moves right. A sum that is too large can only shrink if the right pointer moves left.",
+                "Each step rules out one number for good, so there are at most `n` steps. Without sorting, this argument breaks."
+              ],
+              "quiz": {
+                "question": "The sum is too large. Which pointer moves?",
+                "options": [
+                  "The left one, to the right",
+                  "The right one, to the left",
+                  "Both"
+                ],
+                "answer": 1,
+                "why": "Moving the right pointer left picks a smaller number."
+              }
             }
           ]
         },
@@ -359,16 +564,45 @@
             {
               "id": "two-pointers-2",
               "title": "The sliding window",
-              "description": "When the window moves by one, add the item that enters and subtract the one that leaves. Never recount the middle."
+              "description": "When the window moves by one, add the item that enters and subtract the one that leaves. Never recount the middle.",
+              "notes": [
+                "For every window of three days, adding up three numbers again repeats most of the work. The next window shares two of them.",
+                "So add the day that enters and subtract the day that leaves. The cost no longer depends on the size of the window."
+              ],
+              "quiz": {
+                "question": "The window sum is 12. A 5 enters and a 3 leaves. What is the new sum?",
+                "options": [
+                  "14",
+                  "20",
+                  "10"
+                ],
+                "answer": 0,
+                "why": "12 + 5 - 3 = 14, whatever the size of the window."
+              }
             },
             {
               "id": "two-pointers-3",
               "title": "Longest substring without repeats",
-              "description": "Grow the window to the right. When a character repeats, shrink from the left until it does not."
+              "description": "Grow the window to the right. When a character repeats, shrink from the left until it does not.",
+              "notes": [
+                "Here the window has no fixed size. It grows while all characters are different. When one repeats, the left side moves until the repeat is gone.",
+                "Each character enters once and leaves at most once. So it is O(n), even though there is a loop inside a loop."
+              ],
+              "quiz": {
+                "question": "Why is this O(n) and not O(n²)?",
+                "options": [
+                  "The string is short",
+                  "Each character enters and leaves at most once",
+                  "The inner loop never runs"
+                ],
+                "answer": 1,
+                "why": "The left pointer only moves forward, so all its steps together are at most n."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Intermediate"
     },
     {
       "id": "event-loop",
@@ -402,12 +636,40 @@
             {
               "id": "event-loop-1",
               "title": "The call stack",
-              "description": "JavaScript does one thing at a time. The call stack records what it is doing and what to return to."
+              "description": "JavaScript does one thing at a time. The call stack records what it is doing and what to return to.",
+              "notes": [
+                "Each function call goes on top of the stack, and leaves when it returns. JavaScript has one stack, so while a function runs, nothing else can.",
+                "That is why a slow loop freezes the page. The browser cannot react to a click until the stack is empty."
+              ],
+              "quiz": {
+                "question": "A loop runs for two seconds. What happens to a click in that time?",
+                "options": [
+                  "It is handled at once",
+                  "It waits until the loop ends",
+                  "It is lost"
+                ],
+                "answer": 1,
+                "why": "The click is queued, and runs once the stack is empty."
+              }
             },
             {
               "id": "event-loop-2",
               "title": "Microtasks before timers",
-              "description": "When the stack is empty, all promise callbacks run before the next timer does."
+              "description": "When the stack is empty, all promise callbacks run before the next timer does.",
+              "notes": [
+                "When the stack is empty, the event loop first runs **all** waiting promise callbacks, the microtasks. Only then does it take **one** timer or click.",
+                "So `setTimeout(fn, 0)` means as soon as possible, but after every promise that is already waiting."
+              ],
+              "quiz": {
+                "question": "Which runs first?",
+                "options": [
+                  "A promise callback",
+                  "A setTimeout of 0",
+                  "Whichever was written first"
+                ],
+                "answer": 0,
+                "why": "Microtasks are always emptied before the next timer."
+              }
             }
           ]
         },
@@ -417,11 +679,26 @@
             {
               "id": "event-loop-3",
               "title": "Predict the output",
-              "description": "A four-line snippet that catches many experienced developers. Work it out before the answer appears."
+              "description": "A four-line snippet that catches many experienced developers. Work it out before the answer appears.",
+              "notes": [
+                "Work through it in three passes. First the lines that run right away, from top to bottom. Then the promise callbacks. Then the timers.",
+                "An `await` splits a function in two. Everything after it runs later, as a microtask."
+              ],
+              "quiz": {
+                "question": "What does code after an await count as?",
+                "options": [
+                  "A normal line",
+                  "A microtask",
+                  "A timer"
+                ],
+                "answer": 1,
+                "why": "The function pauses, and the rest is queued like a promise callback."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Beginner"
     },
     {
       "id": "react-state",
@@ -455,12 +732,40 @@
             {
               "id": "react-state-1",
               "title": "Keep state close",
-              "description": "Put state in the lowest component that needs it, and lift it only when a sibling needs it too."
+              "description": "Put state in the lowest component that needs it, and lift it only when a sibling needs it too.",
+              "notes": [
+                "State that lives too high makes the whole page render again for one small change. State that lives too low has to be copied.",
+                "Start in the component that uses it. Move it up to the closest common parent only when a second component needs it."
+              ],
+              "quiz": {
+                "question": "Two siblings need the same value. Where does it go?",
+                "options": [
+                  "In both of them",
+                  "In their closest common parent",
+                  "In a global store"
+                ],
+                "answer": 1,
+                "why": "One owner, two readers, nothing to keep in step."
+              }
             },
             {
               "id": "react-state-2",
               "title": "Derive, do not sync",
-              "description": "If a value can be calculated from other state, calculate it while rendering. It can then never be out of date."
+              "description": "If a value can be calculated from other state, calculate it while rendering. It can then never be out of date.",
+              "notes": [
+                "`fullName` can be calculated from `firstName` and `lastName`. If you store it as well, you have to remember to update it, and one day you will not.",
+                "An effect that copies one state into another is a sign of this. Calculate the value while rendering, and delete the effect."
+              ],
+              "quiz": {
+                "question": "You have a list and a search term. What about the filtered list?",
+                "options": [
+                  "Keep it in state",
+                  "Update it in an effect",
+                  "Calculate it while rendering"
+                ],
+                "answer": 2,
+                "why": "It is always right, because it is made from the real values each time."
+              }
             }
           ]
         },
@@ -470,11 +775,26 @@
             {
               "id": "react-state-3",
               "title": "When to reach for Redux",
-              "description": "Reach for a store when distant parts of the page change the same data. This site uses one for the session and the cart."
+              "description": "Reach for a store when distant parts of the page change the same data. This site uses one for the session and the cart.",
+              "notes": [
+                "A store is useful when distant parts of the page change the same data. Here that is the session and the cart.",
+                "For everything else it adds a file, an action and a selector to do what one `useState` could. Data from the server is not global state either. It is a cache of something that lives elsewhere."
+              ],
+              "quiz": {
+                "question": "Which of these belongs in a store?",
+                "options": [
+                  "Whether a menu is open",
+                  "The cart",
+                  "The text in a search box"
+                ],
+                "answer": 1,
+                "why": "The header, the course page and the cart page all read or change it."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Intermediate"
     },
     {
       "id": "express-apis",
@@ -514,7 +834,21 @@
             {
               "id": "express-apis-1",
               "title": "Designing routes",
-              "description": "Use nouns for the resource and let the HTTP method be the verb. The status code tells the caller what happened."
+              "description": "Use nouns for the resource and let the HTTP method be the verb. The status code tells the caller what happened.",
+              "notes": [
+                "`POST /getUser` hides two mistakes: a verb in the path, and a method that does not match. `GET /users/42` says everything.",
+                "Status codes are part of the answer. 400 means fix your request, 401 means log in, 404 means it is not there, and 500 means it was our fault."
+              ],
+              "quiz": {
+                "question": "Which route deletes an order?",
+                "options": [
+                  "POST /deleteOrder/7",
+                  "DELETE /orders/7",
+                  "GET /orders/7/delete"
+                ],
+                "answer": 1,
+                "why": "The resource is a noun, and the method is the verb."
+              }
             }
           ]
         },
@@ -524,16 +858,45 @@
             {
               "id": "express-apis-2",
               "title": "Validate at the edge",
-              "description": "Check the request once, at the door. Code after that point can trust what it receives."
+              "description": "Check the request once, at the door. Code after that point can trust what it receives.",
+              "notes": [
+                "Check the shape of a request once, before your logic runs. After that, the code can trust it and stays short.",
+                "Dropping fields that the schema does not list matters as much as checking the ones it does. Otherwise someone sends `accountType: \"Admin\"` and your code saves it."
+              ],
+              "quiz": {
+                "question": "Why drop unknown fields?",
+                "options": [
+                  "To save bandwidth",
+                  "So nobody can set something they should not",
+                  "To make errors shorter"
+                ],
+                "answer": 1,
+                "why": "This attack is called mass assignment."
+              }
             },
             {
               "id": "express-apis-3",
               "title": "One place for errors",
-              "description": "Throw errors where they happen and format them in a single handler, so clients only learn one shape."
+              "description": "Throw errors where they happen and format them in a single handler, so clients only learn one shape.",
+              "notes": [
+                "With `try` and `catch` in every route, each one answers errors a little differently. Throw instead, and let one handler at the end turn errors into answers.",
+                "Send a clear message for errors you expect. For the ones you do not, log the details and tell the user only that something went wrong."
+              ],
+              "quiz": {
+                "question": "An unexpected error happens. What does the user get to see?",
+                "options": [
+                  "The stack trace",
+                  "A short, general message",
+                  "Nothing"
+                ],
+                "answer": 1,
+                "why": "Details help an attacker more than a user. They belong in your log."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Beginner"
     },
     {
       "id": "mongo-indexes",
@@ -567,12 +930,40 @@
             {
               "id": "mongo-indexes-1",
               "title": "Scan or seek",
-              "description": "Without an index the database reads every document. With one it walks a sorted tree and jumps to the match."
+              "description": "Without an index the database reads every document. With one it walks a sorted tree and jumps to the match.",
+              "notes": [
+                "Without an index, the database reads every document to find yours. With a hundred of them you will not notice. With a million you will.",
+                "An index is a sorted copy of one or more fields. Finding a value in it takes a few steps. The price: every write has to update it too."
+              ],
+              "quiz": {
+                "question": "What does each extra index cost?",
+                "options": [
+                  "Slower reads",
+                  "Slower writes and more storage",
+                  "Nothing"
+                ],
+                "answer": 1,
+                "why": "Each insert or update has to change every index that covers the field."
+              }
             },
             {
               "id": "mongo-indexes-2",
               "title": "Compound indexes",
-              "description": "Put equality fields first, then the sort field, then ranges. The order decides which queries the index can serve."
+              "description": "Put equality fields first, then the sort field, then ranges. The order decides which queries the index can serve.",
+              "notes": [
+                "Think of a phone book, sorted by last name and then first name. It is great for finding Rao, Asha. It is useless for finding everyone called Asha.",
+                "The order **equality, sort, range** works for most queries. This site finds published courses in a category by newest first with `{ status: 1, category: 1, createdAt: -1 }`."
+              ],
+              "quiz": {
+                "question": "The index is { city, age }. Which query cannot use it well?",
+                "options": [
+                  "city = Pune",
+                  "city = Pune and age > 30",
+                  "age > 30"
+                ],
+                "answer": 2,
+                "why": "Without the first field, the entries for one age are spread all over the index."
+              }
             }
           ]
         },
@@ -582,11 +973,26 @@
             {
               "id": "mongo-indexes-3",
               "title": "Reading explain()",
-              "description": "Compare documents examined with documents returned. When the two are close, the index is doing its job."
+              "description": "Compare documents examined with documents returned. When the two are close, the index is doing its job.",
+              "notes": [
+                "Run the query with `explain(\"executionStats\")`. Compare `totalDocsExamined` with `nReturned`.",
+                "If it read 100,000 documents to return 20, the index is missing or in the wrong order. If both numbers are close, look for the problem somewhere else."
+              ],
+              "quiz": {
+                "question": "It examined 50,000 documents and returned 10. What does that mean?",
+                "options": [
+                  "The index works well",
+                  "The query needs a better index",
+                  "The database is full"
+                ],
+                "answer": 1,
+                "why": "It read 5,000 documents for each one you wanted."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Intermediate"
     },
     {
       "id": "system-design",
@@ -620,12 +1026,40 @@
             {
               "id": "system-design-1",
               "title": "From one server to many",
-              "description": "Servers that remember nothing between requests can be copied freely. A load balancer spreads the traffic across them."
+              "description": "Servers that remember nothing between requests can be copied freely. A load balancer spreads the traffic across them.",
+              "notes": [
+                "If a server keeps the session in its own memory, the next request has to reach the same server. Move that state to a database or a token, and any server can answer.",
+                "Now you can add servers when it is busy and lose one without anyone noticing. This site's API works that way: the login token carries the identity."
+              ],
+              "quiz": {
+                "question": "What makes a server easy to copy?",
+                "options": [
+                  "It is fast",
+                  "It remembers nothing between requests",
+                  "It has a large disk"
+                ],
+                "answer": 1,
+                "why": "Then it does not matter which copy gets the request."
+              }
             },
             {
               "id": "system-design-2",
               "title": "Caching",
-              "description": "Keep the answers people ask for most in memory. The hard part is deciding when an answer is too old."
+              "description": "Keep the answers people ask for most in memory. The hard part is deciding when an answer is too old.",
+              "notes": [
+                "Most requests ask for the same few things. Keep those answers in memory, and the database only works for the rest.",
+                "Every cache needs an answer to one question: how old may this be? A course list can be a minute old. An account balance cannot."
+              ],
+              "quiz": {
+                "question": "Which of these should not be cached?",
+                "options": [
+                  "The list of categories",
+                  "A course cover",
+                  "An account balance"
+                ],
+                "answer": 2,
+                "why": "An old balance leads to wrong decisions about money."
+              }
             }
           ]
         },
@@ -635,11 +1069,387 @@
             {
               "id": "system-design-3",
               "title": "Rate limiting",
-              "description": "Give every client a budget of requests. One noisy client then cannot take the service down for everyone."
+              "description": "Give every client a budget of requests. One noisy client then cannot take the service down for everyone.",
+              "notes": [
+                "Give each client a budget, for example 600 requests in 15 minutes. After that, answer 429 at once. Saying no quickly is cheap, and being slow for everyone is not.",
+                "Use tighter limits where abuse hurts: log-in attempts, emails, anything that costs money."
+              ],
+              "quiz": {
+                "question": "Which status code means too many requests?",
+                "options": [
+                  "403",
+                  "429",
+                  "503"
+                ],
+                "answer": 1,
+                "why": "429 tells the client to slow down and try later."
+              }
             }
           ]
         }
-      ]
+      ],
+      "level": "Intermediate"
+    },
+    {
+      "id": "python",
+      "name": "Python, the Useful Parts",
+      "category": "languages",
+      "instructor": "sara",
+      "price": 199,
+      "daysAgo": 40,
+      "students": 121,
+      "description": "The small set of ideas behind most Python you will read at work: names, dictionaries, functions, and errors that help you.",
+      "learn": "Predict when two names share one list\nReplace loops with dictionaries and comprehensions\nAvoid the default argument trap\nRead a file without leaking it",
+      "tags": [
+        "python",
+        "beginner",
+        "language"
+      ],
+      "requirements": [
+        "You have written a loop in any language"
+      ],
+      "reviews": [
+        {
+          "by": "riya",
+          "rating": 5,
+          "text": "The lesson on names finally explained a bug I had for weeks."
+        },
+        {
+          "by": "arjun",
+          "rating": 4,
+          "text": "Short and practical. I wanted one more lesson on classes."
+        }
+      ],
+      "sections": [
+        {
+          "name": "How Python thinks",
+          "lectures": [
+            {
+              "id": "python-1",
+              "title": "Names are labels, not boxes",
+              "description": "Assigning does not copy. Two names can point at the same list, and a change through one shows up in the other.",
+              "notes": [
+                "In many languages a variable is a box that holds a value. In Python it is a **label** tied to an object. `b = a` ties a second label to the same object.",
+                "Numbers and strings cannot change, so you never notice. Lists and dictionaries can, and then you do. Use `is` to ask whether two names mean the same object."
+              ],
+              "quiz": {
+                "question": "After b = a and b.append(3), what is in a?",
+                "options": [
+                  "It is unchanged",
+                  "It also has the 3",
+                  "It is empty"
+                ],
+                "answer": 1,
+                "why": "There is only one list, with two names."
+              }
+            },
+            {
+              "id": "python-2",
+              "title": "Dictionaries do the work",
+              "description": "Counting, grouping and looking things up all become one short loop with a dictionary.",
+              "notes": [
+                "`counts.get(word, 0)` returns 0 for a word you have not seen, so there is no special case for the first one. Grouping works the same way with `setdefault(key, []).append(item)`.",
+                "Looking up a key in a dictionary is O(1). Checking whether something is in a list is O(n). In a loop, that difference decides how long you wait."
+              ],
+              "quiz": {
+                "question": "You check many names against a large list. What should it be?",
+                "options": [
+                  "A list",
+                  "A sorted list",
+                  "A set or a dictionary"
+                ],
+                "answer": 2,
+                "why": "Membership in a set is O(1), in a list O(n)."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Writing it well",
+          "lectures": [
+            {
+              "id": "python-3",
+              "title": "Functions and the default trap",
+              "description": "A default value is created once, when the function is defined. A list as a default is shared by every call.",
+              "notes": [
+                "The line with `def` runs once, and creates the default value then. If that value is a list, every call without an argument gets the same one.",
+                "So use only values that cannot change as defaults: numbers, strings, `None`. Then create the list inside the function."
+              ],
+              "quiz": {
+                "question": "When is a default value created?",
+                "options": [
+                  "At each call",
+                  "When the function is defined",
+                  "When it is first used"
+                ],
+                "answer": 1,
+                "why": "This is why a list used as a default keeps growing."
+              }
+            },
+            {
+              "id": "python-4",
+              "title": "Files and errors",
+              "description": "Use with, and the file is closed even when something fails. Catch only the errors you know how to handle.",
+              "notes": [
+                "`with` calls the clean-up code whatever happens in the block, even an error or an early return.",
+                "A bare `except:` hides typing mistakes and even Ctrl+C. Name the error you expect. An error you did not expect is information, so let it through."
+              ],
+              "quiz": {
+                "question": "What is wrong with a bare except?",
+                "options": [
+                  "It is slow",
+                  "It also hides errors you did not expect",
+                  "It only works for files"
+                ],
+                "answer": 1,
+                "why": "A typing mistake in your own code would disappear without a trace."
+              }
+            }
+          ]
+        }
+      ],
+      "level": "Beginner"
+    },
+    {
+      "id": "c-lang",
+      "name": "C, Close to the Machine",
+      "category": "languages",
+      "instructor": "dev",
+      "price": 499,
+      "daysAgo": 52,
+      "students": 74,
+      "description": "See what a computer does with your variables. Pointers, strings and memory, drawn step by step.",
+      "learn": "Explain what an address is\nUse a pointer without fear\nSee why strings need one extra byte\nFree every block you allocate",
+      "tags": [
+        "c",
+        "pointers",
+        "memory"
+      ],
+      "requirements": [
+        "You can write a loop and a function"
+      ],
+      "reviews": [
+        {
+          "by": "kabir",
+          "rating": 5,
+          "text": "First time pointers made sense, because I could see the boxes."
+        },
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "The free() lesson saved my lab exam."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Memory",
+          "lectures": [
+            {
+              "id": "c-lang-1",
+              "title": "A variable is a place",
+              "description": "Every variable lives at an address. The & operator tells you which one.",
+              "notes": [
+                "Memory is one long row of numbered bytes. A variable is a name for some of them. An `int` usually takes four, a `char` takes one.",
+                "Its address is the number of the first byte. You rarely care which number it is. You care that it is a value you can pass around."
+              ],
+              "quiz": {
+                "question": "What does &age give you?",
+                "options": [
+                  "The value of age",
+                  "The address of age",
+                  "The size of age"
+                ],
+                "answer": 1,
+                "why": "The & operator means: address of."
+              }
+            },
+            {
+              "id": "c-lang-2",
+              "title": "Pointers",
+              "description": "A pointer is a variable that holds an address. The * operator goes there and reads or writes.",
+              "notes": [
+                "`int *p` says: p holds the address of an int. `*p` says: go to that address. The same star, two jobs.",
+                "A function in C gets copies of its arguments. To let it change your variable, give it the address. That is why `scanf` needs `&age`."
+              ],
+              "quiz": {
+                "question": "Why does scanf need &age?",
+                "options": [
+                  "It is faster",
+                  "It has to write into your variable",
+                  "It checks the type"
+                ],
+                "answer": 1,
+                "why": "With only a copy of the value, it could not change the original."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bigger things",
+          "lectures": [
+            {
+              "id": "c-lang-3",
+              "title": "Arrays and strings",
+              "description": "Array items sit next to each other. A string is an array that ends with a zero byte.",
+              "notes": [
+                "`list[3]` means: start at the first item and go three items further. C does not check whether that is still inside the array. Reading past the end may crash, or quietly give you nonsense.",
+                "A string has no stored length. Functions read until they meet the zero byte `\\0`, so always leave room for it."
+              ],
+              "quiz": {
+                "question": "How many chars does the string \"code\" need?",
+                "options": [
+                  "4",
+                  "5",
+                  "8"
+                ],
+                "answer": 1,
+                "why": "Four letters, and the zero byte that marks the end."
+              }
+            },
+            {
+              "id": "c-lang-4",
+              "title": "malloc and free",
+              "description": "Memory you ask for is yours until you give it back. Forget, and it leaks. Give it back twice, and it breaks.",
+              "notes": [
+                "Variables inside a function disappear when it returns. Memory from `malloc` stays until you call `free`, wherever that is.",
+                "Check for `NULL`, because the request can fail. After `free`, set the pointer to `NULL`, so using it by mistake fails loudly. Tools like Valgrind find what you forgot."
+              ],
+              "quiz": {
+                "question": "What is a memory leak?",
+                "options": [
+                  "Memory that was never freed",
+                  "Memory that was freed twice",
+                  "A full disk"
+                ],
+                "answer": 0,
+                "why": "The program can no longer reach it, and nobody else can use it."
+              }
+            }
+          ]
+        }
+      ],
+      "level": "Beginner"
+    },
+    {
+      "id": "competitive",
+      "name": "Competitive Programming Starter",
+      "category": "dsa",
+      "instructor": "sara",
+      "price": 1299,
+      "daysAgo": 18,
+      "students": 58,
+      "description": "The four habits that take you from staring at a problem to a solution that passes the time limit.",
+      "learn": "Pick an algorithm from the constraints\nAnswer range questions with prefix sums\nBinary search on the answer\nTell greedy from dynamic programming",
+      "tags": [
+        "competitive-programming",
+        "contests",
+        "interview"
+      ],
+      "requirements": [
+        "Big-O from Scratch, or the same basics",
+        "Any language you are quick in"
+      ],
+      "reviews": [
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "Reading constraints first changed how I do contests."
+        },
+        {
+          "by": "riya",
+          "rating": 4,
+          "text": "Binary search on the answer was new to me and very useful."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Before you code",
+          "lectures": [
+            {
+              "id": "competitive-1",
+              "title": "Read the limits first",
+              "description": "The input size tells you which algorithm is expected. About a hundred million simple steps fit in one second.",
+              "notes": [
+                "A judge can do roughly a hundred million simple steps in a second. Put the largest `n` into your formula, and you know whether it can pass.",
+                "Small limits are a hint as well. If `n` is 20 at most, trying all subsets is probably what the author had in mind."
+              ],
+              "quiz": {
+                "question": "n can be 200,000. Which one passes in a second?",
+                "options": [
+                  "O(n²)",
+                  "O(n log n)",
+                  "O(2ⁿ)"
+                ],
+                "answer": 1,
+                "why": "About 3.5 million steps. The others need billions, or far more."
+              }
+            },
+            {
+              "id": "competitive-2",
+              "title": "Prefix sums",
+              "description": "Add everything up once. After that, the sum of any range is one subtraction.",
+              "notes": [
+                "`total[i]` is the sum of the first `i` items. The sum from `l` to `r` is `total[r + 1] - total[l]`. The extra zero at the start removes a special case.",
+                "Building it is O(n), and each question after that is O(1). It only works while the numbers do not change. If they do, look up Fenwick trees."
+              ],
+              "quiz": {
+                "question": "Ten thousand questions about one array of a million numbers. What helps?",
+                "options": [
+                  "Adding up each range again",
+                  "Prefix sums",
+                  "Sorting the array"
+                ],
+                "answer": 1,
+                "why": "One pass to prepare, then one subtraction per question."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Finding the answer",
+          "lectures": [
+            {
+              "id": "competitive-3",
+              "title": "Binary search on the answer",
+              "description": "If a guess can be checked quickly, and bigger guesses only get easier, search the answer itself.",
+              "notes": [
+                "The trick is to turn \"find the smallest\" into \"would this work?\". That question is often much easier to answer.",
+                "It needs one property: once the answer is yes, it stays yes for every larger value. Then the first yes can be found in about 30 checks, even among a billion candidates."
+              ],
+              "quiz": {
+                "question": "When does binary search on the answer work?",
+                "options": [
+                  "When the input is sorted",
+                  "When a yes stays a yes for all larger values",
+                  "Always"
+                ],
+                "answer": 1,
+                "why": "Otherwise, halving the range could throw the answer away."
+              }
+            },
+            {
+              "id": "competitive-4",
+              "title": "Greedy or dynamic programming",
+              "description": "Greedy takes the best step now. Try to break it with a small example. If you can, you need dynamic programming.",
+              "notes": [
+                "Greedy is short and fast, and often wrong. Before trusting it, spend a minute on small examples that might break it.",
+                "If a choice now changes what is best later, use dynamic programming: solve the small amounts first, store them, and build the large one from those."
+              ],
+              "quiz": {
+                "question": "Coins 1, 3 and 4. What is the fewest for 6?",
+                "options": [
+                  "3 coins",
+                  "2 coins",
+                  "6 coins"
+                ],
+                "answer": 1,
+                "why": "3 + 3. Taking the 4 first leads to three coins."
+              }
+            }
+          ]
+        }
+      ],
+      "level": "Advanced"
     }
   ]
 }

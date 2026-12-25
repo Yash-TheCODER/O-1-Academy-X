@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { guestToken } from "../slices/authSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
+import content from "./content.json";
 import { handleDemoRequest, resetDemo } from "./demoApi";
 import { GUEST_TASKS } from "./guestTasks";
 
@@ -22,16 +23,17 @@ describe("catalog", () => {
   const names = async (params) => (await student("GET", "/course/getAllCourses", { params })).data.map((course) => course.courseName);
 
   test("searches, filters and sorts like the real API", async () => {
-    expect(await names({ search: "ledger" })).toEqual(["Double-Entry Ledgers for Developers"]);
+    expect(await names({ search: "ledger" })).toContain("Double-Entry Ledgers for Developers");
     expect(await names({ price: "free" })).toHaveLength(3);
-    expect((await names({ sort: "price-high" }))[0]).toBe("System Design Basics");
-    expect(await names({ limit: 4, page: 3 })).toHaveLength(2);
+    expect((await names({ sort: "price-high" }))[0]).toBe("Competitive Programming Starter");
+    expect(await names({ limit: 5, page: 3 })).toHaveLength(3);
   });
 
   test("only the first lecture can be watched before enrolling", async () => {
     const { data } = await student("POST", "/course/getCourseDetails", { body: { courseId: "hash-maps" } });
     const lectures = data.courseDetails.courseContent.flatMap((section) => section.subSection);
     expect(lectures.map((lecture) => Boolean(lecture.videoUrl))).toEqual([true, false, false]);
+    expect(lectures.map((lecture) => Boolean(lecture.notes && lecture.quiz))).toEqual([true, false, false]);
     await expect(student("POST", "/course/getFullCourseDetails", { body: { courseId: "hash-maps" } })).rejects.toThrow(/Enroll/);
   });
 });
@@ -54,7 +56,7 @@ describe("money", () => {
     expect(orders[0].amount).toBe(139800);
     const during = await books();
     expect(during.balanced).toBe(true);
-    expect(during.debits - before.debits).toBe(139800);
+    expect(during.debits - before.debits).toBe(139800 + 2796 + 503); // the sale, and the gateway's 2% plus GST
 
     await student("POST", "/payment/refund", { body: { orderId: orders[0]._id, courseId: "payments" } });
     expect((await books()).balanced).toBe(true);
@@ -81,6 +83,56 @@ describe("money", () => {
     expect((await admin("POST", "/finance/reconcile")).data.orders.recovered).toBe(1);
     expect((await admin("POST", "/finance/reconcile")).data.orders.recovered).toBe(0);
   });
+});
+
+describe("disputes", () => {
+  const settle = (disputeId, decision) => admin("POST", "/finance/disputes/settle", { body: { disputeId, decision, reply: "Our answer" } });
+  const onHold = async () => (await books()).accounts.find(({ account }) => account === "disputes_on_hold")?.balance ?? 0;
+
+  test("money goes on hold, and a refund takes the course away", async () => {
+    await buy("payments");
+    const [order] = (await student("GET", "/payment/history")).data;
+    const before = await onHold();
+    const report = () => student("POST", "/payment/dispute", { body: { orderId: order._id, courseId: "payments", reason: "not_delivered" } });
+    await report();
+    await expect(report()).rejects.toThrow(/already/);
+    await expect(student("POST", "/payment/refund", { body: { orderId: order._id, courseId: "payments" } })).rejects.toThrow(/looking into/);
+    expect((await onHold()) - before).toBe(89900);
+
+    const mine = (await admin("GET", "/finance/disputes")).data.find(({ course }) => course === "payments");
+    const { data: advice } = await admin("POST", "/finance/disputes/draft", { body: { disputeId: mine._id } });
+    expect(advice.decision).toBe("refund");
+    await settle(mine._id, "refund");
+    await expect(settle(mine._id, "reject")).rejects.toThrow(/already/);
+    expect(await onHold()).toBe(before);
+    expect((await books()).balanced).toBe(true);
+    const item = (await student("GET", "/payment/history")).data[0].items[0];
+    expect(item).toMatchObject({ refundedAt: expect.any(String), dispute: { reply: "Our answer" } });
+  });
+
+  test("rejecting returns the money to the instructor", async () => {
+    const [sample] = (await admin("GET", "/finance/disputes")).data;
+    await settle(sample._id, "reject");
+    expect(await onHold()).toBe(0);
+    expect((await books()).balanced).toBe(true);
+  });
+});
+
+test("the lesson helper answers from the lesson, and only for enrolled students", async () => {
+  const ask = (courseId, lectureId, question) => student("POST", "/course/askLesson", { body: { courseId, lectureId, question } });
+  expect((await ask("big-o", "big-o-2", "What about a loop inside a loop?")).data.answer).toMatch(/O\(n²\)/);
+  expect((await ask("big-o", "big-o-2", "Who won the match?")).data.answer).toMatch(/does not answer that/);
+  await expect(ask("payments", "payments-1", "Why?")).rejects.toThrow(/Enroll/);
+});
+
+test("every lesson has notes and a question with a valid answer", async () => {
+  for (const { sections, level } of content.courses) {
+    expect(["Beginner", "Intermediate", "Advanced"]).toContain(level);
+    for (const { notes, quiz } of sections.flatMap(({ lectures }) => lectures)) {
+      expect(notes.length).toBeGreaterThan(1);
+      expect(quiz.options[quiz.answer]).toBeTruthy();
+    }
+  }
 });
 
 test("changing a response does not change the sandbox", async () => {

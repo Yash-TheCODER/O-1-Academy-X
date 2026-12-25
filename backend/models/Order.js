@@ -23,6 +23,8 @@ const orderSchema = new mongoose.Schema(
     idempotencyKey: String,
     razorpayOrderId: { type: String, unique: true, sparse: true },
     razorpayPaymentId: String,
+    gatewayFee: Number, // what Razorpay kept for this payment, without tax
+    gatewayTax: Number, // GST on that fee
     paidAt: Date,
   },
   { timestamps: true }

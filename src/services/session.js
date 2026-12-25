@@ -19,9 +19,8 @@ const wipeDemo = async () => {
 
 export const login = (credentials) => async (dispatch, getState) => {
   const { token, user } = await api.post("/auth/login", credentials);
-  // Sample courses in a guest's cart do not exist on the real server.
+  dispatch(resetCart()); // sample courses do not exist on the real server
   if (isGuestToken(getState().auth.token)) {
-    dispatch(resetCart());
     dispatch(resetGuest());
     await wipeDemo();
   }
@@ -38,10 +37,10 @@ export const logout = () => (dispatch) => {
 
 // Also used to switch roles: the sandbox data stays, so a course published
 // as an instructor is there when the guest comes back as a student.
-export const enterGuestMode = (accountType) => async (dispatch, getState) => {
+export const enterGuestMode = (accountType, { keepCart = false } = {}) => async (dispatch, getState) => {
   const alreadyGuest = isGuestToken(getState().auth.token);
   if (!alreadyGuest) {
-    dispatch(resetCart());
+    if (!keepCart) dispatch(resetCart());
     dispatch(resetGuest());
     await wipeDemo();
   }

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cssColor, cssShades, useTheme } from "../../utils/theme";
 import Button from "../ui/Button";
 import { binarySearchSteps, sortedValues } from "./searchRace";
 
-const COLORS = { ground: "#000814", cell: "#0D1522", text: "#424854", linear: "126, 192, 217", binary: "#06D6A0", target: "#FFD60A" };
 const LINEAR_MS = 3200; // time a scan of the whole grid takes
 const BINARY_STEP_MS = 170;
 const RIPPLE_MS = 900;
 const AUTO_RACES = 3;
 
 const LANES = [
-  { key: "linear", name: "Linear search", complexity: "O(n)", color: "text-blue-50", note: "checks every number" },
-  { key: "binary", name: "Binary search", complexity: "O(log n)", color: "text-caribbeangreen-100", note: "halves what is left" },
-  { key: "hash", name: "Hash lookup", complexity: "O(1)", color: "text-yellow-50", note: "knows where to look" },
+  { key: "linear", name: "Linear search", complexity: "O(n)", color: "text-info", note: "checks every number" },
+  { key: "binary", name: "Binary search", complexity: "O(log n)", color: "text-good", note: "halves what is left" },
+  { key: "hash", name: "Hash lookup", complexity: "O(1)", color: "text-accent", note: "knows where to look" },
 ];
 
 // Lays out a grid that fills the canvas and leaves out the cells behind the text.
@@ -43,6 +43,7 @@ export default function Hero() {
   const counters = useRef({});
   const engine = useRef(null);
   const [result, setResult] = useState("");
+  const theme = useTheme();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,6 +51,8 @@ export default function Hero() {
     if (!context) return undefined;
     const base = document.createElement("canvas");
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const colors = { ground: cssColor("bg"), cell: cssColor("surface"), text: cssColor("muted", 0.55), hover: cssColor("raised"), ink: cssColor("ink"), binary: cssColor("good"), target: cssColor("accent"), onColor: cssColor("on-accent") };
+    const [scan, ripple] = [cssShades("info"), cssShades("accent")];
     let grid, race, hovered = -1, frame = 0, visible = true, autoLeft = still ? 1 : AUTO_RACES, autoTimer;
 
     const paintCell = (target, cell, fill) => {
@@ -79,12 +82,12 @@ export default function Hero() {
       }
       // The resting grid is drawn once. Each frame copies it and paints only what is active.
       const ground = base.getContext("2d");
-      ground.fillStyle = COLORS.ground;
+      ground.fillStyle = colors.ground;
       ground.fillRect(0, 0, grid.width, grid.height);
       setFont(ground, 500);
       grid.cells.forEach((cell, index) => {
-        paintCell(ground, cell, COLORS.cell);
-        paintNumber(ground, index, COLORS.text);
+        paintCell(ground, cell, colors.cell);
+        paintNumber(ground, index, colors.text);
       });
       race = null;
     };
@@ -95,8 +98,8 @@ export default function Hero() {
       setFont(context, 700);
 
       if (hovered >= 0 && (!race || hovered !== race.target)) {
-        paintCell(context, grid.cells[hovered], "#2C333F");
-        paintNumber(context, hovered, "#F1F2FF");
+        paintCell(context, grid.cells[hovered], colors.hover);
+        paintNumber(context, hovered, colors.ink);
       }
       if (!race) return;
 
@@ -108,14 +111,14 @@ export default function Hero() {
 
       for (let i = 0; i < scanned; i++) {
         const glow = Math.max(0, 1 - (scanned - i) / 26);
-        paintCell(context, grid.cells[i], `rgba(${COLORS.linear}, ${0.1 + glow * 0.75})`);
+        paintCell(context, grid.cells[i], scan(0.08 + glow * 0.5));
       }
       if (elapsed < RIPPLE_MS) {
         const radius = (elapsed / RIPPLE_MS) * grid.size * 9;
         for (const cell of grid.cells) {
           const distance = Math.hypot(cell.x - center.x, cell.y - center.y);
           const strength = 1 - Math.abs(distance - radius) / (grid.size * 1.6);
-          if (strength > 0) paintCell(context, cell, `rgba(255, 214, 10, ${strength * 0.6 * (1 - elapsed / RIPPLE_MS)})`);
+          if (strength > 0) paintCell(context, cell, ripple(strength * 0.45 * (1 - elapsed / RIPPLE_MS)));
         }
       }
 
@@ -125,7 +128,7 @@ export default function Hero() {
       context.rect(0, 0, grid.width, grid.height);
       context.rect(grid.text.x, grid.text.y, grid.text.width, grid.text.height);
       context.clip("evenodd");
-      context.strokeStyle = COLORS.binary;
+      context.strokeStyle = colors.binary;
       context.lineWidth = 2.5;
       context.beginPath();
       steps.slice(0, halved).forEach((index, i) => {
@@ -137,11 +140,11 @@ export default function Hero() {
       context.stroke();
       context.restore();
       for (const index of steps.slice(0, halved)) {
-        paintCell(context, grid.cells[index], COLORS.binary);
-        paintNumber(context, index, COLORS.ground);
+        paintCell(context, grid.cells[index], colors.binary);
+        paintNumber(context, index, colors.onColor);
       }
-      paintCell(context, center, COLORS.target);
-      paintNumber(context, target, COLORS.ground);
+      paintCell(context, center, colors.target);
+      paintNumber(context, target, colors.onColor);
 
       // Written straight to the page: these change on every frame.
       const { linear, binary, hash } = counters.current;
@@ -230,7 +233,7 @@ export default function Hero() {
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("click", onClick);
     };
-  }, []);
+  }, [theme]);
 
   const raceAgain = useCallback(() => engine.current?.again(), []);
 
@@ -240,36 +243,36 @@ export default function Hero() {
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full touch-manipulation" />
         <div className="page pointer-events-none relative py-8">
           <div ref={copyRef} className="pointer-events-auto w-fit max-w-3xl">
-            <h1 className="text-[clamp(2.75rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-tight">
+            <h1 className="text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[0.92] tracking-tight">
               <span className="block overflow-hidden pb-[0.12em]"><span className="block animate-unmask">Learn it once.</span></span>{" "}
               <span className="block overflow-hidden pb-[0.12em]">
-                <span className="block animate-unmask [animation-delay:120ms]">Recall it in <span className="whitespace-nowrap text-yellow-50">O(1).</span></span>
+                <span className="block animate-unmask [animation-delay:120ms]">Recall it in <span className="whitespace-nowrap text-accent">O(1).</span></span>
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-richblack-25 sm:text-xl">
+            <p className="mt-4 max-w-xl text-lg text-ink sm:text-xl">
               Short visual courses on algorithms, backend and fintech, on a platform that lets you look inside. Buy a course, then follow the money through the ledger.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button to="/guest" size="lg">Try it as a guest</Button>
-              <Button to="/catalog" size="lg" variant="secondary" className="bg-richblack-900">Browse courses</Button>
+              <Button to="/catalog" size="lg" variant="secondary" >Browse courses</Button>
             </div>
-            <p className="mt-3 text-sm text-richblack-200">No sign-up, no email. It opens right away.</p>
+            <p className="mt-3 text-sm text-body">No sign-up, no email. It opens right away.</p>
           </div>
         </div>
       </div>
 
-      <div className="border-y border-richblack-700 bg-richblack-900">
+      <div className="border-y border-line bg-bg">
         <div className="page grid gap-x-8 gap-y-4 py-5 md:grid-cols-[1.1fr_2fr] md:items-center">
           <div className="flex items-center justify-between gap-4 md:block">
-            <p className="font-medium text-richblack-5">Pick any number in the grid. Three searches race to find it.</p>
+            <p className="font-medium text-ink">Pick any number in the grid. Three searches race to find it.</p>
             <button type="button" onClick={raceAgain} className="link min-h-11 shrink-0 md:min-h-0">Race again</button>
           </div>
           <dl className="grid grid-cols-3 gap-4">
             {LANES.map(({ key, name, complexity, color, note }) => (
               <div key={key} className="flex flex-col-reverse justify-end">
                 <dt className="text-sm">
-                  <span className="block font-medium text-richblack-5">{name} <span className={`font-mono ${color}`}>{complexity}</span></span>
-                  <span className="hidden text-richblack-200 sm:block">{note}</span>
+                  <span className="block font-medium text-ink">{name} <span className={`font-mono ${color}`}>{complexity}</span></span>
+                  <span className="hidden text-body sm:block">{note}</span>
                 </dt>
                 <dd className={`font-mono text-3xl font-bold tabular-nums sm:text-5xl ${color}`} ref={(node) => (counters.current[key] = node)}>0</dd>
               </div>

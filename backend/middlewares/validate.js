@@ -123,6 +123,15 @@ const schemas = {
   }),
 
   refund: z.object({ orderId: id, courseId: id }),
+  dispute: z.object({
+    orderId: id,
+    courseId: id,
+    reason: z.enum(["not_as_described", "not_delivered", "charged_twice", "not_mine"], { error: "Choose what went wrong" }),
+    message: z.string().trim().max(1000).optional(),
+  }),
+  disputeId: z.object({ disputeId: id }),
+  settleDispute: z.object({ disputeId: id, decision: z.enum(["refund", "reject"]), reply: text("Reply", 1500) }),
+  askLesson: z.object({ courseId: id, lectureId: id, question: text("Question", 400) }),
   settlePayout: z
     .object({
       payoutId: id,

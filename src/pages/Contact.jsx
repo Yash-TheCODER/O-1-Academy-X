@@ -19,7 +19,7 @@ export default function Contact() {
   return (
     <div className="page grid w-full gap-12 py-12 sm:py-16 lg:grid-cols-2">
       <div>
-        <h1 className="text-5xl font-extrabold leading-none tracking-tight sm:text-7xl">Say hello.</h1>
+        <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Say hello.</h1>
         <p className="mt-5 max-w-md text-lg">Found a bug, want to teach here, or want to talk about the code? Write to me.</p>
         <p className="mt-6">
           Or find me on <a href="https://www.linkedin.com/in/yash-kumar-rastogi/" className="link">LinkedIn</a>.

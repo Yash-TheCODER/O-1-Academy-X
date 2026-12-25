@@ -1,9 +1,12 @@
 const crypto = require("crypto");
 const Course = require("../models/Course");
+const Dispute = require("../models/Dispute");
 const Order = require("../models/Order");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const { getRazorpay } = require("../config/razorpay");
+const { fetchCharges, saveCharges } = require("../services/chargeService");
+const { openDispute } = require("../services/disputeService");
 const { completeOrder } = require("../services/enrollmentService");
 const { refundCourse } = require("../services/refundService");
 const { toPaise } = require("../utils/money");
@@ -59,6 +62,7 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
   if (!order) throw new ApiError(404, "We could not find that order");
 
   await completeOrder(order, paymentId);
+  await fetchCharges(order, paymentId);
   res.json({ success: true, message: "Payment verified" });
 });
 
@@ -72,20 +76,30 @@ exports.razorpayWebhook = asyncHandler(async (req, res) => {
   const payment = event.payload?.payment?.entity;
   if (event.event === "payment.captured" && payment?.order_id) {
     const order = await Order.findOne({ razorpayOrderId: payment.order_id });
-    if (order) await completeOrder(order, payment.id);
+    if (order) {
+      await completeOrder(order, payment.id);
+      await saveCharges(order, payment);
+    }
   }
   res.json({ success: true });
 });
 
 exports.getPurchaseHistory = asyncHandler(async (req, res) => {
-  const orders = await Order.find({ user: req.user.id, status: "paid" })
-    .sort({ paidAt: -1 })
-    .populate("items.course", "thumbnail")
-    .lean();
-  res.json({ success: true, data: orders });
+  const [orders, disputes] = await Promise.all([
+    Order.find({ user: req.user.id, status: "paid" }, "-gatewayFee -gatewayTax").sort({ paidAt: -1 }).populate("items.course", "thumbnail").lean(),
+    Dispute.find({ user: req.user.id }, "order course status reply").lean(),
+  ]);
+  const disputeOf = new Map(disputes.map(({ order, course, status, reply }) => [`${order}:${course}`, { status, reply }]));
+  const data = orders.map((order) => ({ ...order, items: order.items.map((item) => ({ ...item, dispute: disputeOf.get(`${order._id}:${item.course?._id}`) })) }));
+  res.json({ success: true, data });
 });
 
 exports.refundPurchase = asyncHandler(async (req, res) => {
   await refundCourse({ ...req.body, userId: req.user.id });
   res.json({ success: true, message: "Refund started. It usually reaches your account in 5 to 7 days" });
+});
+
+exports.reportProblem = asyncHandler(async (req, res) => {
+  await openDispute({ ...req.body, userId: req.user.id });
+  res.status(201).json({ success: true, message: "We are looking into it. The money is on hold until we decide" });
 });

@@ -80,7 +80,7 @@ const cardStages = [
   { $addFields: { instructor: { $first: "$instructor" }, category: { $first: "$category" } } },
   {
     $project: {
-      courseName: 1, courseDescription: 1, price: 1, thumbnail: 1, tag: 1, status: 1, createdAt: 1,
+      courseName: 1, level: 1, courseDescription: 1, price: 1, thumbnail: 1, tag: 1, status: 1, createdAt: 1,
       instructor: 1, category: 1, studentCount: 1, averageRating: 1, ratingCount: 1, totalLectures: 1, totalSeconds: 1,
     },
   },
@@ -151,17 +151,17 @@ exports.loadCourse = async (courseId) => {
   };
 };
 
-// The first lecture of every course is a free preview. Every other video URL is removed.
+// The first lecture of every course is a free preview. The content of all others is removed.
 exports.lockLectures = (course) => {
   let previewGiven = false;
   return {
     ...course,
     courseContent: course.courseContent.map((section) => ({
       ...section,
-      subSection: section.subSection.map(({ videoUrl, ...lecture }) => {
+      subSection: section.subSection.map(({ videoUrl, notes, quiz, ...lecture }) => {
         const isPreview = !previewGiven;
         previewGiven = true;
-        return { ...lecture, isPreview, ...(isPreview && { videoUrl }) };
+        return { ...lecture, isPreview, ...(isPreview && { videoUrl, notes, quiz }) };
       }),
     })),
   };

@@ -80,10 +80,11 @@ const createCourse = async (instructor, extra = {}) => {
 
 const api = (method, path) => request(app)[method](`/api/v1${path}`);
 
-// Replaces the Razorpay network call. Returns the id the next order will get.
-const stubRazorpay = () => {
+// Replaces the Razorpay network calls. Returns the id the next order will get.
+const stubRazorpay = (charges = {}) => {
   const id = `order_${crypto.randomBytes(6).toString("hex")}`;
   getRazorpay().orders.create = async ({ amount, currency }) => ({ id, amount, currency });
+  getRazorpay().payments.fetch = async (paymentId) => ({ id: paymentId, ...charges });
   return id;
 };
 // Replaces the refund calls with a fake gateway that remembers what it refunded.

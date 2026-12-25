@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { api, connect, disconnect, reset, createUser, createCourse } = require("./helpers");
 const Category = require("../models/Category");
 const Course = require("../models/Course");
+const SubSection = require("../models/SubSection");
 const CourseProgress = require("../models/CourseProgress");
 const RatingAndReview = require("../models/RatingAndReview");
 const User = require("../models/User");
@@ -65,6 +66,25 @@ test("details: only the first lecture is watchable without enrolling", async () 
   assert.equal(paid.isPreview, false);
   assert.ok(!JSON.stringify(res.body).includes("paid.mp4"));
   assert.equal(res.body.data.isEnrolled, false);
+});
+
+test("lessons: notes and questions are for enrolled students, and so is the helper", async () => {
+  const course = await createCourse(await createUser("Instructor"));
+  const lectures = await SubSection.find().sort({ title: 1 });
+  const [deepDive, intro] = lectures;
+  await SubSection.updateOne({ _id: deepDive._id }, { notes: ["The event loop runs callbacks when the stack is empty."], quiz: { question: "secret question" } });
+  const page = await api("post", "/course/getCourseDetails").send({ courseId: course._id });
+  assert.ok(!/event loop|secret question/.test(JSON.stringify(page.body)));
+
+  const student = await createUser();
+  const ask = (lectureId) => api("post", "/course/askLesson").set(student.auth).send({ courseId: course._id, lectureId, question: "When do callbacks run?" });
+  assert.equal((await ask(deepDive._id)).status, 403);
+  await Course.updateOne({ _id: course._id }, { $addToSet: { studentsEnrolled: student.id } });
+  const { body } = await ask(deepDive._id);
+  assert.equal(body.data.source, "rules");
+  assert.match(body.data.answer, /stack is empty/);
+  assert.equal((await ask(course._id)).status, 404);
+  assert.ok(intro);
 });
 
 test("details: drafts are only visible to their owner", async () => {

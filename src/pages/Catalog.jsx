@@ -10,7 +10,7 @@ import { useRequest } from "../hooks/useRequest";
 import { api } from "../services/apiconnector";
 import { plural, slugify } from "../utils/format";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 const TYPING_PAUSE = 250;
 const SORTS = [
   ["popular", "Most popular"],
@@ -101,13 +101,13 @@ export default function Catalog() {
 
   return (
     <div className="page w-full py-10 sm:py-14">
-      <h1 className="text-5xl font-extrabold tracking-tight sm:text-7xl">{category?.name ?? "Courses"}</h1>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{category?.name ?? "Courses"}</h1>
       <p className="mt-3 max-w-2xl text-lg">{category?.description ?? "Short lessons you can finish today."} <span className="hidden [@media(hover:hover)]:inline">Point at a course to see its first lesson.</span></p>
 
       <div className="mt-8 grid gap-3 md:grid-cols-[1fr_auto_auto]">
         <label className="relative">
           <span className="sr-only">Search courses</span>
-          <HiMagnifyingGlass aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-richblack-200" />
+          <HiMagnifyingGlass aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-body" />
           <input type="search" value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Search by topic, like caching or refunds" className="field min-h-12 pl-11" />
         </label>
         <label>
@@ -129,14 +129,14 @@ export default function Catalog() {
           const selected = name ? slugify(name) === slug : !slug;
           return (
             <button key={name} type="button" aria-pressed={selected} onClick={() => openCategory(name)}
-              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${selected ? "bg-yellow-50 text-richblack-900" : "bg-richblack-800 hover:bg-richblack-700 hover:text-richblack-5"}`}>
+              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${selected ? "bg-accent text-on-accent" : "bg-surface hover:bg-raised hover:text-ink"}`}>
               {label ?? name}
             </button>
           );
         })}
       </div>
 
-      <p role="status" className="mb-6 mt-8 text-sm text-richblack-200">{result && !error ? plural(total, "course") : " "}</p>
+      <p role="status" className="mb-6 mt-8 text-sm text-body">{result && !error ? plural(total, "course") : " "}</p>
 
       {error ? (
         <ErrorState error={error} onRetry={() => setAttempt(attempt + 1)} />

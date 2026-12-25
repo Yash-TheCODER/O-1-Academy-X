@@ -15,7 +15,7 @@ const total = (entries, side) => entries.filter((entry) => entry.side === side).
 // so MongoDB writes them together or not at all, with no multi-document transaction needed.
 const ledgerTransactionSchema = new mongoose.Schema(
   {
-    type: { type: String, enum: ["purchase", "refund", "payout_request", "payout_paid", "payout_rejected"], required: true },
+    type: { type: String, enum: ["purchase", "refund", "payout_request", "payout_paid", "payout_rejected", "charge", "dispute_opened", "dispute_refunded", "dispute_rejected"], required: true },
     // Names the real-world event, for example "purchase:<order>:<course>". It is unique,
     // so recording the same event twice is impossible however often a webhook repeats.
     reference: { type: String, required: true, unique: true },

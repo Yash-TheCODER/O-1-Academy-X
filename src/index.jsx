@@ -23,7 +23,7 @@ createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>
       <RouterProvider router={router} />
-      <Toaster position="bottom-center" toastOptions={{ style: { background: "#2C333F", color: "#F1F2FF", maxWidth: 420 } }} />
+      <Toaster position="bottom-center" toastOptions={{ style: { background: "rgb(var(--ink))", color: "rgb(var(--bg))", maxWidth: 420 } }} />
     </Provider>
   </React.StrictMode>
 );

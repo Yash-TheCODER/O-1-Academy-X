@@ -1191,5 +1191,364 @@
     {
       "say": "You can watch this happen: open the finance console in guest mode and press Run reconciliation."
     }
+  ],
+  "python-1": [
+    {
+      "say": "Two names, one list.",
+      "code": "a = [1, 2]\nb = a",
+      "hl": [
+        1
+      ]
+    },
+    {
+      "say": "Change it through one name, and the other sees it too.",
+      "code": "b.append(3)\nprint(a)   # [1, 2, 3]",
+      "hl": [
+        1
+      ]
+    },
+    {
+      "say": "To get your own copy, ask for one.",
+      "code": "b = a.copy()\nb.append(4)\nprint(a)   # [1, 2, 3]",
+      "hl": [
+        0
+      ]
+    }
+  ],
+  "python-2": [
+    {
+      "say": "Count the words in a sentence.",
+      "code": "counts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1",
+      "hl": [
+        2
+      ]
+    },
+    {
+      "say": "One pass, and every answer is a lookup away.",
+      "flow": [
+        "words",
+        "counts",
+        "counts['the']"
+      ],
+      "hl": [
+        2
+      ]
+    },
+    {
+      "say": "A comprehension builds a new collection in one line.",
+      "code": "long = {w: n for w, n in counts.items() if n > 2}",
+      "hl": [
+        0
+      ]
+    }
+  ],
+  "python-3": [
+    {
+      "say": "This looks harmless.",
+      "code": "def add(item, items=[]):\n    items.append(item)\n    return items",
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "But the list is created once, and every call shares it.",
+      "code": "add('a')   # ['a']\nadd('b')   # ['a', 'b']",
+      "hl": [
+        1
+      ]
+    },
+    {
+      "say": "Use None, and make a new list inside.",
+      "code": "def add(item, items=None):\n    items = items or []\n    return items + [item]",
+      "hl": [
+        0,
+        1
+      ]
+    }
+  ],
+  "python-4": [
+    {
+      "say": "If this fails half-way, the file stays open.",
+      "code": "f = open('sales.csv')\nrows = f.read()\nf.close()",
+      "hl": [
+        2
+      ]
+    },
+    {
+      "say": "With closes it for you, whatever happens.",
+      "code": "with open('sales.csv') as f:\n    rows = f.read()",
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "Catch the error you expect, and let the others show themselves.",
+      "code": "try:\n    price = float(text)\nexcept ValueError:\n    price = None",
+      "hl": [
+        2
+      ]
+    }
+  ],
+  "c-lang-1": [
+    {
+      "say": "A variable is a box in memory, and every box has an address.",
+      "array": [
+        "42",
+        "7",
+        "0",
+        "19"
+      ],
+      "idx": true
+    },
+    {
+      "say": "The & operator gives you the address of a variable.",
+      "code": "int age = 42;\nprintf(\"%p\", (void *)&age);",
+      "hl": [
+        1
+      ]
+    },
+    {
+      "say": "Different types need boxes of different sizes.",
+      "bars": [
+        [
+          "char",
+          1
+        ],
+        [
+          "int",
+          4
+        ],
+        [
+          "double",
+          8
+        ]
+      ]
+    }
+  ],
+  "c-lang-2": [
+    {
+      "say": "A pointer holds an address.",
+      "code": "int age = 42;\nint *p = &age;",
+      "hl": [
+        1
+      ]
+    },
+    {
+      "say": "The star follows it: go there, and read.",
+      "flow": [
+        "p",
+        "address",
+        "42"
+      ],
+      "hl": [
+        2
+      ]
+    },
+    {
+      "say": "Or go there, and write.",
+      "code": "*p = 43;\nprintf(\"%d\", age);   // 43",
+      "hl": [
+        0
+      ]
+    }
+  ],
+  "c-lang-3": [
+    {
+      "say": "Array items are neighbours in memory.",
+      "array": [
+        "10",
+        "20",
+        "30",
+        "40"
+      ],
+      "idx": true
+    },
+    {
+      "say": "A string is an array of characters that ends with a zero.",
+      "array": [
+        "H",
+        "i",
+        "!",
+        "\\0"
+      ],
+      "hl": [
+        3
+      ]
+    },
+    {
+      "say": "So three letters need four boxes.",
+      "code": "char word[4] = \"Hi!\";",
+      "hl": [
+        0
+      ]
+    }
+  ],
+  "c-lang-4": [
+    {
+      "say": "Ask for memory when you do not know the size in advance.",
+      "code": "int *list = malloc(n * sizeof(int));\nif (list == NULL) return 1;",
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "Give it back when you are done.",
+      "code": "free(list);\nlist = NULL;",
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "One malloc, one free. Not zero, and not two.",
+      "flow": [
+        "malloc",
+        "use",
+        "free"
+      ],
+      "hl": [
+        2
+      ]
+    }
+  ],
+  "competitive-1": [
+    {
+      "say": "n is up to 200,000. What does that tell you?",
+      "code": "1 <= n <= 200000\ntime limit: 1 second",
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "Comparing every pair would take 40 billion steps. Far too slow.",
+      "bars": [
+        [
+          "n log n",
+          3.5
+        ],
+        [
+          "n²",
+          40000
+        ]
+      ]
+    },
+    {
+      "say": "So the expected answer is O(n) or O(n log n). You know this before reading the story.",
+      "code": "n <= 20         try every subset\nn <= 5,000      O(n²)\nn <= 200,000    O(n log n)",
+      "hl": [
+        2
+      ]
+    }
+  ],
+  "competitive-2": [
+    {
+      "say": "Many questions about the sum of a range.",
+      "array": [
+        "3",
+        "1",
+        "4",
+        "1",
+        "5"
+      ],
+      "idx": true
+    },
+    {
+      "say": "Build the running total once.",
+      "array": [
+        "0",
+        "3",
+        "4",
+        "8",
+        "9",
+        "14"
+      ],
+      "idx": true
+    },
+    {
+      "say": "Items 1 to 3: total up to 4, minus total up to 1. 9 - 3 = 6.",
+      "array": [
+        "0",
+        "3",
+        "4",
+        "8",
+        "9",
+        "14"
+      ],
+      "idx": true,
+      "hl": [
+        1,
+        4
+      ]
+    }
+  ],
+  "competitive-3": [
+    {
+      "say": "Ship all parcels in 5 days. What is the smallest truck that works?",
+      "code": "canShip(capacity) -> true or false",
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "If a truck of 15 works, every bigger one works too.",
+      "array": [
+        "no",
+        "no",
+        "no",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "hl": [
+        3
+      ]
+    },
+    {
+      "say": "So search for the first yes, and halve the range each time.",
+      "code": "while (low < high) {\n  mid = (low + high) / 2\n  if (canShip(mid)) high = mid\n  else low = mid + 1\n}",
+      "hl": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "competitive-4": [
+    {
+      "say": "Pay 6 with the fewest coins. You have 1, 3 and 4.",
+      "array": [
+        "1",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "say": "Greedy takes the largest first: 4, 1, 1. Three coins.",
+      "array": [
+        "4",
+        "1",
+        "1"
+      ],
+      "hl": [
+        0
+      ]
+    },
+    {
+      "say": "But 3 and 3 needs only two. Greedy fails here.",
+      "array": [
+        "3",
+        "3"
+      ],
+      "hl": [
+        0,
+        1
+      ]
+    },
+    {
+      "say": "Dynamic programming tries every last coin, and remembers the best.",
+      "code": "best[x] = 1 + min(best[x-1], best[x-3], best[x-4])",
+      "hl": [
+        0
+      ]
+    }
   ]
 }

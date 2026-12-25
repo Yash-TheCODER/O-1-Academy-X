@@ -3,6 +3,8 @@ const Payout = require("../models/Payout");
 const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
 const { ACCOUNTS, instructorBalance, trialBalance } = require("../services/ledgerService");
+const assistant = require("../services/assistantService");
+const { disputeFacts, listDisputes, settleDispute } = require("../services/disputeService");
 const { requestPayout, settlePayout } = require("../services/payoutService");
 const { reconcile } = require("../services/reconciliationService");
 
@@ -58,4 +60,17 @@ exports.settlePayout = asyncHandler(async (req, res) => {
 
 exports.runReconciliation = asyncHandler(async (req, res) => {
   res.json({ success: true, data: await reconcile() });
+});
+
+exports.getDisputes = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await listDisputes() });
+});
+
+exports.draftDisputeReply = asyncHandler(async (req, res) => {
+  res.json({ success: true, data: await assistant.adviseOnDispute(await disputeFacts(req.body.disputeId)) });
+});
+
+exports.settleDispute = asyncHandler(async (req, res) => {
+  const { status } = await settleDispute({ ...req.body, adminId: req.user.id });
+  res.json({ success: true, message: status === "refunded" ? "Refunded to the student" : "Closed. The money is back with the instructor" });
 });

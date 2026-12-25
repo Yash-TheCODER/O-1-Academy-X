@@ -15,6 +15,16 @@ export const splitPayment = (amount) => {
   return { instructor, platform: amount - instructor };
 };
 
+// What the gateway keeps of a card payment: 2%, and 18% GST on that.
+export const chargesFor = (amount) => {
+  const fee = Math.round(amount * 0.02);
+  return { fee, tax: Math.round(fee * 0.18) };
+};
+export const chargeEntries = (amount) => {
+  const { fee, tax } = chargesFor(amount);
+  return [debit("gateway_fees", fee), debit("gst_on_fees", tax), credit("gateway", fee + tax)];
+};
+
 export const purchaseEntries = ({ price, instructor }) => {
   const share = splitPayment(price);
   return [debit("gateway", price), credit(instructorAccount(instructor), share.instructor), credit("platform_fees", share.platform)];
@@ -37,6 +47,21 @@ export const recordRefund = (ledger, order, item, at = new Date().toISOString())
     entries: purchaseEntries(item).map(reverse), createdAt: at, purchasedAt: order.paidAt,
   });
 
+export const recordCharge = (ledger, order, amount, memo, at = new Date().toISOString()) =>
+  post(ledger, { type: "charge", reference: `charge:${order._id}`, memo, entries: chargeEntries(amount), createdAt: at });
+
+export const DISPUTE_STEPS = {
+  opened: (shares, amount) => [...shares.map(reverse), credit("disputes_on_hold", amount)],
+  refunded: (shares, amount) => [debit("disputes_on_hold", amount), credit("gateway", amount)],
+  rejected: (shares, amount) => [debit("disputes_on_hold", amount), ...shares],
+};
+export const recordDispute = (ledger, dispute, step, at = new Date().toISOString()) =>
+  post(ledger, {
+    type: `dispute_${step}`, reference: `dispute:${dispute._id}:${step}`, memo: dispute.courseName,
+    entries: DISPUTE_STEPS[step](purchaseEntries({ price: dispute.amount, instructor: dispute.instructor }).slice(1), dispute.amount),
+    createdAt: at, purchasedAt: dispute.order.paidAt,
+  });
+
 const PAYOUT_STEPS = {
   requested: ["payout_request", (account, amount) => [debit(account, amount), credit("payouts_pending", amount)]],
   paid: ["payout_paid", (account, amount) => [debit("payouts_pending", amount), credit("gateway", amount)]],
@@ -48,6 +73,7 @@ export const recordPayout = (ledger, payout, step, at = new Date().toISOString()
   post(ledger, { type, memo: `${payout.instructor.firstName} ${payout.instructor.lastName}`, reference: `payout:${payout._id}:${step}`, entries: entries(account, payout.amount), createdAt: at });
 };
 
+const GROWS_WITH_DEBITS = ["gateway", "gateway_fees", "gst_on_fees"];
 const accountTotals = (ledger) => {
   const totals = new Map();
   for (const { account, side, amount } of ledger.flatMap(({ entries }) => entries)) {
@@ -56,7 +82,7 @@ const accountTotals = (ledger) => {
     totals.set(account, row);
   }
   return [...totals.values()]
-    .map((row) => ({ ...row, balance: row.account === "gateway" ? row.debits - row.credits : row.credits - row.debits }))
+    .map((row) => ({ ...row, balance: GROWS_WITH_DEBITS.includes(row.account) ? row.debits - row.credits : row.credits - row.debits }))
     .sort((a, b) => a.account.localeCompare(b.account));
 };
 
@@ -94,8 +120,10 @@ const SAMPLE_SALES = [
   [32, "payments"], [27, "mongo-indexes"], [21, "payments"], [16, "hash-maps", "refunded"], [11, "system-design"],
   [8, "react-state"], [5, "payments"], [3, "express-apis"], [1, "mongo-indexes"],
 ];
+// One student is unhappy with the React course bought eight days ago.
+const DISPUTED_SALE = 16;
 
-export const createSampleBooks = (courses, people, guestOrder) => {
+export const createSampleBooks = (courses, people, guestOrder, students) => {
   const ledger = [];
   const daysAgo = (days) => new Date(Date.now() - days * DAY).toISOString();
   const itemFor = (id) => {
@@ -106,9 +134,20 @@ export const createSampleBooks = (courses, people, guestOrder) => {
   SAMPLE_SALES.forEach(([days, id, ending], i) => {
     const order = { _id: `sample-${i}`, paidAt: daysAgo(days) };
     recordPurchase(ledger, order, itemFor(id), order.paidAt);
+    recordCharge(ledger, order, itemFor(id).price, itemFor(id).courseName, order.paidAt);
     if (ending === "refunded") recordRefund(ledger, order, itemFor(id), daysAgo(days - 2));
   });
   recordPurchase(ledger, guestOrder, guestOrder.items[0], guestOrder.paidAt);
+  recordCharge(ledger, guestOrder, guestOrder.amount, guestOrder.items[0].courseName, guestOrder.paidAt);
+
+  const [disputedDays, disputedCourse] = SAMPLE_SALES[DISPUTED_SALE];
+  const disputed = itemFor(disputedCourse);
+  const dispute = {
+    _id: "dispute-1", order: { _id: `sample-${DISPUTED_SALE}`, paidAt: daysAgo(disputedDays) }, course: disputedCourse, courseName: disputed.courseName,
+    instructor: disputed.instructor, user: students.kabir, amount: disputed.price, reason: "not_as_described", status: "open", createdAt: daysAgo(2),
+    message: "I expected a whole project, not short lessons.", facts: { lessonsDone: 1, lessonsTotal: 3, otherPayments: 0, daysAfterPurchase: disputedDays - 2 },
+  };
+  recordDispute(ledger, dispute, "opened", dispute.createdAt);
 
   // Sara was paid for her first five sales. Naina is waiting for hers to be approved.
   const share = (ids) => ids.reduce((sum, id) => sum + splitPayment(itemFor(id).price).instructor, 0);
@@ -124,6 +163,7 @@ export const createSampleBooks = (courses, people, guestOrder) => {
   return {
     ledger,
     payouts: [waiting, paid],
+    disputes: [dispute],
     // Paid at the gateway, but the student closed the tab before we heard about it. Reconciliation finds it.
     lostOrders: [{ _id: "sample-lost", items: [itemFor("payments")] }],
   };

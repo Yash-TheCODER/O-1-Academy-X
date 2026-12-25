@@ -7,8 +7,9 @@ export const GUEST_TASKS = {
     { id: "cart", title: "Add a paid course to your cart", hint: "Hash Maps in Practice is a good one.", to: "/courses/hash-maps" },
     { id: "pay", title: "Check out", hint: "The payment is simulated. No card needed.", to: "/cart" },
     { id: "lesson", title: "Finish a lesson", hint: "Big-O from Scratch has one lesson left.", to: "/view-course/big-o" },
+    { id: "ask", title: "Ask about a lesson", hint: "The helper answers from the lesson's own text.", to: "/view-course/express-apis" },
     { id: "certificate", title: "Get your certificate", hint: "It unlocks when every lesson is done.", to: "/certificate/big-o" },
-    { id: "refund", title: "Ask for a refund", hint: "Then look for it in the finance console.", to: "/dashboard/purchase-history" },
+    { id: "refund", title: "Ask for a refund, or report a problem", hint: "Then look for it in the finance console.", to: "/dashboard/purchase-history" },
   ],
   [ACCOUNT_TYPE.INSTRUCTOR]: [
     { id: "analytics", title: "Read your numbers", hint: "Students per course and new enrollments.", to: "/dashboard/instructor" },
@@ -22,6 +23,7 @@ export const GUEST_TASKS = {
     { id: "books", title: "Check that the books balance", hint: "Total debits must equal total credits.", to: "/dashboard/finance" },
     { id: "journal", title: "Open a journal entry", hint: "See how one sale splits three ways." },
     { id: "reconcile", title: "Run reconciliation", hint: "One payment is missing from our records. Find it." },
+    { id: "dispute", title: "Decide a dispute", hint: "Kabir is unhappy with a course. Let the assistant draft a reply." },
     { id: "settle", title: "Settle a payout", hint: "Naina is waiting for hers." },
   ],
 };
@@ -33,6 +35,9 @@ const REQUEST_TASKS = {
   "POST /course/createCourse": "create",
   "POST /course/addSubSection": "lecture",
   "POST /payment/refund": "refund",
+  "POST /payment/dispute": "refund",
+  "POST /course/askLesson": "ask",
+  "POST /finance/disputes/settle": "dispute",
   "POST /finance/payouts": "payout",
   "GET /finance/overview": "books",
   "POST /finance/reconcile": "reconcile",
