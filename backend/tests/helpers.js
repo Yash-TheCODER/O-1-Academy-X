@@ -34,7 +34,7 @@ const disconnect = async () => {
 };
 const reset = async () => {
   cache.clear();
-  await Promise.all(Object.values(mongoose.models).map((model) => model.deleteMany({})));
+  await Promise.all(Object.values(mongoose.models).map((model) => model.collection.deleteMany({})));
 };
 
 let counter = 0;
@@ -86,7 +86,23 @@ const stubRazorpay = () => {
   getRazorpay().orders.create = async ({ amount, currency }) => ({ id, amount, currency });
   return id;
 };
+// Replaces the refund calls with a fake gateway that remembers what it refunded.
+const stubRefunds = () => {
+  const gateway = { refunds: [], failNext: null };
+  const { payments } = getRazorpay();
+  payments.fetchMultipleRefund = async () => ({ items: gateway.refunds });
+  payments.refund = async (paymentId, { amount, notes }) => {
+    const mode = gateway.failNext;
+    gateway.failNext = null;
+    if (mode === "before") throw new Error("gateway is down");
+    const refund = { id: `rfnd_${gateway.refunds.length + 1}`, amount, notes };
+    gateway.refunds.push(refund);
+    if (mode === "after") throw new Error("the connection dropped after the refund was made");
+    return refund;
+  };
+  return gateway;
+};
 const signPayment = (orderId, paymentId) =>
   crypto.createHmac("sha256", process.env.RAZORPAY_SECRET).update(`${orderId}|${paymentId}`).digest("hex");
 
-module.exports = { app, api, request, connect, disconnect, reset, createUser, createCourse, stubRazorpay, signPayment, PASSWORD };
+module.exports = { app, api, request, connect, disconnect, reset, createUser, createCourse, stubRazorpay, stubRefunds, signPayment, PASSWORD };

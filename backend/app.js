@@ -39,6 +39,7 @@ const createApp = () => {
   app.use("/api/v1/profile", require("./routes/Profile"));
   app.use("/api/v1/course", require("./routes/Course"));
   app.use("/api/v1/payment", require("./routes/Payments"));
+  app.use("/api/v1/finance", require("./routes/Finance"));
   app.use("/api/v1/reach", require("./routes/Contact"));
 
   app.use(notFound);

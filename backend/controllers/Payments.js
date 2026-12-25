@@ -5,6 +5,8 @@ const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const { getRazorpay } = require("../config/razorpay");
 const { completeOrder } = require("../services/enrollmentService");
+const { refundCourse } = require("../services/refundService");
+const { toPaise } = require("../utils/money");
 
 const signatureMatches = (payload, secret, signature) => {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(payload).digest("hex"));
@@ -12,34 +14,39 @@ const signatureMatches = (payload, secret, signature) => {
   return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 };
 
+const paymentFor = (order) => ({ id: order.razorpayOrderId, amount: order.amount, currency: order.currency });
+
 exports.capturePayment = asyncHandler(async (req, res) => {
+  const user = req.user.id;
+  const idempotencyKey = req.get("Idempotency-Key")?.slice(0, 100);
+
+  // The same key means the same click: a double submit or a retry after a timeout.
+  const repeat = idempotencyKey && (await Order.findOne({ user, idempotencyKey }));
+  if (repeat) return res.json({ success: true, enrolled: repeat.status === "paid", message: paymentFor(repeat) });
+
   const courseIds = [...new Set(req.body.courses)];
-  const courses = await Course.find({ _id: { $in: courseIds }, status: "Published" }, "courseName price studentsEnrolled");
+  const courses = await Course.find({ _id: { $in: courseIds }, status: "Published" }, "courseName price instructor studentsEnrolled");
   if (courses.length !== courseIds.length) throw new ApiError(404, "One of these courses is no longer available");
 
-  const owned = courses.find((course) => course.studentsEnrolled.some((id) => id.equals(req.user.id)));
+  const owned = courses.find((course) => course.studentsEnrolled.some((id) => id.equals(user)));
   if (owned) throw new ApiError(409, `You are already enrolled in ${owned.courseName}`);
 
-  const amount = courses.reduce((sum, course) => sum + course.price, 0);
-  const draft = {
-    user: req.user.id,
-    amount,
-    items: courses.map(({ _id, courseName, price }) => ({ course: _id, courseName, price })),
-  };
+  const items = courses.map(({ _id, courseName, price, instructor }) => ({ course: _id, courseName, instructor, price: toPaise(price) }));
+  const draft = { user, items, idempotencyKey, amount: items.reduce((sum, item) => sum + item.price, 0) };
 
-  if (amount === 0) {
+  if (draft.amount === 0) {
     await completeOrder(await Order.create(draft));
     return res.json({ success: true, enrolled: true, message: "You're enrolled" });
   }
 
-  const payment = await getRazorpay().orders.create({
-    amount: Math.round(amount * 100), // paise
-    currency: "INR",
-    receipt: crypto.randomUUID(),
+  const payment = await getRazorpay().orders.create({ amount: draft.amount, currency: "INR", receipt: crypto.randomUUID() });
+  const order = await Order.create({ ...draft, razorpayOrderId: payment.id }).catch((error) => {
+    // Two copies of the request ran side by side and the other one won.
+    if (error.code === 11000 && idempotencyKey) return Order.findOne({ user, idempotencyKey });
+    throw error;
   });
-  await Order.create({ ...draft, razorpayOrderId: payment.id });
 
-  res.json({ success: true, enrolled: false, message: payment });
+  res.json({ success: true, enrolled: false, message: paymentFor(order) });
 });
 
 exports.verifyPayment = asyncHandler(async (req, res) => {
@@ -76,4 +83,9 @@ exports.getPurchaseHistory = asyncHandler(async (req, res) => {
     .populate("items.course", "thumbnail")
     .lean();
   res.json({ success: true, data: orders });
+});
+
+exports.refundPurchase = asyncHandler(async (req, res) => {
+  await refundCourse({ ...req.body, userId: req.user.id });
+  res.json({ success: true, message: "Refund started. It usually reaches your account in 5 to 7 days" });
 });

@@ -139,14 +139,15 @@ test("edit: ignores fields an instructor must not set", async () => {
   assert.equal(saved.studentsEnrolled.length, 0);
 });
 
-test("delete: removes the course from students and progress", async () => {
+test("delete: is refused once students are enrolled", async () => {
   const owner = await createUser("Instructor");
-  const student = await createUser();
   const course = await createCourse(owner);
-  await enroll(student, course);
-  assert.equal((await api("delete", "/course/deleteCourse").set(owner.auth).send({ courseId: course._id })).status, 200);
-  assert.equal(await CourseProgress.countDocuments(), 0);
-  assert.equal((await User.findById(student.id)).courses.length, 0);
+  const empty = await createCourse(owner);
+  await enroll(await createUser(), course);
+  const remove = (target) => api("delete", "/course/deleteCourse").set(owner.auth).send({ courseId: target._id });
+  assert.equal((await remove(course)).status, 409);
+  assert.equal((await remove(empty)).status, 200);
+  assert.equal(await Course.countDocuments(), 1);
 });
 
 test("reviews: enrolled students get one each", async () => {

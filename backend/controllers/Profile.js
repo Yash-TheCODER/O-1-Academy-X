@@ -7,6 +7,7 @@ const User = require("../models/User");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
 const cache = require("../utils/cache");
+const { instructorBalance } = require("../services/ledgerService");
 const { uploadToCloudinary } = require("../utils/imageUploader");
 const { convertSecondsToDuration } = require("../utils/secToDuration");
 
@@ -41,6 +42,7 @@ exports.deleteAccount = asyncHandler(async (req, res) => {
   if (await Course.exists({ instructor: user._id })) {
     throw new ApiError(409, "Delete your courses first, so students are not left with a course that has no instructor");
   }
+  if ((await instructorBalance(user._id)).balance > 0) throw new ApiError(409, "Withdraw your earnings before you delete your account");
 
   const reviewIds = await RatingAndReview.find({ user: user._id }).distinct("_id");
   await Course.updateMany(

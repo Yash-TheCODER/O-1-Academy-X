@@ -122,6 +122,20 @@ const schemas = {
     razorpay_signature: z.string({ error: "Signature is required" }),
   }),
 
+  refund: z.object({ orderId: id, courseId: id }),
+  settlePayout: z
+    .object({
+      payoutId: id,
+      decision: z.enum(["paid", "rejected"]),
+      bankReference: z.string().trim().max(60).optional(),
+      note: z.string().trim().max(300).optional(),
+    })
+    .refine((data) => data.decision === "rejected" || data.bankReference, {
+      message: "Add the bank reference for this transfer",
+      path: ["bankReference"],
+    }),
+  journalQuery: z.object({ page: z.coerce.number().int().min(1).catch(1) }),
+
   contact: z.object({
     firstname: text("First name", 50),
     lastname: z.string().trim().max(50).optional(),

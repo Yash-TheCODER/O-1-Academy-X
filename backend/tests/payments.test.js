@@ -37,7 +37,7 @@ test("checkout: a cart with several courses enrolls in all of them", async () =>
   assert.ok(await isEnrolled(pricey, student));
 
   const { body } = await api("get", "/payment/history").set(student.auth);
-  assert.equal(body.data[0].amount, 5001);
+  assert.equal(body.data[0].amount, 500100);
   assert.equal(body.data[0].items.length, 2);
 });
 
@@ -68,6 +68,18 @@ test("checkout: verifying twice changes nothing", async () => {
   assert.equal(await CourseProgress.countDocuments(), 1);
   assert.equal((await Course.findById(cheap._id)).studentsEnrolled.length, 1);
   assert.equal((await checkout(student, [cheap])).status, 409);
+});
+
+test("checkout: the same idempotency key returns the same order", async () => {
+  const { student, cheap } = await setup();
+  const send = () =>
+    api("post", "/payment/capturePayment").set({ ...student.auth, "Idempotency-Key": "click-1" }).send({ courses: [cheap._id] });
+  const first = stubRazorpay();
+  await send();
+  stubRazorpay();
+  const again = await send();
+  assert.equal(again.body.message.id, first);
+  assert.equal(await Order.countDocuments(), 1);
 });
 
 test("checkout: free courses skip the payment provider", async () => {

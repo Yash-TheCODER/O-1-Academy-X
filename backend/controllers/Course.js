@@ -4,7 +4,6 @@ const Section = require("../models/Section");
 const SubSection = require("../models/SubSection");
 const User = require("../models/User");
 const CourseProgress = require("../models/CourseProgress");
-const RatingAndReview = require("../models/RatingAndReview");
 const mongoose = require("mongoose");
 const ApiError = require("../utils/ApiError");
 const asyncHandler = require("../utils/asyncHandler");
@@ -92,15 +91,14 @@ exports.getInstructorCourses = asyncHandler(async (req, res) => {
 
 exports.deleteCourse = asyncHandler(async (req, res) => {
   const course = await requireOwnedCourse(req.body.courseId, req.user.id);
+  // People may have paid for this course. Unpublishing hides it from new students and keeps access for them.
+  if (course.studentsEnrolled.length) throw new ApiError(409, "Students are enrolled in this course. Unpublish it instead");
   const sections = await Section.find({ _id: { $in: course.courseContent } }, "subSection").lean();
-  const progressIds = await CourseProgress.find({ courseID: course._id }).distinct("_id");
 
   await SubSection.deleteMany({ _id: { $in: sections.flatMap((section) => section.subSection) } });
   await Section.deleteMany({ _id: { $in: course.courseContent } });
-  await RatingAndReview.deleteMany({ course: course._id });
-  await CourseProgress.deleteMany({ courseID: course._id });
   await Category.updateOne({ _id: course.category }, { $pull: { courses: course._id } });
-  await User.updateMany({ courses: course._id }, { $pull: { courses: course._id, courseProgress: { $in: progressIds } } });
+  await User.updateOne({ _id: req.user.id }, { $pull: { courses: course._id } });
   await course.deleteOne();
   forgetPublicData();
 
