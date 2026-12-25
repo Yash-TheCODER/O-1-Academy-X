@@ -1,23 +1,10 @@
-const { contactUsEmail } = require("../mail/templates/contactFormRes")           
-const mailSender = require("../utils/mailSender")
+const asyncHandler = require("../utils/asyncHandler");
+const mailSender = require("../utils/mailSender");
+const { contactConfirmationEmail, contactNotificationEmail } = require("../mail/templates");
 
-exports.contactUsController = async (req, res) => {
-
-  const { email, firstname, lastname, message, phoneNo, countrycode } = req.body
-
-  try {
-    await mailSender( email, "Your Data send successfully", contactUsEmail(email, firstname, lastname, message, phoneNo, countrycode))
-    await mailSender( "yashykr2002@gmail.com" , "Someone Send this data to you", contactUsEmail(email, firstname, lastname, message, phoneNo, countrycode))
-
-    return res.json({
-      success: true,
-      message: "Email send successfully",
-    })
-  }
-   catch (error) {
-      return res.json({
-        success: false,
-        message: "Something went wrong...",
-      })
-  }
-}
+exports.contactUsController = asyncHandler(async (req, res) => {
+  const inbox = process.env.CONTACT_INBOX || process.env.BREVO_SENDER_EMAIL;
+  await mailSender(inbox, `Contact form: ${req.body.firstname}`, contactNotificationEmail(req.body));
+  mailSender.sendInBackground(req.body.email, "We got your message", contactConfirmationEmail(req.body));
+  res.json({ success: true, message: "Message sent" });
+});

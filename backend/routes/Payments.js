@@ -1,13 +1,12 @@
-const express = require("express")
-const router = express.Router()
+const router = require("express").Router();
+const { capturePayment, verifyPayment, getPurchaseHistory } = require("../controllers/Payments");
+const { auth, isStudent } = require("../middlewares/auth");
+const { validate, schemas } = require("../middlewares/validate");
 
-const { capturePayment, verifyPayment, sendPaymentSuccessEmail } = require("../controllers/Payments")
-const { auth, isInstructor, isStudent, isAdmin } = require("../middlewares/auth")
+router.use(auth, isStudent);
 
+router.post("/capturePayment", validate(schemas.capturePayment), capturePayment);
+router.post("/verifyPayment", validate(schemas.verifyPayment), verifyPayment);
+router.get("/history", getPurchaseHistory);
 
-router.post("/capturePayment", auth, isStudent, capturePayment)
-router.post("/verifyPayment",auth, isStudent, verifyPayment)
-router.post("/sendPaymentSuccessEmail", auth, isStudent, sendPaymentSuccessEmail);
-
-
-module.exports = router
+module.exports = router;

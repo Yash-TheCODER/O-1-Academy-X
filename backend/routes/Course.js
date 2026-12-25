@@ -1,56 +1,40 @@
-const express = require("express")
-const router = express.Router()
+const router = require("express").Router();
+const {
+  createCourse, getAllCourses, getCourseDetails, getFullCourseDetails, editCourse, getInstructorCourses, deleteCourse,
+} = require("../controllers/Course");
+const { showAllCategories, createCategory } = require("../controllers/Category");
+const { createSection, updateSection, deleteSection } = require("../controllers/Section");
+const { createSubSection, updateSubSection, deleteSubSection } = require("../controllers/SubSection");
+const { createRating, getAllRating } = require("../controllers/RatingAndReview");
+const { updateCourseProgress } = require("../controllers/CourseProgress");
+const { auth, optionalAuth, isInstructor, isStudent, isAdmin } = require("../middlewares/auth");
+const { upload } = require("../middlewares/upload");
+const { validate, schemas } = require("../middlewares/validate");
 
-//Route for :- createCourse , Section(add, update, delete) , Subsection(add, update, delete), getAllCourses, getCoursesDetails;
-//Route for :- createCategory , showAllCategories , getCategoryPageDetails
-//Route for :-  createRating , getAverageRating , getReviews
-//Route for :- updateCourseProgress
+// Public
+router.get("/getAllCourses", validate(schemas.courseQuery, "query"), getAllCourses);
+router.post("/getCourseDetails", optionalAuth, validate(schemas.courseId), getCourseDetails);
+router.get("/showAllCategories", showAllCategories);
+router.get("/getReviews", getAllRating);
 
- 
-const {createCourse,  getAllCourses,  getCourseDetails,  getFullCourseDetails, editCourse, getInstructorCourses,  deleteCourse,} = require("../controllers/Course")               // Course Controllers Import
-const {showAllCategories, createCategory, categoryPageDetails, } = require("../controllers/Category")      // Categories Controllers Import
-const {createSection,  updateSection,  deleteSection, } = require("../controllers/Section")                // Sections Controllers Import
-const {createSubSection, updateSubSection,  deleteSubSection, } = require("../controllers/Subsection")     // Sub-Sections Controllers Import
-const {createRating,  getAverageRating, getAllRating, } = require("../controllers/RatingAndReview")        // Rating Controllers Import
-const { auth, isInstructor, isStudent, isAdmin } = require("../middlewares/auth")                          // Importing Middlewares
-const {updateCourseProgress } = require("../controllers/courseProgress");
+// Students
+router.post("/getFullCourseDetails", auth, validate(schemas.courseId), getFullCourseDetails);
+router.post("/updateCourseProgress", auth, isStudent, validate(schemas.progress), updateCourseProgress);
+router.post("/createRating", auth, isStudent, validate(schemas.rating), createRating);
 
+// Instructors. Each controller also checks that the course belongs to the caller.
+router.get("/getInstructorCourses", auth, isInstructor, getInstructorCourses);
+router.post("/createCourse", auth, isInstructor, upload, validate(schemas.createCourse), createCourse);
+router.post("/editCourse", auth, isInstructor, upload, validate(schemas.editCourse), editCourse);
+router.delete("/deleteCourse", auth, isInstructor, validate(schemas.courseId), deleteCourse);
+router.post("/addSection", auth, isInstructor, validate(schemas.createSection), createSection);
+router.post("/updateSection", auth, isInstructor, validate(schemas.updateSection), updateSection);
+router.post("/deleteSection", auth, isInstructor, validate(schemas.deleteSection), deleteSection);
+router.post("/addSubSection", auth, isInstructor, upload, validate(schemas.createSubSection), createSubSection);
+router.post("/updateSubSection", auth, isInstructor, upload, validate(schemas.updateSubSection), updateSubSection);
+router.post("/deleteSubSection", auth, isInstructor, validate(schemas.deleteSubSection), deleteSubSection);
 
-// ********************************************************************************************************
-//                                      Course routes (only by Instructors)                               *
-// ********************************************************************************************************
-router.post("/createCourse", auth, isInstructor, createCourse)                            // Courses can Only be Created by Instructors
-router.post("/addSection", auth, isInstructor, createSection)                            //Add a Section to a Course
-router.post("/updateSection", auth, isInstructor, updateSection)                         // Update a Section
-router.post("/deleteSection", auth, isInstructor, deleteSection)                         // Delete a Section
-router.post("/updateSubSection", auth, isInstructor, updateSubSection)                   // Edit Sub Section
-router.post("/deleteSubSection", auth, isInstructor, deleteSubSection)
-router.post("/addSubSection", auth, isInstructor, createSubSection)
-router.get("/getAllCourses", getAllCourses)                                               // Get all Registered Courses
-router.post("/getCourseDetails", getCourseDetails)                                        // Get Details for a Specific Courses
+// Admins
+router.post("/createCategory", auth, isAdmin, validate(schemas.category), createCategory);
 
-router.post("/getFullCourseDetails", auth, getFullCourseDetails)
-router.post("/editCourse", auth, isInstructor, editCourse)                              // Edit Course routes
-router.get("/getInstructorCourses", auth, isInstructor, getInstructorCourses)           // Get all Courses Under a Specific Instructor
-router.delete("/deleteCourse", deleteCourse)                                            // Delete a Course
-router.post("/updateCourseProgress", auth, isStudent, updateCourseProgress);
-
-
-
-// ********************************************************************************************************
-//                                      Category routes (Only by Admin)                                   *
-// ********************************************************************************************************
-router.post("/createCategory", auth, isAdmin, createCategory)
-router.get("/showAllCategories", showAllCategories)
-router.post("/getCategoryPageDetails", categoryPageDetails)
-
-
-// ********************************************************************************************************
-//                                      Rating and Review (only by Student)                               *
-// ********************************************************************************************************
-router.post("/createRating", auth, isStudent, createRating)
-router.get("/getAverageRating", getAverageRating)
-router.get("/getReviews", getAllRating)
-
-
-module.exports = router
+module.exports = router;

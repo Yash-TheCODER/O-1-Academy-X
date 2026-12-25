@@ -1,32 +1,15 @@
-const express = require("express")
-const router = express.Router()
+const router = require("express").Router();
+const { login, signUp, sendOTP, changePassword } = require("../controllers/Auth");
+const { resetPasswordToken, resetPassword } = require("../controllers/ResetPassword");
+const { auth } = require("../middlewares/auth");
+const { authLimiter, mailLimiter } = require("../middlewares/rateLimiters");
+const { validate, schemas } = require("../middlewares/validate");
 
-// Routes for Login, Signup,sendotp ,changepassword  and Authentication and resetpassword;
+router.post("/login", authLimiter, validate(schemas.login), login);
+router.post("/signup", authLimiter, validate(schemas.signup), signUp);
+router.post("/sendotp", mailLimiter, validate(schemas.sendOtp), sendOTP);
+router.post("/changepassword", authLimiter, auth, validate(schemas.changePassword), changePassword);
+router.post("/reset-password-token", mailLimiter, validate(schemas.resetPasswordToken), resetPasswordToken);
+router.post("/reset-password", authLimiter, validate(schemas.resetPassword), resetPassword);
 
-
-// Import the required controllers and middleware functions
-const { login, signUp, sendOTP, changePassword,} = require("../controllers/Auth")
-const { resetPasswordToken,  resetPassword,} = require("../controllers/ResetPassword")
-const { auth } = require("../middlewares/auth")
-
-
-// ********************************************************************************************************
-//                                      Authentication routes                                             *
-// ********************************************************************************************************
-router.post("/login", login)                      // Route for user login
-router.post("/signup", signUp)                    // Route for user signup
-router.post("/sendotp", sendOTP)                  // Route for sending OTP to the user's email
-router.post("/changepassword", auth, changePassword)     // Route for Changing the password
-
-
-
-// ********************************************************************************************************
-//                                      Reset Password                                                    *
-// ********************************************************************************************************
-router.post("/reset-password-token", resetPasswordToken)                 // Route for generating a reset password token
-router.post("/reset-password", resetPassword)                          // Route for resetting user's password after verification
-
-
-module.exports = router
-
- 
+module.exports = router;

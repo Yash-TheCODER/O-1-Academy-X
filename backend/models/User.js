@@ -16,10 +16,13 @@ const userSchema = new mongoose.Schema(
 			type: String,
 			required: true,
 			trim: true,
+			unique: true,
 		},
+		// select:false keeps the hash out of every query and populate() that does not ask for it.
 		password: {
 			type: String,
 			required: true,
+			select: false,
 		},
 		accountType: {
 			type: String,
@@ -45,11 +48,14 @@ const userSchema = new mongoose.Schema(
 				ref: "Course",
 			},
 		],
+		// SHA-256 of the password reset token. The raw token only exists in the email.
 		token: {
 			type: String,
+			select: false,
 		},
 		resetPasswordExpires: {
 			type: Date,
+			select: false,
 		},
 		image: {
 			type: String,

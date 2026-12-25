@@ -1,92 +1,38 @@
 const jwt = require("jsonwebtoken");
-require("dotenv").config();
-const User = require("../models/User");
+const ApiError = require("../utils/ApiError");
 
+const readToken = (req) => {
+  const [scheme, token] = (req.get("Authorization") || "").split(" ");
+  return scheme === "Bearer" && token ? token : null;
+};
 
+exports.auth = (req, res, next) => {
+  const token = readToken(req);
+  if (!token) return next(new ApiError(401, "Please log in to continue"));
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    next(new ApiError(401, "Your session has expired. Please log in again"));
+  }
+};
 
-exports.auth = async (req, res, next) => {
-    try{
-        const token = req.cookies.token || req.body.token || req.header("Authorization").replace("Bearer ", "");
-        if(!token){                                         
-            return res.status(401).json({
-                success:false,
-                message:'TOken is missing',
-            });
-        }
-        try{                                                                  
-            const decode =  jwt.verify(token, process.env.JWT_SECRET);
-            console.log(decode);
-            req.user = decode;
-        }
-        catch(err) {                       
-            return res.status(401).json({
-                success:false,
-                message:'token is invalid',
-            });
-        }
-        next();
+// For public routes that show a little more to a signed-in user.
+exports.optionalAuth = (req, res, next) => {
+  const token = readToken(req);
+  if (token) {
+    try {
+      req.user = jwt.verify(token, process.env.JWT_SECRET);
+    } catch {
+      // A stale token on a public page just means "not signed in".
     }
-    catch(error) {  
-        return res.status(401).json({
-            success:false,
-            message:'Something went wrong while validating the token',
-        });
-    }
-}
+  }
+  next();
+};
 
-//isStudent
-exports.isStudent = async (req, res, next) => {
- try{
-        if(req.user.accountType !== "Student"){       
-            return res.status(401).json({            
-                success:false,
-                message:'This is a protected route for Students only',
-            });
-        }
-        next();
- }
- catch(error) {
-    return res.status(500).json({
-        success:false,
-        message:'User role cannot be verified, please try again'
-    })
- }
-}
+const requireRole = (role) => (req, res, next) =>
+  next(req.user?.accountType === role ? undefined : new ApiError(403, `This action is only available to ${role} accounts`));
 
-//isInstructor
-exports.isInstructor = async (req, res, next) => {
-    try{
-           if(req.user.accountType !== "Instructor") {
-               return res.status(401).json({
-                   success:false,
-                   message:'This is a protected route for Instructor only',
-               });
-           }
-           next();
-    }
-    catch(error) {
-       return res.status(500).json({
-           success:false,
-           message:'User role cannot be verified, please try again'
-       })
-    }
-   }
-
-//isAdmin
-exports.isAdmin = async (req, res, next) => {
-    try{
-           if(req.user.accountType !== "Admin") {
-               return res.status(401).json({
-                   success:false,
-                   message:'This is a protected route for Admin only',
-               });
-           }
-           next();
-    }
-    catch(error) {
-       return res.status(500).json({
-           success:false,
-           message:'User role cannot be verified, please try again'
-       })
-    }
-}    
+exports.isStudent = requireRole("Student");
+exports.isInstructor = requireRole("Instructor");
+exports.isAdmin = requireRole("Admin");

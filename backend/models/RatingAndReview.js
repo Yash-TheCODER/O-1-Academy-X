@@ -22,4 +22,7 @@ const ratingAndReviewSchema = new mongoose.Schema({
 	},
 });
 
+// One review per student per course, enforced by the database.
+ratingAndReviewSchema.index({ user: 1, course: 1 }, { unique: true });
+
 module.exports = mongoose.model("RatingAndReview", ratingAndReviewSchema);

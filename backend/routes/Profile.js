@@ -1,25 +1,18 @@
-const express = require("express")
-const router = express.Router()
+const router = require("express").Router();
+const {
+  deleteAccount, updateProfile, getAllUserDetails, updateDisplayPicture, getEnrolledCourses, instructorDashboard,
+} = require("../controllers/Profile");
+const { auth, isInstructor } = require("../middlewares/auth");
+const { upload } = require("../middlewares/upload");
+const { validate, schemas } = require("../middlewares/validate");
 
+router.use(auth);
 
-// Routes for deleteprofile , updateprofile ,getuserdetails , getEnrolledCourse , updateDisplayPicture;
+router.get("/getUserDetails", getAllUserDetails);
+router.get("/getEnrolledCourses", getEnrolledCourses);
+router.get("/instructorDashboard", isInstructor, instructorDashboard);
+router.put("/updateProfile", validate(schemas.updateProfile), updateProfile);
+router.put("/updateDisplayPicture", upload, updateDisplayPicture);
+router.delete("/deleteProfile", deleteAccount);
 
-
-const { auth, isInstructor } = require("../middlewares/auth")
-const {deleteAccount, updateProfile, getAllUserDetails, updateDisplayPicture, getEnrolledCourses, instructorDashboard} = require("../controllers/Profile")
-   
-    // ,  getEnrolledCourses, instructorDashboard
-// ********************************************************************************************************
-//                                      Profile routes                                                    *
-// ********************************************************************************************************
-router.delete("/deleteProfile", auth, deleteAccount)                        // Delet User Account
-router.put("/updateProfile", auth, updateProfile)
-router.get("/getUserDetails", auth, getAllUserDetails)
-router.get("/getEnrolledCourses", auth, getEnrolledCourses)                  // Get Enrolled Courses
-router.put("/updateDisplayPicture", auth, updateDisplayPicture)
-router.get("/instructorDashboard", auth, isInstructor, instructorDashboard)
-
-
-module.exports = router
-
- 
+module.exports = router;

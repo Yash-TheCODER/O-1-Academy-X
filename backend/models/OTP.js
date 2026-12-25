@@ -1,12 +1,13 @@
 const mongoose = require("mongoose");
 const mailSender = require("../utils/mailSender");
-const emailTemplate = require("../mail/templates/emailVerificationTemplate");
+const { otpEmail } = require("../mail/templates");
 
 
 const OTPSchema = new mongoose.Schema({
 	email: {
 		type: String,
 		required: true,
+		index: true,
 	},
 	otp: {
 		type: String,
@@ -20,27 +21,9 @@ const OTPSchema = new mongoose.Schema({
 });
 
 
-//a function -> to send emails of otp by using nodejs module "nodemailer" which was created in "/utils/mailSender"
-async function sendVerificationEmail(email, otp) {
-    try{
-        const mailResponse = await mailSender(email, "Verification Email from StudyNotion", emailTemplate(otp));
-        console.log("Email sent Successfully: ", mailResponse);
-    }
-    catch(error) {
-        console.log("error occured while sending mails: ", error);
-        throw error;
-    }
-}
-
-OTPSchema.pre("save", async function(next) //here pre-save means otp is sended before the saving of OTPSchema.
-{ 
-    // Only send an email when a new document is created
-	if (this.isNew) {
-		await sendVerificationEmail(this.email, this.otp);
-	}
-    next();
-}) 
-
-
+// Email the code before the document is saved, so a mail failure is reported to the user.
+OTPSchema.pre("save", async function () {
+	if (this.isNew) await mailSender(this.email, "Your verification code", otpEmail(this.otp));
+});
 
 module.exports = mongoose.model("OTP", OTPSchema);
