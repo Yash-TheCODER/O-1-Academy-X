@@ -3,15 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>O(1) Academy X: short courses for developers</title>
-    <meta name="description" content="Watch short lessons, track your progress and earn certificates, or publish courses of your own. Try all of it as a guest, no sign-up needed." />
-    <meta name="theme-color" content="#000814" />
-    <meta property="og:title" content="O(1) Academy X" />
-    <meta property="og:description" content="Short courses for developers. Try all of it as a guest, no sign-up needed." />
+    <title>Nodal: a payments platform you can take apart</title>
+    <meta name="description" content="Take down a bank, lose a reply, dispute a charge, and watch the ledger stay balanced. A payments platform in test mode, open to everyone, no sign-up." />
+    <meta name="theme-color" content="#E8ECEE" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1D2428" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Before the first paint, so the page never flashes in the wrong theme.
+      try {
+        const saved = JSON.parse(localStorage.getItem("theme"));
+        document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <meta property="og:title" content="Nodal: a payments platform you can take apart" />
+    <meta property="og:description" content="Take down a bank, lose a reply, dispute a charge, and watch the ledger stay balanced." />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://study-sphere-yash-rastogi-frontend.vercel.app/media/art/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- The two fonts every page starts with. Fetching them early avoids a jump when they arrive. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

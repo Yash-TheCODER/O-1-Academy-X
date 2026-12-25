@@ -27,15 +27,25 @@ const createMongoStore = () => ({
   },
   readEvents: async (stream) => (await PayEvent.find({ stream }).sort({ version: 1 }).lean()).map(({ _id, stream: s, version, type, data, at }) => ({ id: _id, stream: s, version, type, data, at })),
 
-  async claimKey(merchantId, key, request, paymentId) {
+  async streamsBehind(since, before) {
+    const rows = await PayEvent.aggregate([
+      { $match: { at: { $gte: iso(since), $lte: iso(before) } } },
+      { $group: { _id: "$stream", version: { $max: "$version" } } },
+      { $lookup: { from: PayView.collection.name, localField: "_id", foreignField: "_id", pipeline: [{ $project: { version: 1 } }], as: "view" } },
+      { $match: { $expr: { $lt: [{ $ifNull: [{ $first: "$view.version" }, 0] }, "$version"] } } },
+    ]);
+    return rows.map(({ _id }) => _id);
+  },
+
+  async claimKey(merchantId, key, request, paymentId, at) {
     const _id = `${merchantId}:${key}`;
     try {
-      await PayKey.create({ _id, merchantId, request, paymentId });
+      await PayKey.create({ _id, merchantId, request, paymentId, createdAt: at });
       return { isNew: true };
     } catch (error) {
       if (!isDuplicate(error)) throw error;
       const first = await PayKey.findById(_id).lean();
-      return { isNew: false, request: first.request, paymentId: first.paymentId };
+      return { isNew: false, request: first.request, paymentId: first.paymentId, at: first.createdAt.getTime() };
     }
   },
 

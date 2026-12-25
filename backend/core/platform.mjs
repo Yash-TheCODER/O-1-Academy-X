@@ -12,6 +12,8 @@ import { nextDelivery, PUBLIC_EVENTS, sign } from "./webhooks.mjs";
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const STUCK_AFTER = 2 * MINUTE;
+const KEY_IN_USE = 30 * 1000; // how long a request may take before a retry can take over its key
+const REPAIR_AFTER = 10 * 1000;
 
 export const DEFAULT_CONFIG = {
   strategy: "balanced",
@@ -66,7 +68,10 @@ export function createPlatform({ store, now = Date.now, random = Math.random, ne
         }));
       }
     }
-    await Promise.all([...writes, store.savePayment(current)]);
+    await Promise.all(writes);
+    // The view goes last. Its version then proves that the journal and the webhooks are stored too,
+    // and `repair` can find what a crash left behind by comparing versions.
+    await store.savePayment(current);
     return current;
   }
 
@@ -111,18 +116,20 @@ export function createPlatform({ store, now = Date.now, random = Math.random, ne
         instrument: known ? { label: mask(known.label), result: known.result, code: known.code, flagged: known.flagged } : { label: instrument.label ?? "test@upi" },
       });
       const request = JSON.parse(text);
-      const id = newId("pay");
-      const draft = decide.create({ id, ...request });
+      let draft = decide.create({ id: newId("pay"), ...request });
 
       if (idempotencyKey) {
-        const claim = await store.claimKey(merchantId, idempotencyKey, text, id);
+        const claim = await store.claimKey(merchantId, idempotencyKey, text, draft.data.id, now());
         if (!claim.isNew) {
           if (claim.request !== text) {
             throw new DomainError("key_reused", "This idempotency key was already used for a different payment", 422);
           }
           const events = await store.readEvents(claim.paymentId);
-          if (!events.length) throw new ConflictError("The first request with this key is still being processed");
-          return { payment: replay(events), repeated: true };
+          if (events.length) return { payment: replay(events), repeated: true };
+          if (now() - claim.at < KEY_IN_USE) throw new ConflictError("The first request with this key is still being processed");
+          // The first server stopped before it saved anything. Carry on under the id it chose, so
+          // that even two retries at once can only create one payment.
+          draft = decide.create({ id: claim.paymentId, ...request });
         }
       }
 
@@ -303,7 +310,15 @@ export function createPlatform({ store, now = Date.now, random = Math.random, ne
       return { body, timestamp, signature: await sign(secret, timestamp, body) };
     },
 
-    // Rebuilds everything that is worked out from events. Used after a crash or a changed rule.
+    // Finds payments whose events were saved but whose journal, webhooks or view were not, because
+    // the server stopped in between, and finishes the job. The worker runs this every minute.
+    async repair({ since = now() - HOUR } = {}) {
+      const streams = await store.streamsBehind(since, now() - REPAIR_AFTER);
+      for (const stream of streams) await project(null, await store.readEvents(stream));
+      return streams.length;
+    },
+
+    // Rebuilds everything that is worked out from events. Used after a changed rule.
     async rebuild(merchantId, paymentId) {
       await load(merchantId, paymentId);
       return project(null, await store.readEvents(paymentId));

@@ -1,4 +1,4 @@
-import { EVIDENCE, REASONS } from "./disputes.mjs";
+import { REASONS, listEvidence } from "./disputes.mjs";
 import { PROCESSORS } from "./processors.mjs";
 import { STATUS } from "./payment.mjs";
 
@@ -73,7 +73,7 @@ export const draftEvidence = ({ payment }) => {
     summary: [
       `The customer's claim is: ${name.toLowerCase()}.`,
       `Payment ${payment.id} of ${rupees(payment.amount)} for "${payment.description}" was made on ${date} with ${payment.instrument.label}${payment.method === "card" ? " and confirmed with an OTP" : payment.method === "upi" ? " and confirmed with a UPI PIN" : ""}.`,
-      items.length ? `We attach: ${items.map((item) => EVIDENCE[item].toLowerCase()).join("; ")}.` : "",
+      items.length ? `We attach: ${listEvidence(items)}.` : "",
       payment.refunded ? `${rupees(payment.refunded)} was already refunded.` : "No refund was requested before this dispute.",
     ].filter(Boolean).join(" "),
   };

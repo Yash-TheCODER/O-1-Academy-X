@@ -26,10 +26,10 @@ export default function Signup() {
   return (
     <AuthLayout title="Create an account" intro="We will email you a code to confirm the address.">
       <form onSubmit={handleSubmit(submit)} noValidate className="grid gap-5">
-        <fieldset className="grid grid-cols-2 gap-1 rounded-lg bg-richblack-800 p-1">
+        <fieldset className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1">
           <legend className="sr-only">Account type</legend>
           {ROLES.map(([value, label]) => (
-            <label key={value} className={`relative grid min-h-11 cursor-pointer place-items-center rounded-md px-3 text-center font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-yellow-50 ${watch("accountType") === value ? "bg-richblack-600 text-richblack-5" : ""}`}>
+            <label key={value} className={`relative grid min-h-11 cursor-pointer place-items-center rounded-xl px-3 text-center font-medium transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${watch("accountType") === value ? "bg-line text-ink" : ""}`}>
               <input type="radio" value={value} className="sr-only" {...register("accountType")} />
               {label}
             </label>

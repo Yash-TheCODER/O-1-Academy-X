@@ -1,0 +1,1301 @@
+{
+  "payments-1": {
+    "title": "The life of a payment",
+    "steps": [
+      {
+        "say": "A customer taps Pay. Their bank checks the account and sets the money aside.",
+        "flow": [
+          "Customer",
+          "Shop",
+          "Gateway",
+          "Bank"
+        ],
+        "hl": [
+          3
+        ]
+      },
+      {
+        "say": "That is authorisation. Capture is the moment the money is really taken.",
+        "code": "authorised   // set aside, not yours yet\ncaptured     // on its way to you\nsettled      // in your bank account",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Settlement comes days later. Until then, the gateway holds your money.",
+        "code": "authorised   // set aside, not yours yet\ncaptured     // on its way to you\nsettled      // in your bank account",
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "So \"successful\" is a promise. Good records know the difference."
+      }
+    ]
+  },
+  "payments-2": {
+    "title": "Who is involved",
+    "steps": [
+      {
+        "say": "A card payment goes through several companies.",
+        "flow": [
+          "Shop",
+          "Gateway",
+          "Acquirer",
+          "Network",
+          "Issuer"
+        ]
+      },
+      {
+        "say": "Only the last one, the customer's bank, can say yes or no.",
+        "flow": [
+          "Shop",
+          "Gateway",
+          "Acquirer",
+          "Network",
+          "Issuer"
+        ],
+        "hl": [
+          4
+        ]
+      },
+      {
+        "say": "UPI is shorter. The customer approves on their own phone.",
+        "flow": [
+          "UPI app",
+          "Customer's bank",
+          "NPCI",
+          "Shop's bank"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "More companies mean more places to fail. That is what the rest of this course is about."
+      }
+    ]
+  },
+  "payments-3": {
+    "title": "Fees, GST and what is left",
+    "steps": [
+      {
+        "say": "A customer pays ₹1,000 by card. How much does the shop get?",
+        "array": [
+          "₹1,000"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "The gateway keeps a fee of 2%.",
+        "ledger": [
+          [
+            "Payment",
+            "1000.00",
+            ""
+          ],
+          [
+            "Fee, 2%",
+            "",
+            "20.00"
+          ]
+        ]
+      },
+      {
+        "say": "GST is 18% of the fee, not of the payment.",
+        "ledger": [
+          [
+            "Payment",
+            "1000.00",
+            ""
+          ],
+          [
+            "Fee, 2%",
+            "",
+            "20.00"
+          ],
+          [
+            "GST, 18% of 20",
+            "",
+            "3.60"
+          ]
+        ]
+      },
+      {
+        "say": "The shop receives ₹976.40.",
+        "ledger": [
+          [
+            "Payment",
+            "1000.00",
+            ""
+          ],
+          [
+            "Fee, 2%",
+            "",
+            "20.00"
+          ],
+          [
+            "GST, 18% of 20",
+            "",
+            "3.60"
+          ],
+          [
+            "Shop",
+            "",
+            "976.40"
+          ],
+          [
+            "Total",
+            "1000.00",
+            "1000.00"
+          ]
+        ]
+      }
+    ]
+  },
+  "payments-4": {
+    "title": "Settlement day",
+    "steps": [
+      {
+        "say": "Yesterday's payments become one transfer.",
+        "array": [
+          "₹976",
+          "₹2,440",
+          "₹500",
+          "₹1,464"
+        ],
+        "hl": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "say": "Refunds and fees are taken off first.",
+        "ledger": [
+          [
+            "Sales after fees",
+            "5380",
+            ""
+          ],
+          [
+            "Refund",
+            "",
+            "500"
+          ]
+        ]
+      },
+      {
+        "say": "The bank statement shows a single line: ₹4,880.",
+        "array": [
+          "₹4,880"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "A report links that line back to every payment. Without it, nobody can check anything."
+      }
+    ]
+  },
+  "payments-5": {
+    "title": "Neither paid nor failed",
+    "steps": [
+      {
+        "say": "You send a payment. The connection drops before the answer.",
+        "flow": [
+          "You",
+          "Bank",
+          "?"
+        ],
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "Maybe it never arrived. Maybe the customer was charged.",
+        "code": "outcome A:  not charged, reply lost\noutcome B:  charged, reply lost"
+      },
+      {
+        "say": "Trying another bank is a gamble with someone else's money.",
+        "code": "bank 1   ₹1,499   charged, reply lost\nbank 2   ₹1,499   charged again",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "So the status is pending, until the bank tells you which it was."
+      }
+    ]
+  },
+  "ledgers-1": {
+    "title": "Every rupee has two sides",
+    "steps": [
+      {
+        "say": "A customer pays ₹500. Where did the money go?",
+        "flow": [
+          "Customer",
+          "Bank",
+          "Seller + fee"
+        ]
+      },
+      {
+        "say": "Our bank account now holds 500. That is a debit.",
+        "ledger": [
+          [
+            "Bank",
+            "500",
+            ""
+          ]
+        ]
+      },
+      {
+        "say": "We owe the seller 490 and earned a fee of 10. Those are credits.",
+        "ledger": [
+          [
+            "Bank",
+            "500",
+            ""
+          ],
+          [
+            "Owed to seller",
+            "",
+            "490"
+          ],
+          [
+            "Fees earned",
+            "",
+            "10"
+          ]
+        ]
+      },
+      {
+        "say": "Both columns add up to 500. If they ever differ, you know at once.",
+        "ledger": [
+          [
+            "Bank",
+            "500",
+            ""
+          ],
+          [
+            "Owed to seller",
+            "",
+            "490"
+          ],
+          [
+            "Fees earned",
+            "",
+            "10"
+          ],
+          [
+            "Total",
+            "500",
+            "500"
+          ]
+        ]
+      }
+    ]
+  },
+  "ledgers-2": {
+    "title": "Never edit, only add",
+    "steps": [
+      {
+        "say": "The student asks for a refund. It is tempting to edit the balance.",
+        "code": "UPDATE accounts SET balance = balance - 490\n// why did it change? nobody knows",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "Add the opposite entry instead.",
+        "ledger": [
+          [
+            "Owed to seller",
+            "500",
+            ""
+          ],
+          [
+            "Bank",
+            "",
+            "500"
+          ]
+        ]
+      },
+      {
+        "say": "The balance is the sum of the entries, so its history always explains it.",
+        "code": "sale     +490\nrefund   -500\nbalance   -10",
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "An auditor can replay every rupee. So can you, at two in the morning."
+      }
+    ]
+  },
+  "ledgers-3": {
+    "title": "Balances are added up",
+    "steps": [
+      {
+        "say": "Two writes: the entry, and the balance.",
+        "code": "insert entry   ok\nupdate balance -- server crashes here",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Now there are two truths, and they disagree.",
+        "ledger": [
+          [
+            "Sum of entries",
+            "",
+            "4880"
+          ],
+          [
+            "Stored balance",
+            "",
+            "4380"
+          ]
+        ]
+      },
+      {
+        "say": "So do not store it. Add it up.",
+        "code": "balance = sum(credits) - sum(debits)",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "When there are millions of entries, start from last night's total and add today's.",
+        "flow": [
+          "Midnight total",
+          "+ today",
+          "= balance"
+        ]
+      }
+    ]
+  },
+  "ledgers-4": {
+    "title": "Count in paise",
+    "steps": [
+      {
+        "say": "Open a browser console and add two prices.",
+        "code": "0.1 + 0.2\n0.30000000000000004",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Binary cannot hold these fractions. The error is tiny, but it adds up.",
+        "bars": [
+          [
+            "1 payment",
+            1
+          ],
+          [
+            "1 crore payments",
+            60
+          ]
+        ]
+      },
+      {
+        "say": "So count in the smallest unit: whole paise.",
+        "code": "₹1,499.50   ->   149950",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "When you split, give the remainder to one side. The parts must add up to the whole.",
+        "ledger": [
+          [
+            "₹100 split in 3",
+            "100.00",
+            ""
+          ],
+          [
+            "Share A",
+            "",
+            "33.33"
+          ],
+          [
+            "Share B",
+            "",
+            "33.33"
+          ],
+          [
+            "Share C",
+            "",
+            "33.34"
+          ],
+          [
+            "Total",
+            "100.00",
+            "100.00"
+          ]
+        ]
+      }
+    ]
+  },
+  "ledgers-5": {
+    "title": "Refunds, disputes and holds",
+    "steps": [
+      {
+        "say": "A customer disputes a payment of ₹1,499.",
+        "ledger": [
+          [
+            "Owed to merchant",
+            "",
+            "1499"
+          ]
+        ]
+      },
+      {
+        "say": "The money moves out of the merchant's balance, onto hold.",
+        "ledger": [
+          [
+            "Owed to merchant",
+            "1499",
+            ""
+          ],
+          [
+            "Disputes on hold",
+            "",
+            "1499"
+          ]
+        ]
+      },
+      {
+        "say": "Won: it goes back.",
+        "ledger": [
+          [
+            "Disputes on hold",
+            "1499",
+            ""
+          ],
+          [
+            "Owed to merchant",
+            "",
+            "1499"
+          ]
+        ]
+      },
+      {
+        "say": "Lost: it goes to the customer's bank, and a charge is added.",
+        "ledger": [
+          [
+            "Disputes on hold",
+            "1499",
+            ""
+          ],
+          [
+            "Customer's bank",
+            "",
+            "1499"
+          ],
+          [
+            "Owed to merchant",
+            "590",
+            ""
+          ],
+          [
+            "Dispute charge + GST",
+            "",
+            "590"
+          ]
+        ]
+      }
+    ]
+  },
+  "reliability-1": {
+    "title": "The double click",
+    "steps": [
+      {
+        "say": "The customer pays, but the reply is lost. The app shows an error, so they tap again.",
+        "code": "POST /payments  ₹1,499   -> charged, reply lost\nPOST /payments  ₹1,499   -> charged again",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Disabling the button does not help. Retries come from everywhere.",
+        "flow": [
+          "Finger",
+          "App",
+          "Network",
+          "Proxy",
+          "Server"
+        ]
+      },
+      {
+        "say": "The amount does not help either. People do buy the same thing twice.",
+        "code": "same customer, same amount\none mistake? or two coffees?"
+      },
+      {
+        "say": "The request itself has to say which attempt it belongs to."
+      }
+    ]
+  },
+  "reliability-2": {
+    "title": "Idempotency keys",
+    "steps": [
+      {
+        "say": "Create a key when the checkout opens, and send it with every attempt.",
+        "code": "POST /payments\nIdempotency-Key: 7f3a-checkout-42",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "The server stores the key before it charges anything.",
+        "code": "const claim = await claimKey(merchant, key);\nif (!claim.isNew) return firstAnswer;\nreturn charge();",
+        "hl": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "Two requests can arrive together. A unique index lets only one through.",
+        "code": "keys.createIndex({ merchant: 1, key: 1 }, { unique: true })",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "Same key, different amount? That is a bug in the caller. Say so.",
+        "code": "422  This key was already used for a different payment",
+        "hl": [
+          0
+        ]
+      }
+    ]
+  },
+  "reliability-3": {
+    "title": "A payment is a state machine",
+    "steps": [
+      {
+        "say": "Every payment is in exactly one state.",
+        "flow": [
+          "Created",
+          "Sent",
+          "Captured",
+          "Refunded"
+        ]
+      },
+      {
+        "say": "List the events that each state accepts.",
+        "code": "created   -> sent, failed\nsent      -> answered\ncaptured  -> refunded, disputed, settled\nfailed    -> (nothing)",
+        "hl": [
+          3
+        ]
+      },
+      {
+        "say": "Check the table before every change.",
+        "code": "if (!ALLOWED[payment.status].includes(event)) {\n  throw new Error(\"not allowed\");\n}",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "A late message can now arrive in any order and do no harm."
+      }
+    ]
+  },
+  "reliability-4": {
+    "title": "Webhooks you can trust",
+    "steps": [
+      {
+        "say": "Your webhook URL is public. This could come from anyone.",
+        "code": "POST /webhook\n{ \"event\": \"payment.captured\", \"amount\": 149900 }"
+      },
+      {
+        "say": "So each request carries a signature, made with a shared secret.",
+        "code": "nodal-signature: t=1766650000, v1=9b1c...e4",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "Compute it yourself from the raw body, and compare.",
+        "code": "const expected = hmac(secret, `${time}.${rawBody}`);\nif (!timingSafeEqual(expected, received)) reject();",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Reject old timestamps too, or a recorded request can be sent again."
+      }
+    ]
+  },
+  "reliability-5": {
+    "title": "Save first, send later",
+    "steps": [
+      {
+        "say": "Save the payment, then tell the shop. What if we crash in between?",
+        "code": "save(payment)      ok\nsend(webhook)      -- crash",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Write the event into your own database, in the same step.",
+        "code": "save(payment, event)   // both or neither",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "A worker sends what is waiting, and tries again when it fails.",
+        "array": [
+          "5 s",
+          "15 s",
+          "45 s",
+          "2 min"
+        ],
+        "hl": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "say": "Each pause is longer, so a server that is struggling gets room to recover."
+      }
+    ]
+  },
+  "routing-1": {
+    "title": "Choosing a bank",
+    "steps": [
+      {
+        "say": "Three banks can take this payment. Which one?",
+        "code": "Banyan    98.5% succeed    1.1%    420 ms\nTeak      97.2% succeed    0.8%    610 ms\nNeem      95.5% succeed    0.6%    780 ms"
+      },
+      {
+        "say": "Give each one a score. What counts most is a business decision.",
+        "bars": [
+          [
+            "Banyan",
+            89
+          ],
+          [
+            "Teak",
+            88
+          ],
+          [
+            "Neem",
+            86
+          ]
+        ]
+      },
+      {
+        "say": "Keep the rule apart from the code that sends money.",
+        "code": "const STRATEGIES = {\n  success: (bank) => bank.successRate,\n  cost:    (bank) => -bank.cost,\n};",
+        "hl": [
+          1,
+          2
+        ]
+      },
+      {
+        "say": "Most teams start with success rate. A lost sale costs more than a fee."
+      }
+    ]
+  },
+  "routing-2": {
+    "title": "Circuit breakers",
+    "steps": [
+      {
+        "say": "Banyan is down. Every customer waits for a failure.",
+        "flow": [
+          "Payment",
+          "Banyan",
+          "fails",
+          "Teak"
+        ],
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "After three failures in a row, the breaker opens.",
+        "array": [
+          "fail",
+          "fail",
+          "fail",
+          "skip",
+          "skip"
+        ],
+        "hl": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "say": "Now payments go straight to the next bank.",
+        "flow": [
+          "Payment",
+          "Teak"
+        ],
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "After a pause, one payment tests whether Banyan is back.",
+        "code": "closed  -> 3 failures ->  open\nopen    -> 20 seconds ->  half open\nhalf open -> 1 success ->  closed",
+        "hl": [
+          2
+        ]
+      }
+    ]
+  },
+  "routing-3": {
+    "title": "Safe and unsafe retries",
+    "steps": [
+      {
+        "say": "Three ways a payment can go wrong. They need three different reactions.",
+        "code": "refused    the bank never received it\ndeclined   the bank said no\nsilence    we do not know"
+      },
+      {
+        "say": "Refused: nobody was charged. Another bank is safe.",
+        "flow": [
+          "Banyan refused",
+          "Teak"
+        ],
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Declined: stop. The account is empty everywhere.",
+        "code": "insufficient_funds   -> tell the customer",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "Silence: stop, and ask later. A second bank could charge a second time.",
+        "code": "no reply   -> pending -> ask the same bank",
+        "hl": [
+          0
+        ]
+      }
+    ]
+  },
+  "routing-4": {
+    "title": "Scoring risk",
+    "steps": [
+      {
+        "say": "One signal proves nothing.",
+        "code": "large amount?      normal\nnew customer?      normal\n3 in the morning?  normal"
+      },
+      {
+        "say": "So each one adds points.",
+        "ledger": [
+          [
+            "Large first payment",
+            "",
+            "50"
+          ],
+          [
+            "Payment at night",
+            "",
+            "30"
+          ],
+          [
+            "Total",
+            "",
+            "80"
+          ]
+        ]
+      },
+      {
+        "say": "The total decides.",
+        "code": "0 - 49     let it through\n50 - 79    let it through, tell a person\n80 - 100   stop it",
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "A rule you can explain is a rule you can defend to a customer."
+      }
+    ]
+  },
+  "routing-5": {
+    "title": "Catching a burst",
+    "steps": [
+      {
+        "say": "A thief has a list of stolen cards. Which ones still work?",
+        "code": "card 1   ₹1   declined\ncard 2   ₹1   declined\ncard 3   ₹1   approved",
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "People do not pay five times in one minute. Scripts do.",
+        "bars": [
+          [
+            "a person",
+            1
+          ],
+          [
+            "a script",
+            45
+          ]
+        ]
+      },
+      {
+        "say": "Count recent payments, and stop at the limit.",
+        "code": "const recent = await count(customer, \"1 minute\");\nif (recent >= 4) risk += 90;",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "The counter expires by itself. No clean-up needed."
+      }
+    ]
+  },
+  "disputes-1": {
+    "title": "What a chargeback is",
+    "steps": [
+      {
+        "say": "A customer tells their bank: I did not buy this.",
+        "flow": [
+          "Customer",
+          "Their bank",
+          "You"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "The bank takes the money back first.",
+        "ledger": [
+          [
+            "Owed to merchant",
+            "1499",
+            ""
+          ],
+          [
+            "Disputes on hold",
+            "",
+            "1499"
+          ]
+        ]
+      },
+      {
+        "say": "You have a few days to answer. Silence means you lose.",
+        "array": [
+          "day 1",
+          "day 2",
+          "...",
+          "day 7"
+        ],
+        "hl": [
+          3
+        ]
+      },
+      {
+        "say": "Do not refund it now. The customer would be paid twice.",
+        "code": "refund during a dispute   -> refused",
+        "hl": [
+          0
+        ]
+      }
+    ]
+  },
+  "disputes-2": {
+    "title": "Evidence that fits the claim",
+    "steps": [
+      {
+        "say": "Different claims need different proof.",
+        "code": "not my payment   -> OTP or PIN record\nnever arrived    -> delivery or usage log\ncharged twice    -> both orders"
+      },
+      {
+        "say": "Pick what answers the claim, and leave the rest out.",
+        "array": [
+          "receipt",
+          "usage log",
+          "policy",
+          "chats"
+        ],
+        "hl": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "An assistant can draft the reply from your records.",
+        "flow": [
+          "Claim",
+          "Records",
+          "Draft",
+          "You"
+        ],
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "But a person reads it and sends it. You answer for every word.",
+        "flow": [
+          "Claim",
+          "Records",
+          "Draft",
+          "You"
+        ],
+        "hl": [
+          3
+        ]
+      }
+    ]
+  },
+  "disputes-3": {
+    "title": "Comparing two lists",
+    "steps": [
+      {
+        "say": "Your ledger says 3 payments. The bank says 4.",
+        "code": "ours:     pay_1   pay_2   pay_3\ntheirs:   pay_1   pay_2   pay_3   pay_4",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "The fourth customer paid, but the reply was lost.",
+        "flow": [
+          "Charged",
+          "Reply lost",
+          "No record"
+        ],
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "A daily job asks the bank about everything unclear.",
+        "code": "for (const payment of pending) {\n  const charge = await bank.find(payment.id);\n  charge ? capture(payment) : fail(payment);\n}",
+        "hl": [
+          1,
+          2
+        ]
+      },
+      {
+        "say": "Yesterday's difference takes minutes. One from last quarter takes a week."
+      }
+    ]
+  },
+  "disputes-4": {
+    "title": "Not every difference is a mistake",
+    "steps": [
+      {
+        "say": "A payment at 11:59 pm. Which day is it?",
+        "code": "ours:     25 December, 23:59\ntheirs:   26 December, 00:01",
+        "hl": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "It looks missing today and extra tomorrow.",
+        "array": [
+          "today: -1",
+          "tomorrow: +1"
+        ],
+        "hl": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "So look one day to each side before you raise an alarm.",
+        "flow": [
+          "Yesterday",
+          "Today",
+          "Tomorrow"
+        ],
+        "hl": [
+          0,
+          2
+        ]
+      },
+      {
+        "say": "What is still open after two days is real. Give it an owner."
+      }
+    ]
+  },
+  "scaling-1": {
+    "title": "Measure first",
+    "steps": [
+      {
+        "say": "Version one: 146 payments a second.",
+        "bars": [
+          [
+            "before",
+            146
+          ]
+        ]
+      },
+      {
+        "say": "The processor was idle. The code was waiting for the database.",
+        "code": "15 calls per payment, one after the other",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "So we grouped the writes, and moved webhooks out of the request.",
+        "code": "created + checked + sent     -> 1 write\nanswered + captured          -> 1 write\nwebhooks                     -> worker",
+        "hl": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "272 a second, on the same machine.",
+        "bars": [
+          [
+            "before",
+            146
+          ],
+          [
+            "after",
+            272
+          ]
+        ]
+      },
+      {
+        "say": "A crash test then found a gap. Closing it costs one more trip: about 220, and nothing gets lost.",
+        "bars": [
+          [
+            "before",
+            146
+          ],
+          [
+            "fast",
+            272
+          ],
+          [
+            "safe",
+            220
+          ]
+        ]
+      }
+    ]
+  },
+  "scaling-2": {
+    "title": "Events first, views second",
+    "steps": [
+      {
+        "say": "Overwriting forgets.",
+        "code": "status: \"created\"\nstatus: \"captured\"   // what happened in between?"
+      },
+      {
+        "say": "So store what happened, in order.",
+        "array": [
+          "created",
+          "sent",
+          "answered",
+          "captured"
+        ],
+        "hl": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "say": "Everything else is worked out from it.",
+        "flow": [
+          "Events",
+          "Lists + ledger + webhooks"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "A list is wrong? Throw it away and replay the events."
+      }
+    ]
+  },
+  "scaling-3": {
+    "title": "Let the database settle races",
+    "steps": [
+      {
+        "say": "Two refunds arrive on two servers at the same time.",
+        "flow": [
+          "Server A",
+          "Payment v5",
+          "Server B"
+        ],
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "Both read version 5. Both try to write version 6.",
+        "code": "A: insert { payment: 42, version: 6 }   ok\nB: insert { payment: 42, version: 6 }   duplicate",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "A unique index lets one through.",
+        "code": "events.createIndex({ payment: 1, version: 1 }, { unique: true })",
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "The other reads again, and sees that the money is already gone."
+      }
+    ]
+  },
+  "scaling-4": {
+    "title": "Splitting the data",
+    "steps": [
+      {
+        "say": "UPI: about 24 billion payments in one month.",
+        "code": "24,000,000,000 / 30 days / 86,400 s\n= about 9,300 every second",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "One database cannot take that, so split by merchant.",
+        "flow": [
+          "Payment",
+          "merchant 17",
+          "Shard 3"
+        ],
+        "hl": [
+          2
+        ]
+      },
+      {
+        "say": "Not by date. Today's shard would do all the work.",
+        "bars": [
+          [
+            "Monday",
+            2
+          ],
+          [
+            "Tuesday",
+            2
+          ],
+          [
+            "today",
+            90
+          ]
+        ]
+      },
+      {
+        "say": "One huge merchant? Split their account in parts, and add them up when you read.",
+        "array": [
+          "part 1",
+          "part 2",
+          "part 3",
+          "..."
+        ],
+        "hl": [
+          0,
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "scaling-5": {
+    "title": "Queues and pressure",
+    "steps": [
+      {
+        "say": "Only charging has to happen while the customer waits.",
+        "flow": [
+          "Charge",
+          "Queue",
+          "Receipt, webhook, report"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "The queue absorbs a peak.",
+        "bars": [
+          [
+            "normal",
+            10
+          ],
+          [
+            "festival sale",
+            90
+          ]
+        ]
+      },
+      {
+        "say": "Watch the age of the oldest item. If it grows, you are falling behind.",
+        "code": "oldest item:  2 s   fine\noldest item:  9 min and growing   act now",
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "And refuse early. A quick no is better than a slow failure.",
+        "code": "429 Too Many Requests   // after 1 ms",
+        "hl": [
+          0
+        ]
+      }
+    ]
+  },
+  "scaling-6": {
+    "title": "Where AI belongs",
+    "steps": [
+      {
+        "say": "A model is good with words, and not always exactly right.",
+        "code": "good:   explain, summarise, draft\nbad:    calculate, approve, pay"
+      },
+      {
+        "say": "So the code finds the facts.",
+        "flow": [
+          "Code: facts",
+          "Model: words",
+          "Person: decision"
+        ],
+        "hl": [
+          0
+        ]
+      },
+      {
+        "say": "The model puts them into words.",
+        "flow": [
+          "Code: facts",
+          "Model: words",
+          "Person: decision"
+        ],
+        "hl": [
+          1
+        ]
+      },
+      {
+        "say": "And a person decides. No model in this project can move a rupee.",
+        "flow": [
+          "Code: facts",
+          "Model: words",
+          "Person: decision"
+        ],
+        "hl": [
+          2
+        ]
+      }
+    ]
+  }
+}

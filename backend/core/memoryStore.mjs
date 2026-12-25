@@ -66,10 +66,16 @@ export function createMemoryStore({ load = () => null, save = () => {} } = {}) {
     },
     readEvents: async (stream) => copy(db.events[stream] ?? []),
 
-    async claimKey(merchantId, key, request, paymentId) {
+    // Payments with newer events than their saved view, looking at events between two moments.
+    async streamsBehind(since, before) {
+      const recent = ([, events]) => events.some(({ at }) => at >= new Date(since).toISOString() && at <= new Date(before).toISOString());
+      return Object.entries(db.events).filter(recent).filter(([id, events]) => (db.payments[id]?.version ?? 0) < events.length).map(([id]) => id);
+    },
+
+    async claimKey(merchantId, key, request, paymentId, at) {
       const id = `${merchantId}:${key}`;
       if (db.keys[id]) return { isNew: false, ...db.keys[id] };
-      db.keys[id] = { request, paymentId };
+      db.keys[id] = { request, paymentId, at };
       changed();
       return { isNew: true };
     },

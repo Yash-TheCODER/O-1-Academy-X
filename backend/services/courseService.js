@@ -151,17 +151,17 @@ exports.loadCourse = async (courseId) => {
   };
 };
 
-// The first lecture of every course is a free preview. Every other video URL is removed.
+// The first lecture of every course is a free preview. The content of all others is removed.
 exports.lockLectures = (course) => {
   let previewGiven = false;
   return {
     ...course,
     courseContent: course.courseContent.map((section) => ({
       ...section,
-      subSection: section.subSection.map(({ videoUrl, ...lecture }) => {
+      subSection: section.subSection.map(({ videoUrl, notes, quiz, lab, ...lecture }) => {
         const isPreview = !previewGiven;
         previewGiven = true;
-        return { ...lecture, isPreview, ...(isPreview && { videoUrl }) };
+        return { ...lecture, isPreview, ...(isPreview && { videoUrl, notes, quiz, lab }) };
       }),
     })),
   };

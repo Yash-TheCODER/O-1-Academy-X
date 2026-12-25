@@ -22,11 +22,11 @@ export default function PublishStep({ course, onChange }) {
     <div className="panel grid overflow-hidden md:grid-cols-2">
       <img src={imageUrl(course.thumbnail, 900)} alt="" className="aspect-video h-full w-full object-cover" />
       <div className="flex flex-col items-start justify-center gap-3 p-6 sm:p-8">
-        <h2 className="text-3xl font-extrabold tracking-tight">{course.courseName}</h2>
+        <h2 className="text-3xl font-semibold tracking-tight">{course.courseName}</h2>
         <p>{formatPrice(course.price)}, {plural(course.courseContent.length, "section")}, {plural(lectures, "lecture")}</p>
         {isPublished ? (
           <>
-            <p className="font-medium text-caribbeangreen-100">It is live in the catalog.</p>
+            <p className="font-medium text-good">It is live in the catalog.</p>
             <div className="mt-2 flex flex-wrap gap-3">
               <Button to={`/courses/${course._id}`}>See it</Button>
               <Button variant="secondary" busy={busy} onClick={() => setStatus(COURSE_STATUS.DRAFT)}>Unpublish</Button>

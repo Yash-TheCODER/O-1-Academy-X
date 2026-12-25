@@ -1,63 +1,45 @@
-# O(1) Academy X
+# Nodal
 
-Short courses for developers, on a platform you can look inside. Students learn and earn certificates, instructors publish courses and get paid, and a finance team keeps the books in a double-entry ledger.
+A payments platform you can take apart. Take a bank down, lose a reply, dispute a payment, stop the server half-way, and check that the money still adds up.
 
-**[Open the site](https://study-sphere-yash-rastogi-frontend.vercel.app/)** and choose **Try as guest**. No sign-up, no email. You get a full copy of the platform with sample data that lives in your browser.
+**[Open the site](https://study-sphere-yash-rastogi-frontend.vercel.app/)**. There is no sign-up: the whole engine runs in your browser, with sample data.
 
-![Finance console: the books balance](src/assets/tour/finance.webp)
+![The home page: payments flow through three banks into a ledger](docs/home.webp)
 
-## What you can do
+## Try this first
 
-| As a | You can |
+1. On the home page, take **Banyan Bank** down. Payments find another bank, and after three failures it is skipped.
+2. On **Architecture**, stop the server right after the bank has charged. The payment is recovered and charged once.
+3. In the **console**, open **Settlements** and reconcile. Two customers were charged and the bank's reply never came.
+4. In **Disputes**, let the assistant draft an answer, change it, and send it.
+
+## What is in it
+
+| | |
 | --- | --- |
-| **Student** | Search and filter courses, watch the first lesson of each for free, buy several at once, continue where you stopped, print a certificate, ask for a refund |
-| **Instructor** | Build a course in three steps, publish or unpublish it, see enrollments by month, withdraw earnings |
-| **Finance team** | Check the trial balance, open any journal entry, approve payouts, find missing payments with reconciliation |
-
-Guests can switch between all three. A checklist in the top bar suggests what to try next. A course you publish as an instructor shows up when you come back as a student, and a purchase shows up in the ledger.
+| **Payments** | UPI, cards and net banking. Idempotency keys, risk rules, routing over three simulated banks, circuit breakers |
+| **Charges** | Fee by payment method plus 18% GST, shown on every payment and in every settlement |
+| **Disputes** | Money on hold, evidence, the bank's decision, and the charge when a dispute is lost |
+| **Ledger** | Double entry, in whole paise, never edited |
+| **Reconciliation** | Finds payments whose answer was lost, and closes them correctly |
+| **Webhooks** | Signed, stored first, sent again with growing pauses |
+| **Assistant** | Claude explains payments, drafts dispute answers and answers questions. It cannot change anything |
+| **API** | Everything above over HTTP, with test keys |
+| **Courses** | Six short courses on how payments work, sold through the platform itself |
 
 ## How it works
 
-```mermaid
-flowchart LR
-  pages[React pages] --> request["request()"]
-  request -->|guest| sandbox[Sandbox API in the browser] --> storage[(localStorage)]
-  request -->|member| api[Express API] --> mongo[(MongoDB)]
-  api --> razorpay[Razorpay]
-  api --> cloudinary[Cloudinary]
-  api --> brevo[Brevo]
-  razorpay -.->|webhook| api
-```
+`backend/core` holds every rule about money and depends on nothing. With an account it runs on the server with MongoDB. Without one, the same files run in your browser. One test suite checks both.
 
-**Guest mode.** Every call goes through [`request()`](src/services/apiconnector.js). For guests it is answered by [`demoApi.js`](src/demo/demoApi.js), which has the same paths and response shapes as the server. The pages do not know the difference, and the real database never sees a guest.
+[**docs/architecture.md**](docs/architecture.md) has the diagrams, the crash table, measured speed, design decisions and the plan for 10,000 payments a second.
 
-**Payments.** The server stores an order before it opens Razorpay, and enrolls students in what that order says, never in what the browser sends. Each checkout has an idempotency key, so a retry returns the same order. If a student closes the tab after paying, the webhook or the reconciliation job finishes the enrollment.
-
-**Ledger.** Every sale, refund and payout is one balanced journal entry in whole paise. Entries are never edited or deleted, and balances are always added up from them.
-
-| Event | Debit | Credit |
-| --- | --- | --- |
-| Sale of ₹500 | Gateway 500 | Instructor 400, platform fees 100 |
-| Refund | Instructor 400, platform fees 100 | Gateway 500 |
-| Payout requested | Instructor 400 | Payouts pending 400 |
-| Payout sent | Payouts pending 400 | Gateway 400 |
-
-**Rules around money**
-
-- Refunds are open for 30 days, until half of the course is done.
-- Earnings are on hold until that window closes, so a payout never includes money that may have to go back.
-- One refund per purchase and one open payout per instructor. Unique indexes enforce both, so two requests at the same moment cannot both succeed.
-- A refund that failed half-way checks with Razorpay before it tries again.
-
-**Not modelled yet:** the gateway's own fees, GST, and matching settlements against the bank statement. Payouts are approved here but sent by hand.
-
-**Access.** Paid video URLs are only sent to enrolled students. Instructors can only change their own courses. Input is validated with Zod, and fields a schema does not list are dropped.
+The banks and the money are simulated. The first version of this project was an ed-tech marketplace. Payments were the hardest part of it, so that part became the product, and the courses became its first customer.
 
 ## Run it
 
 You need Node 20.19 or newer.
 
-Guest mode only, without a database or keys:
+Without a database or keys:
 
 ```sh
 npm install
@@ -76,39 +58,41 @@ npm --prefix backend run seed        # sample courses and accounts
 npm run dev                          # site on :3000, API on :4000
 ```
 
-The seed prints two accounts you can log in with. Without a Brevo key, emails such as the sign-up code are printed in the API's console. Uploads need Cloudinary keys and paid courses need Razorpay test keys. Free courses work without either.
+The seed prints two accounts you can log in with. Without a Brevo key, emails such as the sign-up code are printed in the API's console. Without an Anthropic key, the assistant answers with built-in rules.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Front-end tests: the guest sandbox and the main pages |
-| `npm --prefix backend test` | API tests against a real MongoDB on port 27017 |
+| `npm test` | Pages, the home page scenarios and the crash tests, all on the real engine |
+| `npm --prefix backend test` | API and engine tests against a real MongoDB on port 27017 |
+| `npm --prefix backend run bench` | Payments per second on your machine |
 | `npm run lint` | ESLint for both parts |
-| `npm --prefix backend run make-admin -- you@example.com` | Gives an existing account access to the finance console |
-| `npm --prefix backend run reconcile` | Compares the books with Razorpay, for a daily scheduled job |
+| `npm --prefix backend run seed -- --hide-others` | Adds the six courses and unpublishes all others |
+| `npm --prefix backend run make-admin -- you@example.com` | Gives an account access to the finance page of the course shop |
 
 ## Deploy
 
 **Site (Vercel).** [`vercel.json`](vercel.json) has the build settings. Set `REACT_APP_BASE_URL` to the API address, ending in `/api/v1`, and `REACT_APP_RAZORPAY_KEY` to the public key id.
 
-**API (Render).** Root directory `backend`, start command `npm start`, health check `/health`. [`render.yaml`](render.yaml) lists every variable, and [`backend/.env.example`](backend/.env.example) explains them. To use the webhook, point Razorpay's `payment.captured` event at `/api/v1/payment/webhook` and set `RAZORPAY_WEBHOOK_SECRET`.
+**API (Render).** Root directory `backend`, start command `npm start`, health check `/health`. [`render.yaml`](render.yaml) lists every variable, and [`backend/.env.example`](backend/.env.example) explains them. Set `ANTHROPIC_API_KEY` to let Claude write the assistant's answers.
 
 Release both together: the site and the API changed in step.
 
 ## Where things are
 
 ```
-src/
-  pages/               one file per route, each loaded when it is opened
-  components/          grouped by feature, shared pieces in ui/
-  demo/                the guest sandbox and its sample content
-  services/            API calls, session, checkout
 backend/
-  controllers/         HTTP in and out
-  services/            ledger, refunds, payouts, enrollment, reconciliation
-  models/              Mongoose schemas and the indexes the rules depend on
-  middlewares/         auth, validation, rate limits, uploads, errors
+  core/                the payments engine: rules, ledger, risk, routing, disputes
+  platform/            its MongoDB store and the workers
+  services/            the course shop, and the assistant
+  controllers/ routes/ middlewares/ models/
   tests/
-scripts/demo-media/    renders the sample lessons and screenshots
+src/
+  pages/console/       the payments console
+  pages/               home, architecture, courses
+  console/client.js    decides whether the engine runs here or on the server
+  sandbox/             the course shop in the browser
+scripts/media/         renders the illustrations (a shader) and the lesson clips
+docs/architecture.md
 ```
 
 ## Contact

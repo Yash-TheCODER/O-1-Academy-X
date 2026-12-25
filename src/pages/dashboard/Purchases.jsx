@@ -36,16 +36,16 @@ export default function Purchases() {
             <ul className="grid gap-5">
               {data.map((order) => (
                 <li key={order._id} className="panel">
-                  <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-richblack-700 px-5 py-3 text-sm">
+                  <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-b border-line px-5 py-3 text-sm">
                     <span>{formatDate(order.paidAt)}</span>
-                    {order.razorpayPaymentId && <span className="font-mono text-richblack-200">{order.razorpayPaymentId}</span>}
-                    <span className="font-semibold text-richblack-5">{order.amount ? formatPaise(order.amount) : "Free"}</span>
+                    {order.razorpayPaymentId && <span className="font-mono text-muted">{order.razorpayPaymentId}</span>}
+                    <span className="font-semibold text-ink">{order.amount ? formatPaise(order.amount) : "Free"}</span>
                   </div>
-                  <ul className="divide-y divide-richblack-700 px-5">
+                  <ul className="divide-y divide-line px-5">
                     {order.items.map((item) => (
                       <li key={item.courseName} className="flex flex-wrap items-center gap-4 py-4">
                         {item.course?.thumbnail && <img src={imageUrl(item.course.thumbnail, 200)} alt="" className="aspect-video w-20 rounded object-cover" />}
-                        <span className="flex-1 font-medium text-richblack-5">{item.courseName}</span>
+                        <span className="flex-1 font-medium text-ink">{item.courseName}</span>
                         {item.refundedAt ? (
                           <span className="text-sm">Refunded on {formatDate(item.refundedAt)}</span>
                         ) : (

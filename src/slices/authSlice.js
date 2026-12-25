@@ -1,15 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { ACCOUNT_TYPE } from "../utils/constants";
 import { readStored } from "../utils/storage";
 
-// Guests get a token too, so routing and role checks treat them like any other user.
-// The API layer sees this prefix and answers in the browser instead of calling the server.
-const GUEST_PREFIX = "guest-";
+const saved = readStored("token", null);
 
 const authSlice = createSlice({
   name: "auth",
   initialState: {
     signupData: null, // kept between the sign-up form and the email code page
-    token: readStored("token", null),
+    token: typeof saved === "string" && !saved.startsWith("guest-") ? saved : null,
   },
   reducers: {
     setSignupData(state, action) {
@@ -21,9 +20,14 @@ const authSlice = createSlice({
   },
 });
 
-export const guestToken = (accountType) => `${GUEST_PREFIX}${accountType.toLowerCase()}`;
-export const isGuestToken = (token) => typeof token === "string" && token.startsWith(GUEST_PREFIX);
-export const selectIsGuest = (state) => isGuestToken(state.auth.token);
+// Without an account you are in the sandbox: the whole product, with sample data that lives
+// in this browser. There is no guest mode to find or enter, it is simply how the site opens.
+export const SANDBOX_USER = {
+  _id: "visitor", firstName: "Sandbox", lastName: "Visitor", email: "visitor@example.com", accountType: ACCOUNT_TYPE.STUDENT,
+  image: null, additionalDetails: {},
+};
+export const selectIsSandbox = (state) => !state.auth.token;
+export const selectUser = (state) => (state.auth.token ? state.profile.user : SANDBOX_USER);
 
 export const { setSignupData, setToken } = authSlice.actions;
 export default authSlice.reducer;

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { HiArrowLeft, HiCheck } from "react-icons/hi2";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import RichText from "../components/course/RichText";
+import Quiz from "../components/learn/Quiz";
 import ReviewDialog from "../components/learn/ReviewDialog";
 import VideoPlayer from "../components/learn/VideoPlayer";
 import Button from "../components/ui/Button";
@@ -56,12 +58,12 @@ export default function Learn() {
   return (
     <div className="page grid w-full max-w-none gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
-        <Link to="/dashboard/enrolled-courses" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm hover:text-richblack-5"><HiArrowLeft /> My courses</Link>
-        <VideoPlayer key={lectureId} src={lecture.videoUrl} lectureId={lectureId} onEnded={() => !isDone && complete()} />
+        <Link to="/dashboard/enrolled-courses" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm hover:text-ink"><HiArrowLeft /> My courses</Link>
+        <VideoPlayer key={lectureId} src={lecture.videoUrl} lectureId={lectureId} />
         <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <h1 className="text-3xl font-bold sm:text-4xl">{lecture.title}</h1>
-            <p className="mt-3 whitespace-pre-line text-lg">{lecture.description}</p>
+            <h1 className="text-3xl font-semibold sm:text-4xl">{lecture.title}</h1>
+            <p className="mt-3 whitespace-pre-line text-xl leading-relaxed text-ink">{lecture.description}</p>
           </div>
           {isDone ? (
             next ? <Button to={pathTo(next)}>Next lesson</Button> : percent === 100 && <Button to={`/certificate/${courseId}`}>See your certificate</Button>
@@ -69,24 +71,29 @@ export default function Learn() {
             <Button onClick={() => complete()} busy={busy}>{next ? "Done, next lesson" : "Finish the course"}</Button>
           )}
         </div>
+        <div className="max-w-2xl pb-16">
+          {lecture.notes?.length > 0 && <div className="mt-8 grid gap-5 text-lg leading-relaxed">{lecture.notes.map((note) => <p key={note}><RichText>{note}</RichText></p>)}</div>}
+          {lecture.lab && <Button to={lecture.lab.to} variant="secondary" className="mt-8">Try it: {lecture.lab.text.charAt(0).toLowerCase() + lecture.lab.text.slice(1)}</Button>}
+          {lecture.quiz && <Quiz key={lectureId} quiz={lecture.quiz} />}
+        </div>
       </div>
 
       <aside aria-label="Lessons" className="panel self-start overflow-hidden lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto">
-        <div className="border-b border-richblack-700 p-4">
-          <h2 className="text-lg font-bold">{course.courseName}</h2>
+        <div className="border-b border-line p-4">
+          <h2 className="text-lg font-semibold">{course.courseName}</h2>
           <p className="mb-2 mt-1 text-sm">{doneCount} of {lectures.length} lessons done</p>
           <ProgressBar value={percent} label="Course progress" />
           <button type="button" onClick={() => setReviewing(true)} className="link mt-3 min-h-9 text-sm">Write a review</button>
         </div>
         {course.courseContent.map((section) => (
           <section key={section._id} className="py-3">
-            <h3 className="px-4 pb-1 font-sans text-sm font-semibold text-richblack-200">{section.sectionName}</h3>
+            <h3 className="px-4 pb-1 font-sans text-sm font-semibold text-muted">{section.sectionName}</h3>
             <ol>
               {section.subSection.map((item) => (
                 <li key={item._id}>
                   <Link to={pathTo({ ...item, sectionId: section._id })} aria-current={item._id === lectureId ? "true" : undefined}
-                    className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-richblack-700 aria-[current]:bg-richblack-700 aria-[current]:font-semibold aria-[current]:text-richblack-5">
-                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-sm ${completed.includes(item._id) ? "bg-caribbeangreen-100 text-richblack-900" : "border-2 border-richblack-500"}`}>
+                    className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-raised aria-[current]:bg-raised aria-[current]:font-semibold aria-[current]:text-ink">
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-sm ${completed.includes(item._id) ? "bg-good text-on-accent" : "border-2 border-line"}`}>
                       {completed.includes(item._id) && <HiCheck aria-label="Done" className="animate-pop" />}
                     </span>
                     {item.title}

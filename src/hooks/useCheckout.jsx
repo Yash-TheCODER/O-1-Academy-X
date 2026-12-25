@@ -1,43 +1,39 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
-import Button from "../components/ui/Button";
-import Modal from "../components/ui/Modal";
+import { useNavigate } from "react-router-dom";
+import SandboxCheckout from "../components/course/SandboxCheckout";
 import { confirmPayment, createOrder, openRazorpay } from "../services/checkout";
-import { selectIsGuest } from "../slices/authSlice";
+import { selectIsSandbox, selectUser } from "../slices/authSlice";
 import { removeFromCart } from "../slices/cartSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
-import { formatRupees } from "../utils/format";
 import { useAction } from "./useAction";
 
 // Buys one or more courses. Render `dialog` somewhere on the page that calls `checkout`.
 export function useCheckout() {
-  const { user } = useSelector((state) => state.profile);
-  const isGuest = useSelector(selectIsGuest);
+  const user = useSelector(selectUser);
+  const isSandbox = useSelector(selectIsSandbox);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const [step, setStep] = useState(null); // null, "login" or a simulated order
+  const [pending, setPending] = useState(null); // a sandbox order waiting to be paid
   const attempt = useRef({}); // the key is reused until this set of courses is paid for
 
   const finish = (courseIds) => {
     attempt.current = {};
-    setStep(null);
+    setPending(null);
     courseIds.forEach((id) => dispatch(removeFromCart(id)));
     toast.success(courseIds.length > 1 ? "You're enrolled in all of them" : "You're enrolled");
     navigate("/dashboard/enrolled-courses");
   };
 
   const [checkout, busy] = useAction(async (courseIds) => {
-    if (!user) return setStep("login");
     if (user.accountType !== ACCOUNT_TYPE.STUDENT) throw new Error("Only student accounts can buy courses");
-
     const cartId = [...courseIds].sort().join();
     if (attempt.current.cartId !== cartId) attempt.current = { cartId, key: crypto.randomUUID() };
+
     const { enrolled, message: order } = await createOrder(courseIds, attempt.current.key);
     if (enrolled) return finish(courseIds);
-    if (isGuest) return setStep({ order, courseIds });
+    if (isSandbox) return setPending({ order, courseIds });
 
     const response = await openRazorpay(order, user);
     if (!response) return undefined; // closed the window: the same order is reused next time
@@ -45,29 +41,6 @@ export function useCheckout() {
     return finish(courseIds);
   });
 
-  const [paySimulated, paying] = useAction(async () => {
-    await confirmPayment({ razorpay_order_id: step.order.id, razorpay_payment_id: "simulated", razorpay_signature: "simulated" });
-    finish(step.courseIds);
-  });
-
-  const dialog =
-    step === "login" ? (
-      <Modal title="Log in to buy this" onClose={() => setStep(null)}>
-        <p>Your courses are saved to an account, so you can watch them from any device.</p>
-        <p className="mt-2">Only looking around? Guest mode has a checkout you can try without paying.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button onClick={() => navigate("/login", { state: { from: pathname } })}>Log in</Button>
-          <Button to="/guest" variant="secondary">Explore as a guest</Button>
-        </div>
-      </Modal>
-    ) : step ? (
-      <Modal title="Simulated payment" onClose={() => setStep(null)} width="max-w-md">
-        <p>This stands in for the Razorpay window. No card is needed and no money moves.</p>
-        <p className="mt-5 text-sm text-richblack-200">Amount to pay</p>
-        <p className="font-mono text-4xl font-bold text-richblack-5">{formatRupees(step.order.amount / 100)}</p>
-        <Button onClick={paySimulated} busy={paying} size="lg" className="mt-6 w-full">Pay {formatRupees(step.order.amount / 100)}</Button>
-      </Modal>
-    ) : null;
-
+  const dialog = pending && <SandboxCheckout {...pending} onPaid={() => finish(pending.courseIds)} onClose={() => setPending(null)} />;
   return { checkout, busy, dialog };
 }

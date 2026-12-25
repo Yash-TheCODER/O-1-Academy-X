@@ -29,8 +29,8 @@ export default function Learning() {
               <section className="panel mb-12 grid overflow-hidden xl:grid-cols-[1fr_1.1fr]">
                 <img src={imageUrl(current.thumbnail, 900)} alt="" className="aspect-video h-full w-full object-cover" />
                 <div className="flex flex-col items-start justify-center gap-4 p-6 sm:p-8">
-                  <h1 className="text-4xl font-extrabold leading-none tracking-tight">{current.courseName}</h1>
-                  {nextLesson(current) && <p>Next: <span className="font-medium text-richblack-5">{nextLesson(current).title}</span></p>}
+                  <h1 className="text-4xl font-semibold leading-none tracking-tight">{current.courseName}</h1>
+                  {nextLesson(current) && <p>Next: <span className="font-medium text-ink">{nextLesson(current).title}</span></p>}
                   <div className="w-full">
                     <ProgressBar value={current.progressPercentage} label={`${current.courseName} progress`} />
                     <p className="mt-2 text-sm">{current.completedLectures} of {current.totalLectures} lessons done</p>
@@ -53,13 +53,13 @@ function CourseRows({ title, courses }) {
   if (!courses.length) return null;
   return (
     <section className="mb-12">
-      <h2 className="mb-3 text-2xl font-bold">{title}</h2>
-      <ul className="divide-y divide-richblack-700 border-y border-richblack-700">
+      <h2 className="mb-3 text-2xl font-semibold">{title}</h2>
+      <ul className="divide-y divide-line border-y border-line">
         {courses.map((course) => (
           <li key={course._id} className="flex flex-wrap items-center gap-4 py-4">
-            <img src={imageUrl(course.thumbnail, 300)} alt="" loading="lazy" className="aspect-video w-28 rounded-md object-cover" />
+            <img src={imageUrl(course.thumbnail, 300)} alt="" loading="lazy" className="aspect-video w-28 rounded-xl object-cover" />
             <div className="min-w-48 flex-1">
-              <h3 className="text-lg font-bold">{course.courseName}</h3>
+              <h3 className="text-lg font-semibold">{course.courseName}</h3>
               <p className="mb-2 text-sm">{course.completedLectures} of {course.totalLectures} lessons, {course.totalDuration}</p>
               <ProgressBar value={course.progressPercentage} label={`${course.courseName} progress`} />
             </div>

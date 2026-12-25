@@ -10,8 +10,8 @@ const Field = forwardRef(function Field({ label, error, hint, as: Tag = "input",
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-richblack-25">
-        {label} {optional && <span className="font-normal text-richblack-300">(optional)</span>}
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-body">
+        {label} {optional && <span className="font-normal text-muted">(optional)</span>}
       </label>
       <div className="relative">
         <Tag
@@ -27,12 +27,12 @@ const Field = forwardRef(function Field({ label, error, hint, as: Tag = "input",
         </Tag>
         {isPassword && (
           <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-xl text-richblack-200 hover:text-richblack-5">
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center text-xl text-muted hover:text-ink">
             {visible ? <HiOutlineEyeSlash /> : <HiOutlineEye />}
           </button>
         )}
       </div>
-      {note && <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? "text-pink-50" : "text-richblack-300"}`}>{note}</p>}
+      {note && <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? "text-bad" : "text-muted"}`}>{note}</p>}
     </div>
   );
 });

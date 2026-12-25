@@ -1,6 +1,6 @@
 {
-  "name": "o1-academy-x-api",
-  "version": "1.0.0",
+  "name": "nodal-api",
+  "version": "2.0.0",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -30,7 +30,7 @@
     "razorpay": "^2.9.4",
     "zod": "^4.6.7"
   },
-  "description": "API for O(1) Academy X",
+  "description": "API of Nodal",
   "devDependencies": {
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2"

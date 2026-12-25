@@ -18,6 +18,9 @@ export const EVIDENCE = {
   messages: "Messages with the customer",
 };
 
+// For use inside a sentence. Only the first letter changes, so OTP stays OTP.
+export const listEvidence = (items) => items.map((item) => EVIDENCE[item].charAt(0).toLowerCase() + EVIDENCE[item].slice(1)).join("; ");
+
 // What a bank looks for depends on what the customer claims.
 export const REASONS = {
   not_received: { name: "Did not receive it", claim: "I paid but never got what I bought.", needs: ["access_log", "receipt"] },
@@ -29,7 +32,7 @@ export const REASONS = {
 export const judge = ({ reason, evidence }) => {
   const missing = REASONS[reason].needs.filter((item) => !evidence?.items.includes(item));
   return missing.length
-    ? { outcome: "lost", note: `The bank still wanted: ${missing.map((item) => EVIDENCE[item].toLowerCase()).join("; ")}` }
+    ? { outcome: "lost", note: `The bank still wanted: ${listEvidence(missing)}` }
     : { outcome: "won", note: "The evidence answered the customer's claim" };
 };
 

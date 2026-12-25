@@ -1,0 +1,1060 @@
+{
+  "categories": [
+    {
+      "id": "payments",
+      "name": "Payments",
+      "description": "How money moves from a customer to a merchant, and who takes a share."
+    },
+    {
+      "id": "money",
+      "name": "Money and Ledgers",
+      "description": "Keeping records that are right, and proving it."
+    },
+    {
+      "id": "engineering",
+      "name": "Payments Engineering",
+      "description": "Building systems that stay correct when things break."
+    }
+  ],
+  "instructors": [
+    {
+      "id": "naina",
+      "firstName": "Naina",
+      "lastName": "Bose",
+      "email": "naina@example.com",
+      "about": "Payments engineer. Believes every bug report should start with a ledger entry."
+    },
+    {
+      "id": "sara",
+      "firstName": "Sara",
+      "lastName": "Iyer",
+      "email": "sara@example.com",
+      "about": "Backend engineer. Has been paged for every failure she teaches."
+    },
+    {
+      "id": "dev",
+      "firstName": "Dev",
+      "lastName": "Kapoor",
+      "email": "dev@example.com",
+      "about": "Works on platforms under load. Measures first."
+    }
+  ],
+  "students": [
+    {
+      "id": "riya",
+      "firstName": "Riya",
+      "lastName": "Sharma",
+      "email": "riya@example.com"
+    },
+    {
+      "id": "kabir",
+      "firstName": "Kabir",
+      "lastName": "Nair",
+      "email": "kabir@example.com"
+    },
+    {
+      "id": "meera",
+      "firstName": "Meera",
+      "lastName": "Joshi",
+      "email": "meera@example.com"
+    },
+    {
+      "id": "arjun",
+      "firstName": "Arjun",
+      "lastName": "Rao",
+      "email": "arjun@example.com"
+    }
+  ],
+  "courses": [
+    {
+      "id": "payments",
+      "name": "Payments, End to End",
+      "category": "payments",
+      "instructor": "naina",
+      "price": 0,
+      "daysAgo": 160,
+      "students": 412,
+      "level": "Beginner",
+      "description": "What happens between tapping Pay and the money arriving in a merchant's bank account, who takes a share, and why the green tick is only the beginning.",
+      "learn": [
+        "Follow a payment through authorisation, capture and settlement",
+        "Name everyone involved in a card and a UPI payment",
+        "Work out what a merchant really receives",
+        "Explain why some payments are neither paid nor failed"
+      ],
+      "tags": [
+        "payments",
+        "upi",
+        "cards",
+        "settlement"
+      ],
+      "requirements": [
+        "No finance background needed",
+        "You have paid for something online"
+      ],
+      "reviews": [
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "I worked with a payment gateway for a year without knowing what captured meant."
+        },
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "The lesson on pending payments answered a support ticket we had that same week."
+        },
+        {
+          "by": "riya",
+          "rating": 4,
+          "text": "Clear and short. I would like one more on international cards."
+        }
+      ],
+      "sections": [
+        {
+          "name": "How the money moves",
+          "lectures": [
+            {
+              "id": "payments-1",
+              "title": "The life of a payment",
+              "summary": "A payment is authorised, captured and later settled. The money reaches the merchant days after the customer sees a green tick.",
+              "notes": [
+                "When a customer taps Pay, their bank checks the account and sets the amount aside. That is **authorisation**. Nothing has moved yet: a hotel can authorise a deposit and never take it.",
+                "**Capture** is the instruction to really take the money. Most online shops capture right after authorisation, so the two look like one step.",
+                "**Settlement** is when the money arrives in the merchant's bank account. In India that is often the next working day for UPI and a day later for cards. Until then, someone else is holding it."
+              ],
+              "quiz": {
+                "question": "A shop shows \"payment successful\". What does it know for certain?",
+                "options": [
+                  "The money is in its bank account",
+                  "The bank agreed to pay",
+                  "The customer cannot get a refund"
+                ],
+                "answer": 1,
+                "why": "The bank has agreed, but settlement still has to happen, and refunds and disputes remain possible."
+              },
+              "lab": {
+                "text": "Open a payment and read its timeline",
+                "to": "/console/payments"
+              }
+            },
+            {
+              "id": "payments-2",
+              "title": "Who is involved",
+              "summary": "A card payment passes through at least four companies. A UPI payment takes a different road.",
+              "notes": [
+                "For a card, the **issuer** is the customer's bank and the **acquirer** is the bank that serves the merchant. A **network** such as Visa or RuPay connects them, and a **gateway** gives the shop one simple connection to all of it.",
+                "UPI removes most of that. The customer's app asks their bank to push money straight to the merchant's bank, through a switch run by NPCI. The customer approves with a PIN on their own phone, so the shop never sees any secret.",
+                "Every company on the way can be slow, down or wrong. A payments team spends more time on that than on the happy path."
+              ],
+              "quiz": {
+                "question": "In a card payment, who decides whether there is enough money?",
+                "options": [
+                  "The gateway",
+                  "The issuer",
+                  "The network"
+                ],
+                "answer": 1,
+                "why": "The issuer is the customer's own bank. Everyone else only passes the question along."
+              }
+            }
+          ]
+        },
+        {
+          "name": "What it costs",
+          "lectures": [
+            {
+              "id": "payments-3",
+              "title": "Fees, GST and what is left",
+              "summary": "The gateway takes a percentage, GST is added to that fee, and the merchant gets the rest.",
+              "notes": [
+                "On a ₹1,000 card payment with a 2% fee, the gateway keeps ₹20. GST of 18% applies to the fee, not to the payment, so it adds ₹3.60. The merchant receives ₹976.40.",
+                "UPI from a bank account has carried no merchant fee in India since 2020, which is one reason shops prefer it.",
+                "Refunds surprise people. The customer gets everything back, but the fee is usually not returned, because the bank did process the payment. The merchant ends up slightly worse off than before the sale."
+              ],
+              "quiz": {
+                "question": "A ₹2,000 card payment has a 2% fee. How much GST is due on it?",
+                "options": [
+                  "₹360",
+                  "₹40",
+                  "₹7.20"
+                ],
+                "answer": 2,
+                "why": "The fee is ₹40, and 18% of ₹40 is ₹7.20. GST is never charged on the full amount here."
+              },
+              "lab": {
+                "text": "See the charges on your own payments",
+                "to": "/console/settlements"
+              }
+            },
+            {
+              "id": "payments-4",
+              "title": "Settlement day",
+              "summary": "Once a day, thousands of payments become one bank transfer. The merchant has to be able to take it apart again.",
+              "notes": [
+                "A settlement adds up everything captured since the last one and subtracts refunds, fees, tax and lost disputes. The merchant sees one line on the bank statement.",
+                "The first question every finance team asks is: which payments is this? So a settlement always comes with a report that lists each one.",
+                "If refunds are larger than sales, the balance goes below zero. Nothing is paid out, and the next settlement starts from there."
+              ],
+              "quiz": {
+                "question": "A settlement is smaller than yesterday's sales. What is the most likely reason?",
+                "options": [
+                  "Money was lost",
+                  "Fees, refunds and disputes were taken off",
+                  "The bank rounded it down"
+                ],
+                "answer": 1,
+                "why": "A settlement is a net amount. The report shows what was subtracted."
+              },
+              "lab": {
+                "text": "Run a settlement",
+                "to": "/console/settlements"
+              }
+            },
+            {
+              "id": "payments-5",
+              "title": "Neither paid nor failed",
+              "summary": "Sometimes the bank's answer gets lost. Treating that as a failure is how customers get charged twice.",
+              "notes": [
+                "You send a payment to the bank and the connection drops. Did it arrive? You cannot know. The honest status is **pending**.",
+                "The tempting fix is to try another bank. If the first one did charge, the customer now pays twice. The right move is to wait and ask the first bank what happened.",
+                "India's central bank has rules for this. If a customer was debited but the merchant never got the confirmation, the money must be returned automatically within a fixed number of days, with compensation for each day of delay."
+              ],
+              "quiz": {
+                "question": "The bank does not answer for 30 seconds. What should you do?",
+                "options": [
+                  "Mark it failed",
+                  "Try a second bank",
+                  "Mark it pending and ask the bank later"
+                ],
+                "answer": 2,
+                "why": "Silence tells you nothing. Only the bank knows whether it charged the customer."
+              },
+              "lab": {
+                "text": "Make a payment with timeout@nodal and find it in the console",
+                "to": "/console/payments?new=lost_reply"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ledgers",
+      "name": "Ledgers That Always Balance",
+      "category": "money",
+      "instructor": "naina",
+      "price": 0,
+      "daysAgo": 120,
+      "students": 367,
+      "level": "Beginner",
+      "description": "The five-hundred-year-old idea that banks, wallets and this site run on. Build it with one collection, and never wonder where the money went again.",
+      "learn": [
+        "Record a sale, a refund and a dispute as debits and credits",
+        "Explain why balances are added up, not stored",
+        "Avoid the rounding errors that decimals cause",
+        "Design a ledger that nobody can quietly change"
+      ],
+      "tags": [
+        "ledger",
+        "accounting",
+        "database"
+      ],
+      "requirements": [
+        "No accounting knowledge needed",
+        "You have used a database"
+      ],
+      "reviews": [
+        {
+          "by": "kabir",
+          "rating": 5,
+          "text": "Debits and credits scared me. They do not any more."
+        },
+        {
+          "by": "riya",
+          "rating": 5,
+          "text": "I used the append-only idea in a wallet feature the next month."
+        },
+        {
+          "by": "arjun",
+          "rating": 4,
+          "text": "Loved that the examples match the ledger in the console."
+        }
+      ],
+      "sections": [
+        {
+          "name": "The idea",
+          "lectures": [
+            {
+              "id": "ledgers-1",
+              "title": "Every rupee has two sides",
+              "summary": "Money never appears or disappears. Each movement leaves one account and enters another, so the two sides always match.",
+              "notes": [
+                "A single balance column can say anything. A **double-entry** ledger cannot, because every movement is written twice: where it came from and where it went.",
+                "Accounts that hold money, such as a bank, grow with a **debit**. Accounts that say what you owe or earned grow with a **credit**. That is the whole convention.",
+                "The rule that makes it powerful: in every entry, debits equal credits. If the totals ever differ, a bug exists, and you know it today instead of at the end of the year."
+              ],
+              "quiz": {
+                "question": "A customer pays ₹500 and you owe all of it to a seller. Which entry is right?",
+                "options": [
+                  "Debit bank 500, credit seller 500",
+                  "Credit bank 500 only",
+                  "Debit seller 500, debit bank 500"
+                ],
+                "answer": 0,
+                "why": "The bank account grows with a debit, and what you owe the seller grows with a credit."
+              },
+              "lab": {
+                "text": "Open the ledger and find a payment's entry",
+                "to": "/console/ledger"
+              }
+            },
+            {
+              "id": "ledgers-2",
+              "title": "Never edit, only add",
+              "summary": "A ledger is append-only. A refund is a new entry that reverses the old one, so the full history stays readable.",
+              "notes": [
+                "If a balance can be updated, its history is gone. When someone asks why it changed, there is no answer.",
+                "So entries are never changed or deleted. A mistake is corrected with a second entry that does the opposite. Both stay visible, with the time and the reason.",
+                "It is worth enforcing this in code. In this project the database model throws an error when anything tries to update or delete a ledger entry."
+              ],
+              "quiz": {
+                "question": "A sale was recorded with the wrong amount. How do you fix it?",
+                "options": [
+                  "Update the entry",
+                  "Delete it and add a new one",
+                  "Add a reversing entry, then the correct one"
+                ],
+                "answer": 2,
+                "why": "Both the mistake and the correction stay in the history."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Getting it right",
+          "lectures": [
+            {
+              "id": "ledgers-3",
+              "title": "Balances are added up",
+              "summary": "Storing a balance next to the entries creates two truths. Sooner or later they disagree.",
+              "notes": [
+                "Suppose a server crashes after writing the entry and before updating the balance. Now the stored balance is wrong, and nothing tells you.",
+                "Adding up the entries each time cannot be wrong. With an index on the account it is also fast for thousands of entries.",
+                "At millions of entries you add **snapshots**: the balance as of last midnight, plus the entries since. The snapshot is a shortcut you can throw away and rebuild, never the truth."
+              ],
+              "quiz": {
+                "question": "Why is a nightly balance snapshot safe?",
+                "options": [
+                  "It is stored in a faster database",
+                  "It can always be rebuilt from the entries",
+                  "It is only used for reports"
+                ],
+                "answer": 1,
+                "why": "The entries remain the source of truth. A wrong snapshot can be deleted and recalculated."
+              }
+            },
+            {
+              "id": "ledgers-4",
+              "title": "Count in paise",
+              "summary": "Computers cannot store 0.1 exactly. In a ledger, that small error becomes a real one.",
+              "notes": [
+                "Try `0.1 + 0.2` in a browser console. The answer is 0.30000000000000004, because binary fractions cannot hold those numbers.",
+                "The fix is old and simple: store whole paise. ₹1,499.50 is 149950. Addition is then exact, and rounding happens only once, where you decide it.",
+                "Splits need care too. A third of ₹100 is not a whole number of paise. Round one share, and give the remainder to the other, so the parts still add up to the whole."
+              ],
+              "quiz": {
+                "question": "How should ₹249.99 be stored?",
+                "options": [
+                  "249.99 as a decimal number",
+                  "24999 as a whole number",
+                  "\"249.99\" as text"
+                ],
+                "answer": 1,
+                "why": "Whole paise are exact, and can be added, compared and indexed."
+              }
+            },
+            {
+              "id": "ledgers-5",
+              "title": "Refunds, disputes and holds",
+              "summary": "Money can belong to nobody for a while. A ledger needs an account for that too.",
+              "notes": [
+                "When a customer disputes a payment, their bank takes the money back until it decides. The merchant has not lost it yet, but cannot spend it either.",
+                "So it moves to an account called **disputes on hold**. If the merchant wins, it moves back. If not, it goes to the customer's bank, and a dispute charge is added.",
+                "The same idea covers every in-between state: payouts on their way, deposits, cash on delivery. If you cannot say which account money is in, you have found a missing account."
+              ],
+              "quiz": {
+                "question": "During a dispute, where is the money in the ledger?",
+                "options": [
+                  "Still in the merchant's balance",
+                  "In an account of its own",
+                  "Nowhere, until it is decided"
+                ],
+                "answer": 1,
+                "why": "It is neither the merchant's nor the customer's, so it gets its own account."
+              },
+              "lab": {
+                "text": "Open a dispute and watch the hold",
+                "to": "/console/disputes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "name": "Never Charge Twice",
+      "category": "engineering",
+      "instructor": "sara",
+      "price": 999,
+      "daysAgo": 84,
+      "students": 238,
+      "level": "Intermediate",
+      "description": "Networks fail, customers double-click and servers restart. The handful of patterns that keep a payment correct when everything around it goes wrong.",
+      "learn": [
+        "Make a payment request safe to send again",
+        "Model a payment as a state machine",
+        "Verify a webhook before you trust it",
+        "Send events without losing any"
+      ],
+      "tags": [
+        "idempotency",
+        "webhooks",
+        "node",
+        "api"
+      ],
+      "requirements": [
+        "You have built or called an API",
+        "Basic JavaScript"
+      ],
+      "reviews": [
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "The idempotency lesson explained a bug my team had for months."
+        },
+        {
+          "by": "kabir",
+          "rating": 5,
+          "text": "Interviewers have asked me about three of these five lessons."
+        }
+      ],
+      "sections": [
+        {
+          "name": "One request, one payment",
+          "lectures": [
+            {
+              "id": "reliability-1",
+              "title": "The double click",
+              "summary": "A customer taps Pay twice, or their phone retries on its own. Your server sees two honest requests.",
+              "notes": [
+                "Retries are everywhere: impatient people, mobile networks, browsers, load balancers, your own code. Most of the time they are helpful. For payments they are dangerous.",
+                "Disabling the button is not enough. The request may already be on its way, and the retry may come from a layer you do not control.",
+                "So the server has to recognise that two requests are the same attempt. It cannot guess that from the amount, because people do buy the same thing twice."
+              ],
+              "quiz": {
+                "question": "Why is disabling the Pay button not enough?",
+                "options": [
+                  "Buttons can be styled",
+                  "Retries also come from networks and proxies",
+                  "Users refresh the page"
+                ],
+                "answer": 1,
+                "why": "The duplicate can be created far away from the button."
+              },
+              "lab": {
+                "text": "Run \"The double click\" on the home page",
+                "to": "/#failures"
+              }
+            },
+            {
+              "id": "reliability-2",
+              "title": "Idempotency keys",
+              "summary": "Give every attempt a key. When the same key arrives again, return the first answer instead of charging again.",
+              "notes": [
+                "The client makes a random key when checkout opens, and sends it with every try. The server stores the key before it does anything else.",
+                "Checking first and storing later is a race: two requests can both see \"not there\". A **unique index** settles it. The database lets one insert through, and the other gets an error you can handle.",
+                "One more detail: compare the contents. If the same key comes with a different amount, that is a bug in the caller. Refuse it loudly instead of returning the wrong payment."
+              ],
+              "quiz": {
+                "question": "Two requests with the same key arrive in the same millisecond. What decides?",
+                "options": [
+                  "The one that read the database first",
+                  "A unique index",
+                  "The faster server"
+                ],
+                "answer": 1,
+                "why": "Only the database can make \"insert if not there\" a single step."
+              }
+            },
+            {
+              "id": "reliability-3",
+              "title": "A payment is a state machine",
+              "summary": "Write down which changes are allowed. Everything else becomes impossible instead of unlikely.",
+              "notes": [
+                "A failed payment cannot be refunded. A refunded one cannot be captured. These rules exist in every payments system, but often as `if` statements spread over twenty files.",
+                "Put them in one table: for each status, the events it accepts. Every change goes through that table, so a late webhook or a wrong button cannot do damage.",
+                "It is also the best documentation you will ever write. A new colleague reads one table and knows how payments work."
+              ],
+              "quiz": {
+                "question": "A webhook says \"captured\" for a payment that was already refunded. What happens?",
+                "options": [
+                  "The status goes back to captured",
+                  "The table refuses the change",
+                  "It is charged again"
+                ],
+                "answer": 1,
+                "why": "Refunded accepts no capture event, so the message is ignored and logged."
+              },
+              "lab": {
+                "text": "Read the timeline of any payment",
+                "to": "/console/payments"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Talking to other systems",
+          "lectures": [
+            {
+              "id": "reliability-4",
+              "title": "Webhooks you can trust",
+              "summary": "Anyone can send a request to your webhook URL. The signature proves who sent it, and that nothing was changed.",
+              "notes": [
+                "A webhook is a public address that marks orders as paid. Without a check, anyone who finds it can get things for free.",
+                "The sender signs the raw body with a secret that only the two of you know. You compute the same signature and compare, using a comparison that takes the same time whether the first or last character differs.",
+                "Sign the time as well. Otherwise an attacker can record a real request and send it again next week."
+              ],
+              "quiz": {
+                "question": "Why must you check the raw body, not the parsed JSON?",
+                "options": [
+                  "Parsing is slow",
+                  "Any change in spacing gives another signature",
+                  "JSON cannot be signed"
+                ],
+                "answer": 1,
+                "why": "The signature covers exact bytes. Parsing and printing again may change them."
+              },
+              "lab": {
+                "text": "See deliveries and their retries",
+                "to": "/console/webhooks"
+              }
+            },
+            {
+              "id": "reliability-5",
+              "title": "Save first, send later",
+              "summary": "If you save a payment and then send an event, a crash in between loses the event. The outbox pattern fixes that.",
+              "notes": [
+                "Two systems cannot be updated in one step. After a crash you have a paid order that nobody was told about.",
+                "So write the event to your own database together with the payment. That is one write: both exist or neither does. This table is called an **outbox**.",
+                "A worker reads the outbox and sends what is waiting. If the other side is down it tries again, waiting longer each time. Now and then an event arrives twice, so receivers must handle repeats. You know how: with a key."
+              ],
+              "quiz": {
+                "question": "What does the outbox guarantee?",
+                "options": [
+                  "Every event arrives exactly once",
+                  "Every event arrives at least once",
+                  "Events arrive instantly"
+                ],
+                "answer": 1,
+                "why": "At least once. Exactly once does not exist between two systems, so receivers handle repeats."
+              },
+              "lab": {
+                "text": "Switch the merchant's server off and watch the retries",
+                "to": "/console/webhooks"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "routing-risk",
+      "name": "Outages and Fraud",
+      "category": "engineering",
+      "instructor": "sara",
+      "price": 1299,
+      "daysAgo": 52,
+      "students": 174,
+      "level": "Intermediate",
+      "description": "Banks go down on the busiest day of the year, and fraudsters work at night. How a platform decides where to send a payment, and when not to send it at all.",
+      "learn": [
+        "Choose between banks on success, cost and speed",
+        "Stop using a bank before customers notice it is down",
+        "Tell a safe retry from a dangerous one",
+        "Score risk with rules people can understand"
+      ],
+      "tags": [
+        "routing",
+        "circuit-breaker",
+        "fraud",
+        "risk"
+      ],
+      "requirements": [
+        "Never Charge Twice, or the same basics"
+      ],
+      "reviews": [
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "Taking a bank down in the console and watching the breaker open is worth the course alone."
+        },
+        {
+          "by": "riya",
+          "rating": 4,
+          "text": "Good balance between theory and things I can build."
+        }
+      ],
+      "sections": [
+        {
+          "name": "When a bank is down",
+          "lectures": [
+            {
+              "id": "routing-1",
+              "title": "Choosing a bank",
+              "summary": "Large platforms connect to several banks and choose one for each payment.",
+              "notes": [
+                "Banks differ. One approves more payments, another costs less, a third is faster in the evening. And any of them can be down for an hour.",
+                "A router gives each bank a score and picks the best. How to score is a business decision, so it is kept separate from the code that sends payments. In programming terms this is the **strategy pattern**.",
+                "Most teams start with success rate. A payment that fails costs a sale, which is far more than the difference in fees."
+              ],
+              "quiz": {
+                "question": "Why keep the scoring rule separate from the sending code?",
+                "options": [
+                  "It runs faster",
+                  "So the business can change it safely",
+                  "Banks require it"
+                ],
+                "answer": 1,
+                "why": "A new rule is a new entry in a list. The code that moves money stays untouched."
+              },
+              "lab": {
+                "text": "Change the strategy",
+                "to": "/console/routing"
+              }
+            },
+            {
+              "id": "routing-2",
+              "title": "Circuit breakers",
+              "summary": "After a few failures in a row, stop asking. A bank that is down should not make every customer wait.",
+              "notes": [
+                "When a bank is down, each attempt still takes time. Thousands of customers wait for a failure you could have predicted.",
+                "A **circuit breaker** counts failures. After three in a row it opens, and the router skips that bank. After a pause it lets a single payment through as a test. If that works, the breaker closes.",
+                "The pause also helps the bank. Systems that are recovering are often pushed over again by everyone retrying at once."
+              ],
+              "quiz": {
+                "question": "The breaker has been open for 20 seconds. What happens next?",
+                "options": [
+                  "All traffic returns",
+                  "One payment is used as a test",
+                  "It stays open until someone resets it"
+                ],
+                "answer": 1,
+                "why": "This is the half-open state: one test decides whether to close or open again."
+              },
+              "lab": {
+                "text": "Take a bank down",
+                "to": "/console/routing"
+              }
+            },
+            {
+              "id": "routing-3",
+              "title": "Safe and unsafe retries",
+              "summary": "\"Connection refused\" and \"no answer\" look alike in a log. One is safe to retry elsewhere, the other can charge twice.",
+              "notes": [
+                "**Connection refused** means the bank never got the request. Nobody was charged, so another bank is safe.",
+                "**Declined** means the bank said no. Trying elsewhere rarely helps when there is no money in the account, and repeated declines make you look suspicious.",
+                "**No answer** is the dangerous one. The bank may have charged. You stop, mark the payment pending, and ask that bank later. The router in this project treats these three as different results for exactly this reason."
+              ],
+              "quiz": {
+                "question": "Which result makes it safe to try another bank?",
+                "options": [
+                  "No answer after 30 seconds",
+                  "Connection refused",
+                  "Insufficient funds"
+                ],
+                "answer": 1,
+                "why": "Only then do you know that the first bank did nothing."
+              }
+            }
+          ]
+        },
+        {
+          "name": "When a payment should not happen",
+          "lectures": [
+            {
+              "id": "routing-4",
+              "title": "Scoring risk",
+              "summary": "No single signal proves fraud. Several weak ones together often do.",
+              "notes": [
+                "A large amount is normal. So is a new customer, and so is a payment at three in the morning. All three at once deserve a second look.",
+                "Each rule adds points. Below 50 the payment goes ahead. From 50 it is flagged for a person. From 80 it is stopped before a bank sees it.",
+                "Rules like these are easy to explain, which matters: a customer you blocked by mistake will ask why. Many companies add machine learning on top, but keep the rules as a safety net."
+              ],
+              "quiz": {
+                "question": "Why use points instead of blocking on any single rule?",
+                "options": [
+                  "Points are faster",
+                  "Honest customers trip single rules all the time",
+                  "Banks demand a score"
+                ],
+                "answer": 1,
+                "why": "A single signal has too many false alarms. A combination is much more telling."
+              },
+              "lab": {
+                "text": "Switch rules on and off",
+                "to": "/console/risk"
+              }
+            },
+            {
+              "id": "routing-5",
+              "title": "Catching a burst",
+              "summary": "Stolen cards are tested with many tiny payments. Counting them is one of the best rules there is.",
+              "notes": [
+                "Someone with a list of a thousand stolen cards wants to know which still work. They make a ₹1 payment with each, on a site that does not look closely.",
+                "A **velocity** rule counts payments per customer, card or device over the last minute. People rarely pay five times in a minute. Scripts always do.",
+                "At scale this counter lives in memory, in something like Redis, because it runs on every payment. The key expires by itself after a minute, so nothing has to clean it up."
+              ],
+              "quiz": {
+                "question": "Which pattern suggests card testing?",
+                "options": [
+                  "One payment of ₹40,000",
+                  "Thirty payments of ₹1 in a minute",
+                  "A refund after a week"
+                ],
+                "answer": 1,
+                "why": "Small amounts and high speed are the signature of a script checking which cards work."
+              },
+              "lab": {
+                "text": "Run \"The stolen card\" on the home page",
+                "to": "/#failures"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "disputes",
+      "name": "Disputes and Reconciliation",
+      "category": "money",
+      "instructor": "naina",
+      "price": 1299,
+      "daysAgo": 30,
+      "students": 121,
+      "level": "Intermediate",
+      "description": "The two jobs nobody shows in a demo and every payments company lives by: proving a payment was real, and proving that your records are.",
+      "learn": [
+        "Answer a chargeback with evidence that fits the claim",
+        "Follow disputed money through the ledger",
+        "Compare your records with the bank's",
+        "Tell a timing difference from a real problem"
+      ],
+      "tags": [
+        "chargeback",
+        "reconciliation",
+        "operations"
+      ],
+      "requirements": [
+        "Ledgers That Always Balance, or the same basics"
+      ],
+      "reviews": [
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "Finally a course that covers what happens after the payment."
+        },
+        {
+          "by": "arjun",
+          "rating": 5,
+          "text": "The reconciliation lesson became my interview story."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Disputes",
+          "lectures": [
+            {
+              "id": "disputes-1",
+              "title": "What a chargeback is",
+              "summary": "A customer tells their bank that a payment was wrong. The bank takes the money back first and asks questions later.",
+              "notes": [
+                "It exists to protect people from fraud and from shops that never deliver. But it is also used by people who forgot a purchase, or regret one.",
+                "The merchant has a few days to answer. No answer means the dispute is lost, together with a charge for handling it.",
+                "Never refund a payment that is in dispute. The bank is already returning the money, and the customer would get it twice. This platform refuses such a refund."
+              ],
+              "quiz": {
+                "question": "A customer in a dispute writes to you and asks for a refund. What do you do?",
+                "options": [
+                  "Refund at once",
+                  "Answer the dispute instead",
+                  "Ignore it"
+                ],
+                "answer": 1,
+                "why": "A refund now could pay the customer twice. Settle it through the dispute."
+              },
+              "lab": {
+                "text": "Open the disputes page",
+                "to": "/console/disputes"
+              }
+            },
+            {
+              "id": "disputes-2",
+              "title": "Evidence that fits the claim",
+              "summary": "A bank reads hundreds of these. Send the two things that answer the claim, not everything you have.",
+              "notes": [
+                "**\"I did not make this payment.\"** Show that it was confirmed with an OTP or a PIN, and the receipt.",
+                "**\"I never received it.\"** Show delivery, or a log that proves the customer used what they bought.",
+                "**\"I was charged twice.\"** Show two different orders, and what you wrote to each other.",
+                "This is a good job for an AI assistant. It can match the claim to the records you have and write a clear first draft. A person still reads it and presses send, because the merchant is responsible for what it says."
+              ],
+              "quiz": {
+                "question": "The claim is \"I never received it\". What helps most?",
+                "options": [
+                  "Your refund policy",
+                  "A log showing the customer used it",
+                  "The card network's rules"
+                ],
+                "answer": 1,
+                "why": "It answers the claim directly."
+              },
+              "lab": {
+                "text": "Draft a reply with the assistant",
+                "to": "/console/disputes"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reconciliation",
+          "lectures": [
+            {
+              "id": "disputes-3",
+              "title": "Comparing two lists",
+              "summary": "Your ledger says one thing, the bank's report another. Finding out why is called reconciliation.",
+              "notes": [
+                "Every day you put two lists next to each other: what you recorded, and what the bank says it did. Most lines match.",
+                "The rest fall into three groups. In theirs but not in ours: a reply was lost. In ours but not in theirs: we believed something that never happened. In both, with different amounts: a fee, a currency or a bug.",
+                "Do it daily. A difference from yesterday takes minutes to explain. The same difference after three months takes a week."
+              ],
+              "quiz": {
+                "question": "A payment is in the bank's report but not in your records. What probably happened?",
+                "options": [
+                  "The bank made it up",
+                  "The reply was lost on its way to you",
+                  "Someone refunded it"
+                ],
+                "answer": 1,
+                "why": "The bank charged the customer, and you never heard about it."
+              },
+              "lab": {
+                "text": "Run reconciliation",
+                "to": "/console/settlements"
+              }
+            },
+            {
+              "id": "disputes-4",
+              "title": "Not every difference is a mistake",
+              "summary": "A payment at 11:59 pm is in today's list for you and tomorrow's for the bank. Learn to recognise timing.",
+              "notes": [
+                "Two systems never close their day at the same second. The payments around midnight move from one report to the next, and look like errors in both.",
+                "So a match gets a tolerance: look a day to each side before you raise an alarm. What is still open after two days is real.",
+                "Give each real case an owner and a reason. \"Unexplained\" is a fine first status, and a terrible last one."
+              ],
+              "quiz": {
+                "question": "A payment from 11:59 pm is missing in the bank's report. What is the best first step?",
+                "options": [
+                  "Refund it",
+                  "Check tomorrow's report",
+                  "Call the customer"
+                ],
+                "answer": 1,
+                "why": "It is most likely a timing difference that resolves itself."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scaling",
+      "name": "Scaling a Payments Backend",
+      "category": "engineering",
+      "instructor": "dev",
+      "price": 1999,
+      "daysAgo": 11,
+      "students": 96,
+      "level": "Advanced",
+      "description": "From one server to a platform. Measured on this project's own code, with the mistakes left in.",
+      "learn": [
+        "Measure before you change anything",
+        "Use events as the source of truth",
+        "Let the database settle races",
+        "Decide where AI helps, and where it must never act"
+      ],
+      "tags": [
+        "scaling",
+        "system-design",
+        "event-sourcing",
+        "ai"
+      ],
+      "requirements": [
+        "You have built a backend with a database",
+        "Never Charge Twice, or the same basics"
+      ],
+      "reviews": [
+        {
+          "by": "kabir",
+          "rating": 5,
+          "text": "Real numbers instead of boxes and arrows."
+        },
+        {
+          "by": "meera",
+          "rating": 5,
+          "text": "The best explanation of event sourcing I have read, because it had a reason to exist."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Go faster, safely",
+          "lectures": [
+            {
+              "id": "scaling-1",
+              "title": "Measure first",
+              "summary": "The first version of this platform took 146 payments a second. Finding out why was more useful than any clever idea.",
+              "notes": [
+                "A benchmark ran the real engine against a real database. The processor was mostly idle, so the code was not slow. It was waiting.",
+                "Counting the database calls gave the answer: about fifteen for one payment, one after the other. Several saved the same record again and again.",
+                "Grouping events into two writes and moving webhooks to a worker brought it to 272 a second on the same laptop-sized machine, with half the waiting time per payment. No new technology, only fewer trips.",
+                "Then we stopped the server on purpose, right after the bank had charged. The ledger never heard about it. The fix saves one record last, as proof that the others arrived, and lets a worker finish what a crash left behind. That costs one more trip, so the number is now about **220**. In payments that is a good trade."
+              ],
+              "quiz": {
+                "question": "The processor is idle but requests are slow. What is most likely?",
+                "options": [
+                  "The code needs a faster language",
+                  "The code is waiting for something",
+                  "The server needs more memory"
+                ],
+                "answer": 1,
+                "why": "Idle means waiting, usually for a database or another service."
+              }
+            },
+            {
+              "id": "scaling-2",
+              "title": "Events first, views second",
+              "summary": "Store what happened. Work out everything else from it.",
+              "notes": [
+                "Most systems store the current state and overwrite it. This one stores a list of events for each payment: created, sent, captured. The current state is the result of replaying them.",
+                "The lists you see in the console are **views**, saved for speed. If one is wrong, delete it and build it again. The ledger and the webhooks come from the same events.",
+                "It has a cost: more storage, and a view can be a moment behind. For payments, where every change must be explained years later, that is a good trade. For a to-do list it is not."
+              ],
+              "quiz": {
+                "question": "What can you do with events that you cannot do with only the current state?",
+                "options": [
+                  "Save storage",
+                  "See how a payment got where it is",
+                  "Skip backups"
+                ],
+                "answer": 1,
+                "why": "The history is the data, so audits, rebuilds and new reports need nothing extra."
+              },
+              "lab": {
+                "text": "Open a payment and see its events",
+                "to": "/console/payments"
+              }
+            },
+            {
+              "id": "scaling-3",
+              "title": "Let the database settle races",
+              "summary": "Two refunds for the same payment arrive together. A lock in your code will not help when there are ten servers.",
+              "notes": [
+                "Each event has a version number, and the database has a unique index on payment and version. Both refunds read version 5 and try to write version 6. One succeeds. The other gets an error, reads again, and sees that the money is gone.",
+                "This is **optimistic concurrency**: assume that clashes are rare, and detect them. Nobody waits for a lock.",
+                "The same trick guards everything in this project where money could move twice: the idempotency key, the ledger entry, the payout request."
+              ],
+              "quiz": {
+                "question": "What happens to the second refund?",
+                "options": [
+                  "It waits for the first",
+                  "It fails, and can be decided again with fresh data",
+                  "It overwrites the first"
+                ],
+                "answer": 1,
+                "why": "The conflict is detected at write time, so the decision is made again on current facts."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Go bigger",
+          "lectures": [
+            {
+              "id": "scaling-4",
+              "title": "Splitting the data",
+              "summary": "In September 2026, UPI handled about 24 billion payments. That is roughly 9,300 every second, day and night.",
+              "notes": [
+                "One database cannot take that. So the data is split, and every payment lives on one of many **shards**.",
+                "The key you split by decides everything. By merchant works well here: almost every question is about one merchant, so it touches one shard. By date would send all of today's writes to the same place.",
+                "One merchant can still be too big. A festival sale turns their account into a **hot spot**. Then you split that one ledger account into, say, sixteen parts, write to a random one, and add them up when you read."
+              ],
+              "quiz": {
+                "question": "Why not split payments by date?",
+                "options": [
+                  "Dates are hard to index",
+                  "All of today's writes would hit one shard",
+                  "Old payments are never read"
+                ],
+                "answer": 1,
+                "why": "Today's shard would do all the work while the others sleep."
+              }
+            },
+            {
+              "id": "scaling-5",
+              "title": "Queues and pressure",
+              "summary": "When more work arrives than you can do, a queue keeps it. But a queue that only grows is an outage in slow motion.",
+              "notes": [
+                "Not everything has to happen while the customer waits. Charging does. Receipts, webhooks, reports and fraud reviews do not. Put them in a queue.",
+                "Watch the age of the oldest item, not only the length. If it keeps growing, you need more workers, or less work.",
+                "And say no early. A rate limit that rejects a request in one millisecond protects everyone else. Accepting it and failing after thirty seconds protects nobody."
+              ],
+              "quiz": {
+                "question": "Which number tells you best that a queue is in trouble?",
+                "options": [
+                  "How many workers there are",
+                  "The age of the oldest item",
+                  "The size of each message"
+                ],
+                "answer": 1,
+                "why": "Length can be normal during a peak. An oldest item that keeps getting older means you are falling behind."
+              }
+            },
+            {
+              "id": "scaling-6",
+              "title": "Where AI belongs",
+              "summary": "A language model is good with words and bad at being exactly right every time. Payments need both, so give each its job.",
+              "notes": [
+                "Good jobs for a model: explaining a failed payment in plain words, drafting the reply to a dispute, answering a question about last week's fees. In each case it turns facts into language.",
+                "Jobs it should not have: working out an amount, deciding on a refund, moving money. Those need the same answer every time, and someone who is responsible.",
+                "So in this project the code collects the facts, the model writes, and a person approves. It gets no names or card data and no tool that can change anything. When it is not available, simple rules answer instead, and nothing else stops working."
+              ],
+              "quiz": {
+                "question": "Which task is right for a language model?",
+                "options": [
+                  "Calculating GST",
+                  "Approving refunds under ₹500",
+                  "Drafting a reply to a dispute"
+                ],
+                "answer": 2,
+                "why": "It turns known facts into words, and a person checks the result."
+              },
+              "lab": {
+                "text": "Ask the assistant something",
+                "to": "/console"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

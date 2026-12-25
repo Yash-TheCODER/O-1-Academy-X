@@ -61,17 +61,17 @@ export default function VideoPlayer({ src, lectureId, onEnded }) {
   return (
     <div>
       <video ref={video} src={src} controls autoPlay playsInline onLoadedMetadata={resume} onTimeUpdate={remember} onEnded={finish}
-        className="aspect-video w-full rounded-lg bg-black" />
+        className="aspect-video w-full rounded-2xl bg-black" />
       <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <div role="group" aria-label="Playback speed" className="flex">
           {SPEEDS.map((value) => (
             <button key={value} type="button" aria-pressed={speed === value} onClick={() => changeSpeed(value)}
-              className={`min-h-9 rounded px-2.5 font-mono ${speed === value ? "bg-richblack-700 text-yellow-50" : "hover:text-richblack-5"}`}>
+              className={`min-h-9 rounded px-2.5 font-mono ${speed === value ? "bg-raised text-accent" : "hover:text-ink"}`}>
               {value}x
             </button>
           ))}
         </div>
-        <p className="hidden text-richblack-200 md:block">Keys: K play, J and L skip 5 seconds, F full screen, M mute</p>
+        <p className="hidden text-muted md:block">Keys: K play, J and L skip 5 seconds, F full screen, M mute</p>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const SITE = "O(1) Academy X";
+const SITE = "Nodal";
 
 export function usePageTitle(title) {
   useEffect(() => {

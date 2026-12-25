@@ -7,7 +7,7 @@ import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import LectureDialog from "./LectureDialog";
 
-const iconButton = "grid h-10 w-10 shrink-0 place-items-center rounded-md text-lg hover:bg-richblack-600 hover:text-richblack-5";
+const iconButton = "grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg hover:bg-line hover:text-ink";
 
 export default function LessonsStep({ course, onChange, onNext }) {
   const courseId = course._id;
@@ -40,7 +40,7 @@ export default function LessonsStep({ course, onChange, onNext }) {
     <div className="grid gap-6">
       {course.courseContent.map((section) => (
         <section key={section._id} className="panel animate-rise">
-          <div className="flex items-center gap-2 border-b border-richblack-700 py-3 pl-5 pr-3">
+          <div className="flex items-center gap-2 border-b border-line py-3 pl-5 pr-3">
             {renaming?._id === section._id ? (
               <form onSubmit={(event) => { event.preventDefault(); rename(); }} className="flex flex-1 gap-2">
                 <input aria-label="Section name" autoFocus value={renaming.sectionName} onChange={(event) => setRenaming({ ...renaming, sectionName: event.target.value })} className="field" />
@@ -49,7 +49,7 @@ export default function LessonsStep({ course, onChange, onNext }) {
               </form>
             ) : (
               <>
-                <h2 className="flex-1 text-xl font-bold">{section.sectionName}</h2>
+                <h2 className="flex-1 text-xl font-semibold">{section.sectionName}</h2>
                 <button type="button" onClick={() => setRenaming(section)} aria-label={`Rename ${section.sectionName}`} className={iconButton}><HiOutlinePencil /></button>
                 <button type="button" onClick={() => setDeleting({ section })} aria-label={`Delete ${section.sectionName}`} className={iconButton}><HiOutlineTrash /></button>
               </>
@@ -57,7 +57,7 @@ export default function LessonsStep({ course, onChange, onNext }) {
           </div>
           <ul>
             {section.subSection.map((lecture) => (
-              <li key={lecture._id} className="flex items-center gap-2 border-b border-richblack-700 py-1.5 pl-5 pr-3">
+              <li key={lecture._id} className="flex items-center gap-2 border-b border-line py-1.5 pl-5 pr-3">
                 <span className="flex-1">{lecture.title}</span>
                 <button type="button" onClick={() => setLectureDialog({ sectionId: section._id, lecture })} aria-label={`Edit ${lecture.title}`} className={iconButton}><HiOutlinePencil /></button>
                 <button type="button" onClick={() => setDeleting({ section, lecture })} aria-label={`Delete ${lecture.title}`} className={iconButton}><HiOutlineTrash /></button>

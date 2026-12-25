@@ -161,6 +161,35 @@ for (const [name, createStore] of [["memory", createMemoryStore], ["mongo", crea
       assert.deepEqual([(await delivery()).status, (await delivery()).attempts.map(({ status }) => status)], ["delivered", [503, 503, 200]]);
     });
 
+    test("a crash after the events are saved is repaired: journal, webhook and view", async () => {
+      const { postJournal, addDelivery, savePayment } = store;
+      const crash = async () => { throw new Error("server stopped"); };
+      Object.assign(store, { postJournal: crash, addDelivery: crash });
+      await assert.rejects(pay({}, "key-crash"), /server stopped/);
+      Object.assign(store, { postJournal, addDelivery, savePayment });
+      assert.equal((await platform.ledger(M)).total, 0, "the bank charged, but the ledger does not know yet");
+
+      assert.equal(await platform.repair(), 0, "a payment still in progress is left alone");
+      clock += 11_000;
+      assert.equal(await platform.repair(), 1);
+      const { payment, journal, deliveries } = await platform.getPayment(M, (await platform.listPayments(M, { status: "captured" })).payments[0].id);
+      assert.deepEqual([payment.status, journal.length, deliveries.length], ["captured", 1, 1]);
+      assert.equal(await platform.repair(), 0);
+      assert.ok(await balanced());
+    });
+
+    test("a key whose first request crashed can be used again, and still pays once", async () => {
+      const { appendEvents } = store;
+      store.appendEvents = async () => { throw new Error("server stopped"); };
+      await assert.rejects(pay({}, "key-1"), /server stopped/);
+      store.appendEvents = appendEvents;
+      await assert.rejects(pay({}, "key-1"), { code: "conflict" });
+      clock += 31_000;
+      const retries = await Promise.allSettled([pay({}, "key-1"), pay({}, "key-1")]);
+      assert.ok(retries.some(({ status }) => status === "fulfilled"));
+      assert.equal((await platform.listPayments(M)).total, 1);
+    });
+
     test("one merchant cannot see or change another's payment", async () => {
       const { id } = await pay();
       await assert.rejects(platform.getPayment("someone-else", id), { status: 404 });

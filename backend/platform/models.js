@@ -10,7 +10,7 @@ const Mixed = mongoose.Schema.Types.Mixed;
 
 // The source of truth. The unique index is what makes concurrent changes safe: two requests
 // that read version 4 both try to write version 5, and the database lets one through.
-const PayEvent = define("PayEvent", { stream: String, version: Number, type: String, data: Mixed, at: String }, [[{ stream: 1, version: 1 }, { unique: true }]]);
+const PayEvent = define("PayEvent", { stream: String, version: Number, type: String, data: Mixed, at: String }, [[{ stream: 1, version: 1 }, { unique: true }], [{ at: 1 }]]);
 
 // The current state of each payment, kept for fast lists. It can be rebuilt from the events.
 const PayView = define(
