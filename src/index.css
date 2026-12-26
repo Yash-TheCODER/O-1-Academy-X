@@ -24,11 +24,16 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --accent: 226 178 148;
+    --accent-light: 236 198 173;
+  }
+
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    scrollbar-color: #424854 transparent;
+    scrollbar-color: #3D4656 transparent;
   }
 
   body {
@@ -41,7 +46,7 @@
   }
 
   :focus-visible {
-    @apply outline outline-2 outline-offset-2 outline-yellow-50;
+    @apply outline outline-2 outline-offset-2 outline-accent;
   }
 
   summary {
@@ -52,7 +57,7 @@
   }
 
   dialog::backdrop {
-    background: rgb(0 8 20 / 0.8);
+    background: rgb(11 16 25 / 0.8);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -72,13 +77,13 @@
     @apply rounded-lg border border-richblack-700 bg-richblack-800;
   }
   .field {
-    @apply w-full rounded-md border border-richblack-600 bg-richblack-800 px-3 py-2.5 text-richblack-5 placeholder:text-richblack-300 focus:border-yellow-50 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-pink-100;
+    @apply w-full rounded-md border border-richblack-600 bg-richblack-800 px-3 py-2.5 text-richblack-5 placeholder:text-richblack-300 focus:border-accent focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-pink-100;
   }
   .link {
-    @apply font-medium text-yellow-50 underline decoration-yellow-50/40 underline-offset-4 hover:decoration-yellow-50;
+    @apply font-medium text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent;
   }
   .loader {
-    @apply h-10 w-10 animate-spin rounded-full border-4 border-richblack-700 border-t-yellow-50;
+    @apply h-10 w-10 animate-spin rounded-full border-4 border-richblack-700 border-t-accent;
   }
   .scrollbar-none {
     scrollbar-width: none;

@@ -32,10 +32,10 @@ export default function Earnings() {
           return (
             <div className="grid gap-10 *:min-w-0">
               <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr_1fr]">
-                <div className="rounded-lg bg-caribbeangreen-100 p-6 text-richblack-900">
+                <div className="rounded-lg border border-caribbeangreen-100/30 bg-caribbeangreen-100/10 p-6">
                   <p className="font-medium">Available to withdraw</p>
-                  <p className="font-display text-5xl font-extrabold tabular-nums tracking-tight">{formatPaise(available)}</p>
-                  <Button variant="dark" className="mt-5" busy={busy} disabled={available < MIN_PAYOUT || Boolean(waiting)} onClick={() => withdraw()}>Request a payout</Button>
+                  <p className="font-display text-5xl font-extrabold tabular-nums tracking-tight text-caribbeangreen-100">{formatPaise(available)}</p>
+                  <Button className="mt-5" busy={busy} disabled={available < MIN_PAYOUT || Boolean(waiting)} onClick={() => withdraw()}>Request a payout</Button>
                   <p className="mt-2 text-sm">{waiting ? "Your last request is waiting for approval." : available < MIN_PAYOUT ? `You can withdraw from ${formatPaise(MIN_PAYOUT)}.` : "Sent to your bank once the finance team approves it."}</p>
                 </div>
                 <dl className="contents">

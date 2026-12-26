@@ -26,7 +26,7 @@ export const SCENES = {
       vec3 c = p - vec3(1.2, .56, .75); c.xz *= rot(-.35); c.yz *= rot(1.35);
       s = add(s, coin(c, .56), 3.);
       s = add(s, length(p - vec3(-1.75, .24, 1.)) - .24, 2.);`,
-    colors: ["#1B2742", "#5B78B8", "#34487A", "#F2C94C", "#C9D2E3"],
+    colors: ["#1B2742", "#5B78B8", "#34487A", "#DFA283", "#C9D2E3"],
   },
   python: {
     ...FRONT, look: [0, 0.95, 0],
@@ -37,7 +37,7 @@ export const SCENES = {
       s = add(s, d, 1.);
       s = add(s, length(p - vec3(-.42, 1.9, .98)) - .06, 2.); s = add(s, length(p - vec3(-.62, 1.88, .78)) - .06, 2.);
       s = add(s, length(p - vec3(-1.75, .25, .8)) - .25, 3.);`,
-    colors: ["#17303A", "#4FA3B5", "#0E1A22", "#F2C94C", "#C9D2E3"],
+    colors: ["#17303A", "#4FA3B5", "#0E1A22", "#DFA283", "#C9D2E3"],
   },
   "c-lang": {
     ...FRONT,
@@ -48,7 +48,7 @@ export const SCENES = {
       for (int i = 0; i < 3; i++) { float j = float(i); s = add(s, box(p - vec3(1.35, .27 + j * .5, -.1), vec3(.3, .22, .3), .07), i == 1 ? 3. : 2.); }
       s = add(s, rod(p, vec3(.35, .77, .4), vec3(.92, .77, .12), .055), 4.);
       s = add(s, length(p - vec3(.3, .77, .42)) - .14, 4.);`,
-    colors: ["#25244A", "#7C7BC4", "#4A498A", "#F2C94C", "#C9D2E3"],
+    colors: ["#25244A", "#7C7BC4", "#4A498A", "#DFA283", "#C9D2E3"],
   },
   "hash-maps": {
     ...FRONT,
@@ -56,7 +56,7 @@ export const SCENES = {
       for (int i = 0; i < 5; i++) { float j = float(i); vec3 q = p - vec3(-1.76 + j * .88, .4, i == 3 ? .35 : 0.); float b = cut(box(q, vec3(.38, .4, .38), .08), box(q - vec3(0, .3, 0), vec3(.27, .4, .27), .05), .05); s = add(s, b, i == 3 ? 3. : 1.); }
       s = add(s, length(p - vec3(.88, 1.02, .35)) - .3, 2.);
       s = add(s, length(p - vec3(-1.5, .2, 1.05)) - .2, 4.);`,
-    colors: ["#143230", "#3F9C8B", "#F1F2FF", "#F2C94C", "#C9D2E3"],
+    colors: ["#143230", "#3F9C8B", "#E3E7F0", "#DFA283", "#C9D2E3"],
   },
   "two-pointers": {
     ...FRONT,
@@ -64,7 +64,7 @@ export const SCENES = {
       for (int i = 0; i < 6; i++) { float j = float(i), h = .22 + j * .07; bool in_ = i > 0 && i < 5; s = add(s, box(p - vec3(-1.95 + j * .78, h, 0), vec3(.32, h, .32), .08), in_ ? 1. : 4.); }
       vec3 a = p - vec3(-1.17, .58, 0), b = p - vec3(1.17, 1., 0);
       s = add(s, min(rod(a, vec3(0), vec3(0, .5, 0), .05), length(a - vec3(0, .66, 0)) - .24), 3.); s = add(s, min(rod(b, vec3(0), vec3(0, .5, 0), .05), length(b - vec3(0, .66, 0)) - .24), 2.);`,
-    colors: ["#2B2140", "#8A6BC0", "#F2C94C", "#5FB0D6", "#C9D2E3"],
+    colors: ["#2B2140", "#8A6BC0", "#DFA283", "#5FB0D6", "#C9D2E3"],
   },
   competitive: {
     ...FRONT, look: [0, 1.0, 0],
@@ -74,7 +74,7 @@ export const SCENES = {
       float cup = max(length(q) - .46, q.y - .16); cup = cut(cup, length(q - vec3(0, .2, 0)) - .36, .05);
       cup = min(cup, rod(q, vec3(0, -.42, 0), vec3(0, -.56, 0), .09)); cup = min(cup, ring(vec3(abs(q.x) - .5, q.z, q.y + .05), .17, .05));
       s = add(s, cup, 3.); s = add(s, length(p - vec3(-1.12, .96, 0)) - .27, 4.);`,
-    colors: ["#1B2742", "#5B78B8", "#3A5190", "#F2C94C", "#5FB0D6"],
+    colors: ["#1B2742", "#5B78B8", "#3A5190", "#DFA283", "#5FB0D6"],
   },
   "react-state": {
     ...FRONT, look: [0, 1.0, 0],
@@ -83,7 +83,7 @@ export const SCENES = {
       r = min(r, rod(p, vec3(-1.1, 1.12, 0), vec3(-1.65, .32, 0), .065)); r = min(r, rod(p, vec3(-1.1, 1.12, 0), vec3(-.55, .32, 0), .065)); r = min(r, rod(p, vec3(1.1, 1.12, 0), vec3(1.1, .32, 0), .065));
       s = add(s, r, 4.); s = add(s, length(p - vec3(0, 1.95, 0)) - .37, 2.); s = add(s, length(p - vec3(-1.1, 1.12, 0)) - .32, 1.); s = add(s, length(p - vec3(1.1, 1.12, 0)) - .32, 3.);
       s = add(s, length(p - vec3(-1.65, .3, 0)) - .3, 1.); s = add(s, length(p - vec3(-.55, .3, 0)) - .3, 1.); s = add(s, length(p - vec3(1.1, .3, 0)) - .3, 3.);`,
-    colors: ["#251F44", "#7F6CC9", "#F2C94C", "#4FB39A", "#C9D2E3"],
+    colors: ["#251F44", "#7F6CC9", "#DFA283", "#4FB39A", "#C9D2E3"],
   },
   "express-apis": {
     ...FRONT,
@@ -91,14 +91,14 @@ export const SCENES = {
       s = add(s, box(p - vec3(-1.45, .75, 0), vec3(.45, .75, .5), .12), 1.); s = add(s, box(p - vec3(1.45, .75, 0), vec3(.45, .75, .5), .12), 2.);
       s = add(s, rod(p, vec3(-1.2, 1.05, .1), vec3(1.2, 1.05, .1), .09), 4.); s = add(s, rod(p, vec3(-1.2, .5, .1), vec3(1.2, .5, .1), .09), 4.);
       s = add(s, length(p - vec3(-.3, 1.05, .1)) - .26, 3.); s = add(s, length(p - vec3(.4, .5, .1)) - .26, 1.);`,
-    colors: ["#143230", "#3F9C8B", "#256B60", "#F2C94C", "#C9D2E3"],
+    colors: ["#143230", "#3F9C8B", "#256B60", "#DFA283", "#C9D2E3"],
   },
   "mongo-indexes": {
     ...FRONT,
     map: `
       for (int i = 0; i < 3; i++) s = add(s, disc(p - vec3(-1., .24 + float(i) * .5, -.1), .72, .22, .09), i == 1 ? 3. : 1.);
       for (int i = 0; i < 4; i++) { float j = float(i); vec3 q = p - vec3(1.1, .16 + j * .36, .1); s = add(s, box(q, vec3(.78 - j * .15, .13, .42), .07), i == 2 ? 3. : 2.); }`,
-    colors: ["#17303A", "#4B93AE", "#2B607A", "#F2C94C", "#C9D2E3"],
+    colors: ["#17303A", "#4B93AE", "#2B607A", "#DFA283", "#C9D2E3"],
   },
   "system-design": {
     eye: [3.3, 3.4, 7.3], look: [0, 0.86, 0],
@@ -107,7 +107,7 @@ export const SCENES = {
       vec3 a = vec3(abs(p.x) - .98, p.y - .48, abs(p.z) - .6); s = add(s, length(a) - .22, 3.);
       vec3 b = vec3(abs(p.x) - .78, p.y - 1.14, abs(p.z) - .46); s = add(s, length(b) - .2, 3.);
       s = add(s, length(p - vec3(0, 1.98, 0)) - .42, 2.);`,
-    colors: ["#1B2742", "#5B78B8", "#34487A", "#F2C94C", "#C9D2E3"],
+    colors: ["#1B2742", "#5B78B8", "#34487A", "#DFA283", "#C9D2E3"],
   },
 
   // For the end of the home page.
@@ -117,7 +117,7 @@ export const SCENES = {
       for (int i = 0; i < 3; i++) { float j = float(i); vec3 q = p - vec3(.08 * sin(j * 4.), .2 + j * .4, 0); q.xz *= rot(.25 * sin(j * 5. + 1.)); s = add(s, box(q, vec3(1.15 - j * .1, .18, .75), .08), i == 1 ? 4. : 1. + step(1.5, j)); }
       vec3 h = p - vec3(0, 1.62, 0); h.xz *= rot(.6); s = add(s, box(h, vec3(.78, .045, .78), .04), 2.); s = add(s, disc(p - vec3(0, 1.43, 0), .46, .18, .06), 2.);
       s = add(s, rod(h, vec3(.7, .02, .7), vec3(.74, -.5, .74), .03), 3.); s = add(s, length(h - vec3(.74, -.55, .74)) - .1, 3.);`,
-    colors: ["#1B2742", "#5B78B8", "#34487A", "#F2C94C", "#C9D2E3"],
+    colors: ["#1B2742", "#5B78B8", "#34487A", "#DFA283", "#C9D2E3"],
   },
 };
 

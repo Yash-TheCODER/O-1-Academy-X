@@ -43,7 +43,7 @@ export default function HowItWorks() {
         <div role="group" aria-label="Show the platform as" className="flex w-fit rounded-lg bg-richblack-800 p-1">
           {Object.entries(TOUR).map(([key, { label }]) => (
             <button key={key} type="button" aria-pressed={role === key} onClick={() => choose(key)}
-              className={`min-h-11 rounded-md px-4 font-semibold transition ${role === key ? "bg-yellow-50 text-richblack-900" : "hover:text-richblack-5"}`}>
+              className={`min-h-11 rounded-md px-4 font-semibold transition ${role === key ? "bg-accent text-richblack-900" : "hover:text-richblack-5"}`}>
               {label}
             </button>
           ))}

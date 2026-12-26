@@ -17,7 +17,7 @@ const LINKS = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `rounded-md px-3 py-2 font-medium transition hover:text-richblack-5 ${isActive ? "text-yellow-50" : "text-richblack-100"}`;
+  `rounded-md px-3 py-2 font-medium transition hover:text-richblack-5 ${isActive ? "text-accent" : "text-richblack-100"}`;
 
 function AccountMenu({ user, onLogout }) {
   const menu = useRef(null);
@@ -89,7 +89,7 @@ export default function Navbar() {
             <Link to="/cart" aria-label={`Cart, ${count} items`} className={`relative h-11 w-11 place-items-center rounded-md text-2xl text-richblack-50 hover:text-richblack-5 ${signedIn || count ? "grid" : "hidden sm:grid"}`}>
               <HiOutlineShoppingCart />
               {count > 0 && (
-                <span key={count} className="absolute right-0.5 top-0.5 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-yellow-50 px-1 text-xs font-bold text-richblack-900">{count}</span>
+                <span key={count} className="absolute right-0.5 top-0.5 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-accent px-1 text-xs font-bold text-richblack-900">{count}</span>
               )}
             </Link>
           )}

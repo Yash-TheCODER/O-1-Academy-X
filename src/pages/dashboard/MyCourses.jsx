@@ -39,7 +39,7 @@ export default function MyCourses() {
                   <div className="min-w-52 flex-1">
                     <h2 className="text-xl font-bold">{course.courseName}</h2>
                     <p className="mt-1 text-sm">
-                      {course.status === COURSE_STATUS.PUBLISHED ? <span className="font-medium text-caribbeangreen-100">Published</span> : <span className="font-medium text-yellow-50">Draft</span>}
+                      {course.status === COURSE_STATUS.PUBLISHED ? <span className="font-medium text-caribbeangreen-100">Published</span> : <span className="font-medium text-accent">Draft</span>}
                       {`, created ${formatDate(course.createdAt)}`}
                     </p>
                     <p className="mt-1 text-sm">{formatPrice(course.price)}, {plural(course.studentCount, "student")}, {plural(course.totalLectures, "lesson")}</p>

@@ -27,7 +27,7 @@ export default function Cart() {
               <li key={course._id} className="flex gap-4 py-5 sm:gap-6">
                 <img src={imageUrl(course.thumbnail, 400)} alt="" className="aspect-video w-28 self-start rounded-md object-cover sm:w-48" />
                 <div className="flex min-w-0 flex-1 flex-col items-start">
-                  <Link to={`/courses/${course._id}`} className="font-display text-xl font-bold text-richblack-5 hover:text-yellow-50">{course.courseName}</Link>
+                  <Link to={`/courses/${course._id}`} className="font-display text-xl font-bold text-richblack-5 hover:text-accent">{course.courseName}</Link>
                   {course.instructor && <p className="text-sm text-richblack-200">{fullName(course.instructor)}</p>}
                   <button type="button" onClick={() => dispatch(removeFromCart(course._id))} aria-label={`Remove ${course.courseName}`} className="link mt-auto min-h-10 pt-2 text-sm">Remove</button>
                 </div>

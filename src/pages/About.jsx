@@ -72,11 +72,11 @@ function Architecture() {
   return (
     <figure className="reveal mt-14">
       <div className="grid items-stretch gap-3 md:grid-cols-[1fr_auto_1.3fr_auto_1.6fr] md:gap-4">
-        <div className={`${box} bg-yellow-50 text-richblack-900`}>Pages<span className="text-sm font-normal">Same code for everyone</span></div>
+        <div className={`${box} border border-accent/40 bg-accent/10 text-accent`}>Pages<span className="text-sm font-normal text-richblack-50">Same code for everyone</span></div>
         <Arrow />
         <div className="grid gap-3">
-          <div className={`${box} bg-caribbeangreen-100 text-richblack-900`}>Sandbox API<span className="text-sm font-normal">Guests: runs in the browser</span></div>
-          <div className={`${box} bg-blue-50 text-richblack-900`}>Express API<span className="text-sm font-normal">Members: checks identity, input and ownership</span></div>
+          <div className={`${box} border border-caribbeangreen-100/40 bg-caribbeangreen-100/10 text-caribbeangreen-100`}>Sandbox API<span className="text-sm font-normal text-richblack-50">Guests: runs in the browser</span></div>
+          <div className={`${box} border border-blue-50/40 bg-blue-50/10 text-blue-50`}>Express API<span className="text-sm font-normal text-richblack-50">Members: checks identity, input and ownership</span></div>
         </div>
         <Arrow />
         <div className="grid gap-3">

@@ -28,10 +28,10 @@ const accountName = (account, names) => ACCOUNTS[account] ?? (names[account] ? `
 function TrialBalance({ data: { accounts, debits, credits, balanced, names } }) {
   return (
     <section>
-      <div className={`flex flex-wrap items-center gap-4 rounded-t-lg p-6 text-richblack-900 ${balanced ? "bg-caribbeangreen-100" : "bg-pink-50"}`}>
-        {balanced ? <HiCheck className="text-4xl" /> : <HiExclamationTriangle className="text-4xl" />}
+      <div className={`flex flex-wrap items-center gap-4 rounded-t-lg border p-6 ${balanced ? "border-caribbeangreen-100/30 bg-caribbeangreen-100/10" : "border-pink-50/40 bg-pink-50/10"}`}>
+        {balanced ? <HiCheck className="text-4xl text-caribbeangreen-100" /> : <HiExclamationTriangle className="text-4xl text-pink-50" />}
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-richblack-900">{balanced ? "The books balance" : "The books do not balance"}</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight">{balanced ? "The books balance" : "The books do not balance"}</h2>
           <p>{balanced ? `${money(debits)} in debits, ${money(credits)} in credits.` : `Debits and credits differ by ${money(Math.abs(debits - credits))}.`}</p>
         </div>
       </div>

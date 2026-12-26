@@ -41,7 +41,7 @@ function Curriculum({ course, onPreview }) {
               <li key={lecture._id}>
                 {lecture.isPreview ? (
                   <button type="button" onClick={onPreview} className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-richblack-700">
-                    <HiPlay className="shrink-0 text-yellow-50" />
+                    <HiPlay className="shrink-0 text-accent" />
                     <span className="text-richblack-5">{lecture.title}</span>
                     <span className="link shrink-0 text-sm">Watch free</span>
                     <span className="ml-auto font-mono text-sm">{clock(lecture.timeDuration)}</span>
@@ -117,7 +117,7 @@ export default function CourseDetails() {
             className="group relative aspect-video overflow-hidden rounded-xl bg-richblack-700 lg:order-2" style={{ viewTransitionName: "course-cover" }}>
             <img src={imageUrl(course.thumbnail, 1000)} alt="" className="h-full w-full object-cover transition duration-500 group-enabled:group-hover:scale-105" />
             {preview && (
-              <span className="absolute bottom-4 left-4 flex animate-rise items-center gap-2 rounded-md bg-richblack-900 px-4 py-2.5 font-semibold text-richblack-5 transition group-hover:bg-yellow-50 group-hover:text-richblack-900">
+              <span className="absolute bottom-4 left-4 flex animate-rise items-center gap-2 rounded-md bg-richblack-900 px-4 py-2.5 font-semibold text-richblack-5 transition group-hover:bg-accent group-hover:text-richblack-900">
                 <HiPlay /> First lesson free
               </span>
             )}
@@ -161,7 +161,7 @@ export default function CourseDetails() {
             <section>
               <h2 className="text-3xl font-bold">What you will be able to do</h2>
               <ul className="mt-4 grid gap-3 text-lg">
-                {toLines(course.whatYouWillLearn ?? "").map((line) => <li key={line} className="border-l-4 border-yellow-50 pl-4">{line}</li>)}
+                {toLines(course.whatYouWillLearn ?? "").map((line) => <li key={line} className="border-l-4 border-accent pl-4">{line}</li>)}
               </ul>
             </section>
             <section>

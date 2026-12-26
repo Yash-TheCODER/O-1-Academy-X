@@ -13,7 +13,7 @@ const layout = ({ title, body, cta }) => `<!DOCTYPE html>
       <div style="background:#ffffff;border-radius:8px;padding:28px">
         <h1 style="font-size:22px;margin:0 0 16px">${title}</h1>
         ${body}
-        ${cta ? `<p style="margin:24px 0 0"><a href="${cta.url}" style="display:inline-block;background:#FFD60A;color:#000814;padding:12px 20px;border-radius:6px;font-weight:bold;text-decoration:none">${cta.label}</a></p>` : ""}
+        ${cta ? `<p style="margin:24px 0 0"><a href="${cta.url}" style="display:inline-block;background:#E2B294;color:#0B1019;padding:12px 20px;border-radius:6px;font-weight:bold;text-decoration:none">${cta.label}</a></p>` : ""}
       </div>
     </div>
   </body>

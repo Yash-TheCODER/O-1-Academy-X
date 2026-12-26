@@ -13,7 +13,7 @@ function Ring({ share }) {
   return (
     <svg viewBox="0 0 36 36" className="h-6 w-6 -rotate-90" fill="none" strokeWidth="6" aria-hidden="true">
       <circle cx="18" cy="18" r={RADIUS} className="stroke-richblack-500" />
-      <circle cx="18" cy="18" r={RADIUS} className="stroke-yellow-50 transition-all duration-700" strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - share)} />
+      <circle cx="18" cy="18" r={RADIUS} className="stroke-accent transition-all duration-700" strokeDasharray={LENGTH} strokeDashoffset={LENGTH * (1 - share)} />
     </svg>
   );
 }
@@ -74,7 +74,7 @@ export default function GuestChecklist() {
                 <li key={task.id}>
                   <Row {...(task.to && { to: task.to })} {...(task.switchTo && { type: "button", onClick: () => switchRole(task) })}
                     className={`flex w-full gap-3 rounded-md p-2.5 text-left ${task.to || task.switchTo ? "hover:bg-richblack-700" : ""}`}>
-                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${isDone ? "bg-caribbeangreen-100 text-richblack-900" : task === next ? "border-2 border-yellow-50" : "border-2 border-richblack-500"}`}>
+                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${isDone ? "bg-caribbeangreen-100 text-richblack-900" : task === next ? "border-2 border-accent" : "border-2 border-richblack-500"}`}>
                       {isDone && <HiCheck />}
                     </span>
                     <span>

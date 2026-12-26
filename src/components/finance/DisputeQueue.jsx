@@ -49,7 +49,7 @@ function Decision({ dispute, onClose, onDone }) {
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-xs text-sm">The assistant can compare these facts with our policy and draft a reply. You decide.</p>
-            <Button size="sm" variant="secondary" busy={drafting} onClick={() => draft()}><HiOutlineSparkles className="text-yellow-50" /> {drafting ? "Writing" : "Draft a reply"}</Button>
+            <Button size="sm" variant="secondary" busy={drafting} onClick={() => draft()}><HiOutlineSparkles className="text-accent" /> {drafting ? "Writing" : "Draft a reply"}</Button>
           </div>
         )}
       </div>

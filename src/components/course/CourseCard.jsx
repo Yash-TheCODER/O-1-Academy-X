@@ -46,7 +46,7 @@ export default function CourseCard({ course }) {
             className={`absolute inset-0 h-full w-full bg-richblack-900 object-cover transition-opacity duration-300 ${playing ? "opacity-100" : "opacity-0"}`} />
         )}
       </div>
-      <h3 className="mt-4 text-xl font-bold leading-tight group-hover:text-yellow-50">{course.courseName}</h3>
+      <h3 className="mt-4 text-xl font-bold leading-tight group-hover:text-accent">{course.courseName}</h3>
       <p className="mt-1 text-sm text-richblack-200">{fullName(course.instructor)}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         {course.ratingCount > 0 ? (

@@ -41,25 +41,25 @@ export default function MoneyFlow() {
   const rows = ledger.flatMap(({ type, entries, reference }) => entries.map((entry, i) => ({ ...entry, type: i === 0 ? type : "", key: `${reference}-${i}` })));
 
   return (
-    <section className="bg-caribbeangreen-100 text-richblack-900">
+    <section className="border-y border-richblack-700 bg-richblack-800">
       <div className="page grid gap-10 py-20 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:py-28">
         <div className="reveal">
-          <h2 className="text-4xl font-extrabold leading-none tracking-tight text-richblack-900 sm:text-6xl">Follow every rupee.</h2>
+          <h2 className="text-4xl font-extrabold leading-none tracking-tight sm:text-6xl">Follow every rupee.</h2>
           <p className="mt-5 max-w-md text-lg">
             Courses here run on a double-entry ledger, the way banks and wallets keep their books. Each sale is split, the gateway takes its charge plus GST, a dispute puts the money on hold, and the two columns always match. Try to break it.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             {dispute ? (
               <>
-                <Button variant="dark" onClick={() => decide("refunded", "Refund")}>The student is right</Button>
-                <Button variant="outlineDark" onClick={() => decide("rejected", "Closed")}>The student is wrong</Button>
+                <Button onClick={() => decide("refunded", "Refund")}>The student is right</Button>
+                <Button variant="secondary" onClick={() => decide("rejected", "Closed")}>The student is wrong</Button>
               </>
             ) : (
               <>
-                <Button variant="dark" onClick={sell}>Sell a ₹500 course</Button>
-                <Button variant="outlineDark" onClick={refund} disabled={!canReturn}>Refund it</Button>
-                <Button variant="outlineDark" onClick={report} disabled={!canReturn}>Dispute it</Button>
-                <Button variant="outlineDark" onClick={pay} disabled={owed <= 0}>Pay the instructor</Button>
+                <Button onClick={sell}>Sell a ₹500 course</Button>
+                <Button variant="secondary" onClick={refund} disabled={!canReturn}>Refund it</Button>
+                <Button variant="secondary" onClick={report} disabled={!canReturn}>Dispute it</Button>
+                <Button variant="secondary" onClick={pay} disabled={owed <= 0}>Pay the instructor</Button>
               </>
             )}
           </div>

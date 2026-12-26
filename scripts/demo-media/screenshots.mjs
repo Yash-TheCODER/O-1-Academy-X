@@ -15,7 +15,7 @@ const target = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..
 const work = await mkdtemp(path.join(os.tmpdir(), "tour-"));
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1000, height: 625 }, deviceScaleFactor: 1.4, reducedMotion: "reduce", colorScheme: "light" });
+const context = await browser.newContext({ viewport: { width: 1000, height: 625 }, deviceScaleFactor: 1.4, reducedMotion: "reduce" });
 const page = await context.newPage();
 
 const shoot = async (name, scrollTo) => {

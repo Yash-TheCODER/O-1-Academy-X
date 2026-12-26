@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fullName } from "../../utils/format";
 import { imageUrl } from "../../utils/media";
 
-const COLORS = ["bg-yellow-50", "bg-caribbeangreen-100", "bg-blue-50", "bg-pink-50", "bg-brown-50"];
+const COLORS = ["bg-accent", "bg-caribbeangreen-100", "bg-blue-50", "bg-pink-50", "bg-brown-50"];
 
 // Initials when there is no photo, or when the photo fails to load.
 export default function Avatar({ person, size = 40, className = "" }) {

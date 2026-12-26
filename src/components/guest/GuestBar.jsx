@@ -37,7 +37,7 @@ export default function GuestBar() {
         <div role="group" aria-label="View as" className="flex rounded-md bg-richblack-900 p-0.5">
           {ROLES.map(([accountType, label]) => (
             <button key={accountType} type="button" aria-pressed={role === accountType} onClick={() => switchTo(accountType)}
-              className={`min-h-9 rounded px-3 font-medium transition ${role === accountType ? "bg-yellow-50 text-richblack-900" : "text-richblack-50 hover:text-richblack-5"}`}>
+              className={`min-h-9 rounded px-3 font-medium transition ${role === accountType ? "bg-accent text-richblack-900" : "text-richblack-50 hover:text-richblack-5"}`}>
               {label}
             </button>
           ))}

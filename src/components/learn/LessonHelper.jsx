@@ -19,7 +19,7 @@ export default function LessonHelper({ courseId, lectureId }) {
 
   return (
     <section className="panel p-6">
-      <h2 className="flex items-center gap-2 text-xl font-bold"><HiOutlineSparkles aria-hidden="true" className="text-yellow-50" /> Stuck? Ask about this lesson</h2>
+      <h2 className="flex items-center gap-2 text-xl font-bold"><HiOutlineSparkles aria-hidden="true" className="text-accent" /> Stuck? Ask about this lesson</h2>
       <form className="mt-4 flex gap-2" onSubmit={(event) => { event.preventDefault(); if (question.trim()) ask(question.trim()); }}>
         <input aria-label="Your question" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={400} placeholder="Why does it work like this?" className="field" />
         <Button type="submit" busy={busy} disabled={!question.trim()}>Ask</Button>

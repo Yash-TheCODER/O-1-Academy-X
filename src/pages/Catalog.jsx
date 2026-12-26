@@ -121,7 +121,7 @@ export default function Catalog() {
           const selected = name ? slugify(name) === slug : !slug;
           return (
             <button key={name} type="button" aria-pressed={selected} onClick={() => openCategory(name)}
-              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${selected ? "bg-yellow-50 text-richblack-900" : "bg-richblack-800 hover:bg-richblack-700 hover:text-richblack-5"}`}>
+              className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-medium transition ${selected ? "bg-accent text-richblack-900" : "bg-richblack-800 hover:bg-richblack-700 hover:text-richblack-5"}`}>
               {label ?? name}
             </button>
           );

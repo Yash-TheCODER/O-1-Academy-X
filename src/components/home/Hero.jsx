@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "../ui/Button";
 import { binarySearchSteps } from "./searchRace";
 
-const COLORS = { ground: "#000814", cell: "#0D1522", text: "#424854", linear: "126, 192, 217", binary: "#06D6A0", target: "#FFD60A" };
+const COLORS = { ground: "#0B1019", cell: "#121926", text: "#3D4656", hover: "#27303E", linear: "143, 188, 212", binary: "#7CC7AC" };
 const LINEAR_MS = 3200; // time a scan of the whole grid takes
 const BINARY_STEP_MS = 170;
 const RIPPLE_MS = 900;
@@ -11,7 +11,7 @@ const AUTO_RACES = 3;
 const LANES = [
   { key: "linear", name: "Linear search", complexity: "O(n)", color: "text-blue-50", note: "starts at 1 and checks each number" },
   { key: "binary", name: "Binary search", complexity: "O(log n)", color: "text-caribbeangreen-100", note: "halves what is left" },
-  { key: "hash", name: "Hash lookup", complexity: "O(1)", color: "text-yellow-50", note: "knows where to look" },
+  { key: "hash", name: "Hash lookup", complexity: "O(1)", color: "text-accent", note: "knows where to look" },
 ];
 
 // Lays out a grid that fills the canvas and leaves out the cells behind the text.
@@ -70,6 +70,8 @@ export default function Hero() {
       target.textBaseline = "middle";
     };
 
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+
     const layout = () => {
       const scale = Math.min(window.devicePixelRatio || 1, 2);
       grid = buildGrid(canvas, copyRef.current);
@@ -96,8 +98,8 @@ export default function Hero() {
       setFont(context, 700);
 
       if (hovered >= 0 && (!race || hovered !== race.target)) {
-        paintCell(context, grid.cells[hovered], "#2C333F");
-        paintNumber(context, hovered, "#F1F2FF");
+        paintCell(context, grid.cells[hovered], COLORS.hover);
+        paintNumber(context, hovered, "#E9ECF5");
       }
       if (!race) return;
 
@@ -116,7 +118,7 @@ export default function Hero() {
         for (const cell of grid.cells) {
           const distance = Math.hypot(cell.x - center.x, cell.y - center.y);
           const strength = 1 - Math.abs(distance - radius) / (grid.size * 1.6);
-          if (strength > 0) paintCell(context, cell, `rgba(255, 214, 10, ${strength * 0.6 * (1 - elapsed / RIPPLE_MS)})`);
+          if (strength > 0) paintCell(context, cell, `rgb(${accent} / ${strength * 0.5 * (1 - elapsed / RIPPLE_MS)})`);
         }
       }
 
@@ -141,7 +143,7 @@ export default function Hero() {
         paintCell(context, grid.cells[index], COLORS.binary);
         paintNumber(context, index, COLORS.ground);
       }
-      paintCell(context, center, COLORS.target);
+      paintCell(context, center, `rgb(${accent})`);
       paintNumber(context, target, COLORS.ground);
 
       // Written straight to the page: these change on every frame.
@@ -245,7 +247,7 @@ export default function Hero() {
             <h1 className="text-[clamp(2.75rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-tight">
               <span className="block overflow-hidden pb-[0.12em]"><span className="block animate-unmask">Learn it once.</span></span>{" "}
               <span className="block overflow-hidden pb-[0.12em]">
-                <span className="block animate-unmask [animation-delay:120ms]">Recall it in <span className="whitespace-nowrap text-yellow-50">O(1).</span></span>
+                <span className="block animate-unmask [animation-delay:120ms]">Recall it in <span className="whitespace-nowrap text-accent">O(1).</span></span>
               </span>
             </h1>
             <p className="mt-4 max-w-xl text-lg text-richblack-25 sm:text-xl">

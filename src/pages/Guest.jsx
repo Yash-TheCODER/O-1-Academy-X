@@ -8,9 +8,9 @@ import { ACCOUNT_TYPE } from "../utils/constants";
 import { useAction } from "../hooks/useAction";
 
 const DOORS = [
-  { role: ACCOUNT_TYPE.STUDENT, title: "Student", color: "bg-yellow-50", text: "Watch lessons, buy a course with a simulated payment, earn a certificate." },
-  { role: ACCOUNT_TYPE.INSTRUCTOR, title: "Instructor", color: "bg-blue-50", text: "Publish a course, see how it performs, withdraw what you earned." },
-  { role: ACCOUNT_TYPE.ADMIN, title: "Finance team", color: "bg-caribbeangreen-100", text: "Read the ledger, decide a dispute, approve a payout, find a missing payment." },
+  { role: ACCOUNT_TYPE.STUDENT, title: "Student", color: "border-accent/40 bg-accent/10 hover:bg-accent/15", ink: "text-accent", text: "Watch lessons, buy a course with a simulated payment, earn a certificate." },
+  { role: ACCOUNT_TYPE.INSTRUCTOR, title: "Instructor", color: "border-blue-50/40 bg-blue-50/10 hover:bg-blue-50/15", ink: "text-blue-50", text: "Publish a course, see how it performs, withdraw what you earned." },
+  { role: ACCOUNT_TYPE.ADMIN, title: "Finance team", color: "border-caribbeangreen-100/40 bg-caribbeangreen-100/10 hover:bg-caribbeangreen-100/15", ink: "text-caribbeangreen-100", text: "Read the ledger, decide a dispute, approve a payout, find a missing payment." },
 ];
 
 export default function Guest() {
@@ -32,14 +32,14 @@ export default function Guest() {
           Everything works, and nothing is real: the courses, people and money are samples that live in your browser. You can switch sides at any time.
         </p>
       </div>
-      <div className="flex flex-1 flex-col md:min-h-[26rem] md:flex-row">
-        {DOORS.map(({ role, title, color, text }, i) => (
+      <div className="page flex flex-1 flex-col gap-4 pb-16 md:max-h-[32rem] md:min-h-[26rem] md:flex-row">
+        {DOORS.map(({ role, title, color, ink, text }, i) => (
           <button key={role} type="button" disabled={busy} onClick={() => enter(role)} onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)}
-            className={`group relative flex min-h-60 flex-col justify-between overflow-hidden p-6 text-left text-richblack-900 transition-[flex-grow] duration-500 ease-out sm:p-8 focus-visible:outline-offset-[-6px] focus-visible:outline-richblack-900 ${color} ${active === i ? "md:grow-[2]" : "md:grow"} md:basis-0`}>
-            <span className="font-display text-4xl font-extrabold tracking-tight lg:text-6xl">{title}</span>
+            className={`group relative flex min-h-60 flex-col justify-between overflow-hidden rounded-xl border p-6 text-left transition-[flex-grow,background-color] duration-500 ease-out sm:p-8 ${color} ${active === i ? "md:grow-[2]" : "md:grow"} md:basis-0`}>
+            <span className={`font-display text-4xl font-extrabold tracking-tight lg:text-5xl ${ink}`}>{title}</span>
             <span className={`mt-6 max-w-sm text-lg font-medium leading-snug transition-opacity duration-300 md:min-w-64 ${active === i ? "" : "md:opacity-0"}`}>
               {text}
-              <span className="mt-4 block w-fit rounded-md bg-richblack-900 px-5 py-3 text-base font-semibold text-richblack-5">Enter as {title === "Finance team" ? "the finance team" : title === "Instructor" ? "an instructor" : "a student"}</span>
+              <span className="mt-4 block w-fit rounded-md border border-richblack-500 bg-richblack-900 px-5 py-3 text-base font-semibold text-richblack-5">Enter as {title === "Finance team" ? "the finance team" : title === "Instructor" ? "an instructor" : "a student"}</span>
             </span>
           </button>
         ))}

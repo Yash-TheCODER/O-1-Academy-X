@@ -27,28 +27,28 @@ const css = `
   @font-face { font-family: Display; font-weight: 200 800; src: url(${await font("@fontsource-variable/bricolage-grotesque", "bricolage-grotesque-latin-wght-normal.woff2")}); }
   @font-face { font-family: Mono; font-weight: 100 800; src: url(${await font("@fontsource-variable/jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2")}); }
   * { box-sizing: border-box; margin: 0 }
-  body { width: 960px; height: 540px; background: #000814; color: #F1F2FF; font-family: Display; overflow: hidden; position: relative }
-  .title { position: absolute; left: 56px; top: 36px; font-size: 20px; color: #AFB2BF }
+  body { width: 960px; height: 540px; background: #0B1019; color: #E9ECF5; font-family: Display; overflow: hidden; position: relative }
+  .title { position: absolute; left: 56px; top: 36px; font-size: 20px; color: #ACB2C0 }
   .stage { position: absolute; inset: 96px 56px 196px; display: grid; place-items: center; align-content: center }
   .say { position: absolute; left: 56px; right: 56px; bottom: 80px; height: 100px; font-size: 32px; line-height: 1.25; font-weight: 600; display: flex; align-items: flex-end; text-wrap: balance }
   .say.big { height: auto; bottom: auto; top: 50%; transform: translateY(-50%); font-size: 48px; line-height: 1.15 }
   .bar { position: absolute; left: 56px; right: 56px; top: 72px; display: flex; gap: 6px }
-  .bar i { flex: 1; height: 4px; border-radius: 2px; background: #2C333F } .bar i.on { background: #FFD60A }
+  .bar i { flex: 1; height: 4px; border-radius: 2px; background: #27303E } .bar i.on { background: #E2B294 }
   pre { font: 500 21px/1.65 Mono; justify-self: start; width: 100% }
-  pre div { padding: 0 16px; border-radius: 6px; white-space: pre } pre.hl div { color: #838894 } pre div.on { color: #000814 !important; background: #FFD60A }
+  pre div { padding: 0 16px; border-radius: 6px; white-space: pre } pre.hl div { color: #838894 } pre div.on { color: #0B1019 !important; background: #E2B294 }
   .cells { display: flex; gap: 12px } .cell { text-align: center; font: 600 28px Mono }
-  .cell b { display: grid; place-items: center; min-width: 88px; height: 88px; padding: 0 14px; border-radius: 10px; background: #161D29; border: 2px solid #2C333F; font-weight: 600 }
-  .cell.on b { background: #FFD60A; border-color: #FFD60A; color: #000814 }
-  .cell span { display: block; height: 28px; margin-top: 10px; font: 500 17px Mono; color: #06D6A0 } .cell small { display: block; font: 500 15px Mono; color: #838894; margin-bottom: 6px }
+  .cell b { display: grid; place-items: center; min-width: 88px; height: 88px; padding: 0 14px; border-radius: 10px; background: #151C28; border: 2px solid #27303E; font-weight: 600 }
+  .cell.on b { background: #E2B294; border-color: #E2B294; color: #0B1019 }
+  .cell span { display: block; height: 28px; margin-top: 10px; font: 500 17px Mono; color: #7CC7AC } .cell small { display: block; font: 500 15px Mono; color: #838894; margin-bottom: 6px }
   .bars { width: 100%; display: grid; grid-template-columns: max-content 1fr; gap: 16px 20px; align-items: center; font: 500 20px Mono }
-  .bars i { display: block; height: 32px; border-radius: 6px; background: #47A5C5 } .bars i.min { background: #FFD60A }
-  .stack { display: flex; flex-direction: column-reverse; gap: 8px; width: 380px; min-height: 230px; border: 2px solid #2C333F; border-top: 0; border-radius: 0 0 12px 12px; padding: 12px }
-  .stack div { font: 600 22px Mono; padding: 14px; text-align: center; border-radius: 8px; background: #161D29 } .stack div:last-child { background: #FFD60A; color: #000814 }
-  .flow { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600 } .flow div { padding: 24px 22px; border-radius: 10px; background: #161D29; border: 2px solid #2C333F } .flow div.on { background: #FFD60A; border-color: #FFD60A; color: #000814 }
+  .bars i { display: block; height: 32px; border-radius: 6px; background: #6E9FB9 } .bars i.min { background: #E2B294 }
+  .stack { display: flex; flex-direction: column-reverse; gap: 8px; width: 380px; min-height: 230px; border: 2px solid #27303E; border-top: 0; border-radius: 0 0 12px 12px; padding: 12px }
+  .stack div { font: 600 22px Mono; padding: 14px; text-align: center; border-radius: 8px; background: #151C28 } .stack div:last-child { background: #E2B294; color: #0B1019 }
+  .flow { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600 } .flow div { padding: 24px 22px; border-radius: 10px; background: #151C28; border: 2px solid #27303E } .flow div.on { background: #E2B294; border-color: #E2B294; color: #0B1019 }
   .flow svg { flex: none }
   .ledger { width: 100%; font: 500 23px Mono; border-collapse: collapse } .ledger th { font-size: 16px; color: #838894; font-weight: 500 }
-  .ledger td, .ledger th { padding: 9px 16px; text-align: right; border-bottom: 2px solid #161D29 } .ledger :first-child { text-align: left } .ledger td:nth-child(2) { color: #06D6A0 } .ledger td:nth-child(3) { color: #7EC0D9 }
-  .ledger tr.total td { color: #FFD60A; border: 0; font-weight: 700 }
+  .ledger td, .ledger th { padding: 9px 16px; text-align: right; border-bottom: 2px solid #151C28 } .ledger :first-child { text-align: left } .ledger td:nth-child(2) { color: #7CC7AC } .ledger td:nth-child(3) { color: #8FBCD4 }
+  .ledger tr.total td { color: #E2B294; border: 0; font-weight: 700 }
 `;
 const esc = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
