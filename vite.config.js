@@ -5,8 +5,12 @@ export default defineConfig({
   plugins: [react()],
   // Same names as the Create React App version, so existing Vercel settings keep working.
   envPrefix: "REACT_APP_",
-  // Vercel sets this during a build. It makes the links to the source code point at this version.
-  define: { "import.meta.env.REACT_APP_COMMIT": JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA ?? "") },
+  // Vercel sets these during a build. The links to the source code point at this version, and a
+  // preview knows that it is one (see src/services/preview.js).
+  define: {
+    "import.meta.env.REACT_APP_COMMIT": JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA ?? ""),
+    "import.meta.env.REACT_APP_VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? ""),
+  },
   build: { outDir: "build" },
   server: { port: 3000 },
   test: {

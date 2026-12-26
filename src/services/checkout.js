@@ -21,14 +21,29 @@ const loadRazorpay = () => {
 export const createOrder = (courseIds, idempotencyKey) =>
   request("POST", "/payment/capturePayment", { body: { courses: courseIds }, headers: { "Idempotency-Key": idempotencyKey } });
 
-export const confirmPayment = (response) => api.post("/payment/verifyPayment", response);
+// The server enrolls the student in what its own order says. Only its first version, which knows
+// no orders, still needs to be told the courses.
+export const confirmPayment = (response, courses) => api.post("/payment/verifyPayment", { ...response, courses });
+
+// The money is paid at this point, so one failed answer is not the last word. The course may have
+// arrived all the same: the answer got lost, or Razorpay told the server first.
+export const confirmAfterPayment = async (response, courses) => {
+  try {
+    await confirmPayment(response, courses);
+  } catch {
+    const { data } = await api.get("/profile/getEnrolledCourses").catch(() => ({ data: [] }));
+    if (!courses.every((id) => data.some(({ _id }) => _id === id))) {
+      throw new Error("Your payment went through, but the course is not here yet. Look in My courses in a few minutes, and do not pay again");
+    }
+  }
+};
 
 // Opens Razorpay and resolves with its response, or null if the student closes the window.
 export async function openRazorpay(order, user) {
   await loadRazorpay();
   return new Promise((resolve, reject) => {
     const razorpay = new window.Razorpay({
-      key: import.meta.env.REACT_APP_RAZORPAY_KEY,
+      key: order.key ?? import.meta.env.REACT_APP_RAZORPAY_KEY,
       order_id: order.id,
       amount: order.amount,
       currency: order.currency,

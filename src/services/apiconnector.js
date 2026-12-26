@@ -2,9 +2,10 @@ import { taskForRequest } from "../demo/guestTasks";
 import { isGuestToken } from "../slices/authSlice";
 import { completeTask } from "../slices/guestSlice";
 import { store } from "../store";
+import { IS_PREVIEW, TEST_SERVER, USES_TEST_DATA } from "./preview";
 import { RequestError } from "./RequestError";
 
-const BASE_URL = import.meta.env.REACT_APP_BASE_URL;
+const BASE_URL = IS_PREVIEW && TEST_SERVER ? TEST_SERVER : import.meta.env.REACT_APP_BASE_URL;
 
 // A guest who signs up, logs in or writes to us is talking to the real server.
 const isRealRequest = (path) => path.startsWith("/auth/") || path.startsWith("/reach/");
@@ -18,6 +19,14 @@ export const setSessionExpiredHandler = (handler) => {
 // in-browser demo API, and turns every failure into an Error whose message can be shown as is.
 export async function request(method, path, { body, params, headers } = {}) {
   const { token } = store.getState().auth;
+
+  if (USES_TEST_DATA) {
+    const { handlePreviewRequest } = await import("../demo/previewApi");
+    const data = await handlePreviewRequest(method, path, { body, params, token });
+    const task = isGuestToken(token) && taskForRequest(method, path, body);
+    if (task) store.dispatch(completeTask(task));
+    return data;
+  }
 
   if (isGuestToken(token) && !isRealRequest(path)) {
     // Loaded on demand, so signed-in users never download the demo data.
@@ -51,7 +60,8 @@ export async function request(method, path, { body, params, headers } = {}) {
     throw new RequestError("We could not reach the server. Check your connection and try again");
   }
 
-  if (!response.ok) {
+  // The first version of the API answers some failures with status 200 and `success: false`.
+  if (!response.ok || String(data?.success) === "false") {
     if (response.status === 401 && token && !path.startsWith("/auth/")) onSessionExpired();
     throw new RequestError(data?.message || "Something went wrong. Please try again", response.status);
   }

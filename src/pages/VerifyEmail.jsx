@@ -9,6 +9,7 @@ import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { request } from "../services/apiconnector";
 import { setSignupData } from "../slices/authSlice";
+import { USES_TEST_DATA, PREVIEW_CODE } from "../services/preview";
 import { homeFor, login } from "../services/session";
 
 export default function VerifyEmail() {
@@ -32,6 +33,7 @@ export default function VerifyEmail() {
 
   return (
     <AuthLayout title="Check your email" intro={<>We sent a 6-digit code to <strong className="text-richblack-5">{signupData.email}</strong>. It works for 5 minutes.</>}>
+      {USES_TEST_DATA && <p className="panel mb-6 p-4">This is a test version, so no email is sent. Your code is <strong className="font-mono text-richblack-5">{PREVIEW_CODE}</strong>.</p>}
       <form onSubmit={(event) => { event.preventDefault(); verify(); }} className="grid gap-5">
         <Field label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} autoFocus
           onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} />

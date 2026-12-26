@@ -18,7 +18,7 @@ const Section = require("../models/Section");
 const SubSection = require("../models/SubSection");
 const User = require("../models/User");
 
-const isLocal = /127\.0\.0\.1|localhost/.test(process.env.MONGODB_URL ?? "");
+const isLocal = /127\.0\.0\.1|localhost/.test(process.env.MONGODB_URL ?? "") || process.env.SEED_SAMPLE_PEOPLE === "yes"; // or a test server
 const PASSWORD = process.env.SEED_PASSWORD || "academy-demo";
 const flag = process.argv.indexOf("--instructor");
 const ownerEmail = flag > 0 ? process.argv[flag + 1] : undefined;

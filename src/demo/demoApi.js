@@ -1,6 +1,5 @@
 import { adviseOnDispute, answerFromLesson } from "../../backend/shared/assistant.mjs";
 import { RequestError } from "../services/RequestError";
-import { guestToken } from "../slices/authSlice";
 import { ACCOUNT_TYPE, COURSE_STATUS } from "../utils/constants";
 import { formatPaise, fullName } from "../utils/format";
 import { readStored, writeStored } from "../utils/storage";
@@ -105,6 +104,25 @@ const load = () => {
     if (lecture.videoUrl.startsWith("blob:")) lecture.videoUrl = FALLBACK_VIDEO;
   }
   return db;
+};
+
+// Someone without an account. They can browse, and that is all.
+const VISITOR = { _id: null, accountType: null };
+
+// Used by previews, where several students can take turns. Each finds their own courses again.
+export const signInAs = (user) => {
+  load();
+  const role = user.accountType;
+  const current = db.users[role];
+  if (current._id !== user._id) {
+    if (role === ACCOUNT_TYPE.STUDENT) {
+      db.shelf = { ...db.shelf, [current._id]: { enrollments: db.enrollments, orders: db.orders } };
+      Object.assign(db, db.shelf[user._id] ?? { enrollments: {}, orders: [] });
+    }
+    db.users[role] = user;
+  } else Object.assign(current, { firstName: current.firstName === "Guest" ? user.firstName : current.firstName, email: user.email });
+  writeStored(STORAGE_KEY, db);
+  return db.users[role];
 };
 
 export const resetDemo = () => {
@@ -631,9 +649,9 @@ export async function handleDemoRequest(method, path, { body, params, token }) {
   const route = routes[`${method} ${path}`];
   if (!route) throw new RequestError("This part needs a real account", 403);
 
-  const role = Object.values(ACCOUNT_TYPE).find((type) => guestToken(type) === token);
+  const role = Object.values(ACCOUNT_TYPE).find((type) => type.toLowerCase() === token?.split("-")[1]);
   await new Promise((resolve) => setTimeout(resolve, LATENCY)); // long enough for loading states to show
-  const result = await route({ body, params, user: db.users[role] });
+  const result = await route({ body, params, user: db.users[role] ?? VISITOR });
   if (method !== "GET") writeStored(STORAGE_KEY, db);
   // A copy, so the pages cannot change the database by changing a response.
   return structuredClone({ success: true, ...result });

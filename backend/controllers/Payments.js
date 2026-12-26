@@ -17,7 +17,9 @@ const signatureMatches = (payload, secret, signature) => {
   return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 };
 
-const paymentFor = (order) => ({ id: order.razorpayOrderId, amount: order.amount, currency: order.currency });
+// The key id is public. Sending it along means that the site always opens the same Razorpay
+// account, live or test, that the order was made in.
+const paymentFor = (order) => ({ id: order.razorpayOrderId, amount: order.amount, currency: order.currency, key: process.env.RAZORPAY_KEY });
 
 exports.capturePayment = asyncHandler(async (req, res) => {
   const user = req.user.id;

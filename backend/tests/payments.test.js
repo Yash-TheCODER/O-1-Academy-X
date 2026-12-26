@@ -41,6 +41,15 @@ test("checkout: a cart with several courses enrolls in all of them", async () =>
   assert.equal(body.data[0].items.length, 2);
 });
 
+test("checkout: the order says which Razorpay account it belongs to, and never the secret", async () => {
+  const student = await createUser();
+  const course = await createCourse(await createUser("Instructor"));
+  stubRazorpay();
+  const { body } = await api("post", "/payment/capturePayment").set(student.auth).send({ courses: [course._id] });
+  assert.equal(body.message.key, "rzp_test_key");
+  assert.ok(!JSON.stringify(body).includes(process.env.RAZORPAY_SECRET));
+});
+
 test("checkout: paying for one course cannot unlock another", async () => {
   const { student, cheap, pricey } = await setup();
   const orderId = stubRazorpay();

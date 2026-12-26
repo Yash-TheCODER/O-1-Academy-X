@@ -6,6 +6,7 @@ import Field from "../components/ui/Field";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { api } from "../services/apiconnector";
+import { USES_TEST_DATA } from "../services/preview";
 
 export default function ForgotPassword() {
   usePageTitle("Reset your password");
@@ -25,6 +26,7 @@ export default function ForgotPassword() {
         {!sent && <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />}
         <Button type="submit" size="lg" busy={busy} variant={sent ? "secondary" : "primary"}>{sent ? "Send it again" : "Send the link"}</Button>
       </form>
+      {sent && USES_TEST_DATA && <p className="panel mt-6 p-4">This is a test version, so no email is sent. <Link to={`/update-password/${encodeURIComponent(email)}`} className="link">Open the link from the email</Link></p>}
       <p className="mt-6"><Link to="/login" className="link">Back to log in</Link></p>
     </AuthLayout>
   );

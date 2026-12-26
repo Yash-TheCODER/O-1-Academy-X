@@ -104,6 +104,12 @@ The seed prints two accounts you can log in with. Without an Anthropic key, the 
 
 Release both together: the site and the API changed in step.
 
+**Previews.** Vercel builds one for every push. It brings its own sample server along in the browser, with test accounts on the log in page, so a version can be tried before it is released. To try the real Razorpay window as well, run a test server:
+
+1. On Render, make a web service from the branch, without a root directory. Build: `cd backend && npm ci --omit=dev`. Start: `cd backend && npm run start:test`.
+2. Set `MONGODB_URL` (a database of its own), `JWT_SECRET`, `SEED_SAMPLE_PEOPLE=yes`, and Razorpay's **test** `RAZORPAY_KEY` and `RAZORPAY_SECRET`.
+3. On Vercel, set `REACT_APP_TEST_SERVER` for previews to its address, ending in `/api/v1`.
+
 ## Where things are
 
 ```

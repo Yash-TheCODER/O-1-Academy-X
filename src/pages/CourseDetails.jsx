@@ -8,13 +8,15 @@ import RichText from "../components/course/RichText";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
-import { ErrorState, PageLoader } from "../components/ui/States";
+import { EmptyState, ErrorState, PageLoader } from "../components/ui/States";
 import { Stars } from "../components/ui/Stars";
 import { useCheckout } from "../hooks/useCheckout";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
+import { enterGuestMode } from "../services/session";
 import { addToCart, selectInCart } from "../slices/cartSlice";
 import { completeTask } from "../slices/guestSlice";
+import { ACCOUNT_TYPE } from "../utils/constants";
 import { formatDate, formatPrice, fullName, plural } from "../utils/format";
 import { imageUrl } from "../utils/media";
 
@@ -79,6 +81,20 @@ export default function CourseDetails() {
     if (loaded) dispatch(completeTask("open-course"));
   }, [loaded, dispatch]);
 
+  // Real courses have a database id. Anything else is a link that someone copied in guest mode.
+  if (request.error && !/^[a-f\d]{24}$/i.test(courseId)) {
+    const openAsGuest = async () => {
+      await dispatch(enterGuestMode(ACCOUNT_TYPE.STUDENT));
+      request.reload();
+    };
+    return (
+      <div className="page py-16">
+        <EmptyState title="This is a sample course" action={<div className="flex flex-wrap justify-center gap-3"><Button onClick={openAsGuest}>Open it in guest mode</Button><Button to="/catalog" variant="secondary">See all courses</Button></div>}>
+          The link comes from guest mode, so it only works there.
+        </EmptyState>
+      </div>
+    );
+  }
   if (request.error) return <ErrorState error={request.error} onRetry={request.reload} />;
   if (!course) return <PageLoader />;
 
