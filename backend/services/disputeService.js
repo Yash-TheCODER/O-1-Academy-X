@@ -1,15 +1,16 @@
 const Dispute = require("../models/Dispute");
 const Order = require("../models/Order");
 const ApiError = require("../utils/ApiError");
-const { recordDisputeOpened, recordDisputeRefunded, recordDisputeRejected } = require("./ledgerService");
+const { whyNoDispute } = require("../shared/money.mjs");
+const { recordDispute } = require("./ledgerService");
 const { findPurchase, lessonProgress, returnMoney } = require("./refundService");
 
 const DAY = 24 * 60 * 60 * 1000;
-const DISPUTE_DAYS = 120; // as long as most banks allow
 
 exports.openDispute = async ({ orderId, courseId, userId, reason, message }) => {
   const { order, item } = await findPurchase(orderId, courseId, userId);
-  if (Date.now() - order.paidAt > DISPUTE_DAYS * DAY) throw new ApiError(400, `Problems can be reported for ${DISPUTE_DAYS} days after purchase`);
+  const refusal = whyNoDispute(order);
+  if (refusal) throw new ApiError(400, refusal);
   let dispute;
   try {
     dispute = await Dispute.create({ order: orderId, course: courseId, courseName: item.courseName, instructor: item.instructor, user: userId, amount: item.price, reason, message });
@@ -17,7 +18,7 @@ exports.openDispute = async ({ orderId, courseId, userId, reason, message }) => 
     if (error.code === 11000) throw new ApiError(409, "You have already reported this purchase");
     throw error;
   }
-  await recordDisputeOpened(dispute, order);
+  await recordDispute("opened", dispute, order);
   return dispute;
 };
 
@@ -54,7 +55,7 @@ exports.settleDispute = async ({ disputeId, decision, reply, adminId }) => {
   if (decision === "reject") {
     const dispute = await Dispute.findOneAndUpdate({ _id: disputeId, status: "open" }, { ...decided, status: "rejected" }, { returnDocument: "after" });
     if (!dispute) throw new ApiError(409, "This dispute was already decided");
-    await recordDisputeRejected(dispute, await Order.findById(dispute.order, "paidAt"));
+    await recordDispute("rejected", dispute, await Order.findById(dispute.order, "paidAt"));
     return dispute;
   }
 
@@ -65,7 +66,7 @@ exports.settleDispute = async ({ disputeId, decision, reply, adminId }) => {
   const order = await Order.findById(dispute.order);
   const item = order.items.find(({ course }) => course.equals(dispute.course));
   // Already refunded means that an earlier try got this far and stopped.
-  if (item.refundedAt) await recordDisputeRefunded(dispute, order);
-  else await returnMoney(order, item, () => recordDisputeRefunded(dispute, order));
+  if (item.refundedAt) await recordDispute("refunded", dispute, order);
+  else await returnMoney(order, item, () => recordDispute("refunded", dispute, order));
   return Dispute.findByIdAndUpdate(disputeId, { status: "refunded" }, { returnDocument: "after" });
 };

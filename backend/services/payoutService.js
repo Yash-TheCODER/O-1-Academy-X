@@ -1,9 +1,8 @@
 const Payout = require("../models/Payout");
 const User = require("../models/User");
 const ApiError = require("../utils/ApiError");
-const { instructorBalance, recordPayoutPaid, recordPayoutRejected, recordPayoutRequest } = require("./ledgerService");
-
-const MIN_PAYOUT = 100 * 100; // paise
+const { whyNoPayout } = require("../shared/money.mjs");
+const { instructorBalance, recordPayout } = require("./ledgerService");
 
 exports.requestPayout = async (instructorId) => {
   const { firstName, lastName } = await User.findById(instructorId, "firstName lastName");
@@ -17,13 +16,14 @@ exports.requestPayout = async (instructorId) => {
 
   // The open request now blocks any other one, so this balance cannot be spent twice.
   const { available } = await instructorBalance(instructorId);
-  if (available < MIN_PAYOUT) {
+  const refusal = whyNoPayout(available);
+  if (refusal) {
     await payout.deleteOne();
-    throw new ApiError(400, `You need at least ₹${MIN_PAYOUT / 100} available to withdraw`);
+    throw new ApiError(400, refusal);
   }
   payout.amount = available;
   await payout.save();
-  await recordPayoutRequest(payout);
+  await recordPayout("requested", payout);
   return payout;
 };
 
@@ -34,6 +34,6 @@ exports.settlePayout = async ({ payoutId, decision, bankReference, note, adminId
     { returnDocument: "after" }
   );
   if (!payout) throw new ApiError(409, "This payout was already settled");
-  await (decision === "paid" ? recordPayoutPaid : recordPayoutRejected)(payout, adminId);
+  await recordPayout(decision, payout, adminId);
   return payout;
 };

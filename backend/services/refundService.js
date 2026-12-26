@@ -6,7 +6,8 @@ const Refund = require("../models/Refund");
 const Section = require("../models/Section");
 const ApiError = require("../utils/ApiError");
 const { getRazorpay } = require("../config/razorpay");
-const { REFUND_WINDOW_DAYS, recordRefund, refundCutoff } = require("./ledgerService");
+const { whyNoRefund } = require("../shared/money.mjs");
+const { recordRefund } = require("./ledgerService");
 const { unenroll } = require("./enrollmentService");
 
 const LOCK_MS = 2 * 60 * 1000;
@@ -80,9 +81,9 @@ exports.returnMoney = async (order, item, record) => {
 
 exports.refundCourse = async ({ orderId, courseId, userId }) => {
   const { order, item } = await findPurchase(orderId, courseId, userId);
-  if (order.paidAt < refundCutoff()) throw new ApiError(400, `Refunds are available for ${REFUND_WINDOW_DAYS} days after purchase`);
   const { done, total } = await lessonProgress(userId, courseId);
-  if (total && done / total >= 0.5) throw new ApiError(400, "Refunds are available until half of the course is done");
+  const refusal = whyNoRefund({ paidAt: order.paidAt, lessonsDone: done, lessonsTotal: total });
+  if (refusal) throw new ApiError(400, refusal);
   if (await Dispute.exists({ order: orderId, course: courseId, status: { $in: ["open", "refunding"] } })) {
     throw new ApiError(409, "We are already looking into this purchase");
   }

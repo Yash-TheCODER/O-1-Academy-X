@@ -6,7 +6,7 @@ const CourseProgress = require("../models/CourseProgress");
 const LedgerTransaction = require("../models/LedgerTransaction");
 const Order = require("../models/Order");
 const { getRazorpay } = require("../config/razorpay");
-const { splitPayment } = require("../utils/money");
+const { splitPayment } = require("../shared/money.mjs");
 const { trialBalance, instructorBalance } = require("../services/ledgerService");
 
 const DAY = 24 * 60 * 60 * 1000;

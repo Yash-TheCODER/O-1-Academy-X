@@ -3,10 +3,7 @@ const Dispute = require("../models/Dispute");
 const Order = require("../models/Order");
 const Payout = require("../models/Payout");
 const { getRazorpay } = require("../config/razorpay");
-const {
-  recordCharge, recordDisputeOpened, recordDisputeRefunded, recordDisputeRejected, recordPayoutPaid, recordPayoutRejected, recordPayoutRequest,
-  recordPurchase, recordRefund, trialBalance,
-} = require("./ledgerService");
+const { recordCharge, recordDispute, recordPayout, recordPurchase, recordRefund, trialBalance } = require("./ledgerService");
 const { fetchCharges, saveCharges } = require("./chargeService");
 const { completeOrder } = require("./enrollmentService");
 
@@ -63,15 +60,15 @@ const repairLedger = async () => {
   }
   for (const order of orders.filter(({ gatewayFee }) => gatewayFee)) expected.set(`charge:${order._id}`, () => recordCharge(order));
   for (const dispute of disputes) {
-    expected.set(`dispute:${dispute._id}:opened`, () => recordDisputeOpened(dispute, dispute.order));
-    if (dispute.status === "refunded") expected.set(`dispute:${dispute._id}:refunded`, () => recordDisputeRefunded(dispute, dispute.order));
-    if (dispute.status === "rejected") expected.set(`dispute:${dispute._id}:rejected`, () => recordDisputeRejected(dispute, dispute.order));
+    expected.set(`dispute:${dispute._id}:opened`, () => recordDispute("opened", dispute, dispute.order));
+    if (dispute.status === "refunded") expected.set(`dispute:${dispute._id}:refunded`, () => recordDispute("refunded", dispute, dispute.order));
+    if (dispute.status === "rejected") expected.set(`dispute:${dispute._id}:rejected`, () => recordDispute("rejected", dispute, dispute.order));
   }
   for (const payout of payouts) {
-    expected.set(`payout:${payout._id}:requested`, () => recordPayoutRequest(payout));
+    expected.set(`payout:${payout._id}:requested`, () => recordPayout("requested", payout));
     const settledBy = payout.history.at(-1)?.by;
-    if (payout.status === "paid") expected.set(`payout:${payout._id}:paid`, () => recordPayoutPaid(payout, settledBy));
-    if (payout.status === "rejected") expected.set(`payout:${payout._id}:rejected`, () => recordPayoutRejected(payout, settledBy));
+    if (payout.status === "paid") expected.set(`payout:${payout._id}:paid`, () => recordPayout("paid", payout, settledBy));
+    if (payout.status === "rejected") expected.set(`payout:${payout._id}:rejected`, () => recordPayout("rejected", payout, settledBy));
   }
 
   const found = new Set(await LedgerTransaction.find({ reference: { $in: [...expected.keys()] } }).distinct("reference"));
