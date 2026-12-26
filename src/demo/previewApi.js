@@ -3,7 +3,8 @@ import { PREVIEW_ACCOUNTS, PREVIEW_CODE, PREVIEW_PASSWORD } from "../services/pr
 import { testToken } from "../slices/authSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
 import { readStored, writeStored } from "../utils/storage";
-import { GUEST_USERS, handleDemoRequest, signInAs } from "./demoApi";
+import { GUEST_USERS, signInAs } from "./database";
+import { handleDemoRequest } from "./demoApi";
 
 // The accounts of a preview (see services/preview.js). Everything else is answered by demoApi.
 

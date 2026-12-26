@@ -4,7 +4,7 @@ import { ACCOUNT_TYPE } from "../utils/constants";
 export const GUEST_TASKS = {
   [ACCOUNT_TYPE.STUDENT]: [
     { id: "open-course", title: "Find a course", hint: "Search or filter the catalog, then open one.", to: "/catalog" },
-    { id: "cart", title: "Add a paid course to your cart", hint: "Hash Maps in Practice is a good one.", to: "/courses/hash-maps" },
+    { id: "cart", title: "Add a course to your cart", hint: "Hash Maps in Practice is a good one.", to: "/courses/hash-maps" },
     { id: "pay", title: "Check out", hint: "The payment is simulated. No card needed.", to: "/cart" },
     { id: "lesson", title: "Finish a lesson", hint: "Two Pointers and Sliding Window has one lesson left.", to: "/view-course/two-pointers" },
     { id: "ask", title: "Ask about a lesson", hint: "The helper answers from the lesson's own text.", to: "/view-course/express-apis" },

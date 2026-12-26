@@ -6,7 +6,8 @@ import Stat from "../../components/ui/Stat";
 import { EmptyState, RequestState } from "../../components/ui/States";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { getEarnings } from "../../services/finance";
+import { getTeachingStats } from "../../services/teaching";
 import { formatPaise } from "../../utils/format";
 
 const monthName = (month) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" });
@@ -15,7 +16,7 @@ export default function InstructorOverview() {
   usePageTitle("Overview");
   const { user } = useSelector((state) => state.profile);
   const request = useRequest(async () => {
-    const [{ courses, monthly }, { data: earnings }] = await Promise.all([api.get("/profile/instructorDashboard"), api.get("/finance/earnings")]);
+    const [{ courses, monthly }, { data: earnings }] = await Promise.all([getTeachingStats(), getEarnings()]);
     return { courses, monthly, earnings };
   });
 

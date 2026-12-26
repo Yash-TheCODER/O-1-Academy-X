@@ -3,7 +3,6 @@ import toast from "react-hot-toast";
 import { HiChevronDown, HiLockClosed, HiPlay } from "react-icons/hi2";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useParams } from "react-router-dom";
-import { prefetchCourse, previewLecture } from "../components/course/coursePreview";
 import RichText from "../components/course/RichText";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
@@ -13,10 +12,12 @@ import { Stars } from "../components/ui/Stars";
 import { useCheckout } from "../hooks/useCheckout";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
+import { getCourse } from "../services/courses";
 import { enterGuestMode } from "../services/session";
 import { addToCart, selectInCart } from "../slices/cartSlice";
 import { completeTask } from "../slices/guestSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
+import { previewLecture } from "../utils/course";
 import { formatDate, formatPrice, fullName, plural } from "../utils/format";
 import { imageUrl } from "../utils/media";
 
@@ -67,7 +68,7 @@ export default function CourseDetails() {
   // The card that was clicked already has the title, price and cover. Show them at once.
   const card = useLocation().state?.card;
   const token = useSelector((state) => state.auth.token);
-  const request = useRequest(() => prefetchCourse(courseId), [courseId, token]);
+  const request = useRequest(() => getCourse(courseId), [courseId, token]);
   const inCart = useSelector(selectInCart(courseId));
   const { checkout, busy, dialog } = useCheckout();
   const [previewing, setPreviewing] = useState(false);

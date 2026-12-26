@@ -5,7 +5,7 @@ import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { api } from "../services/apiconnector";
+import { sendResetLink } from "../services/account";
 import { USES_TEST_DATA } from "../services/preview";
 
 export default function ForgotPassword() {
@@ -13,7 +13,7 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [send, busy] = useAction(async () => {
-    await api.post("/auth/reset-password-token", { email });
+    await sendResetLink(email);
     setSent(true);
   });
 

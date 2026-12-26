@@ -2,7 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { DISPUTE_REASONS } from "../../../backend/shared/assistant.mjs";
 import { useAction } from "../../hooks/useAction";
-import { api } from "../../services/apiconnector";
+import { reportProblem } from "../../services/payments";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
 import Modal from "../ui/Modal";
@@ -11,7 +11,7 @@ export default function ReportProblem({ order, item, onClose, onDone }) {
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
   const [send, busy] = useAction(async () => {
-    const result = await api.post("/payment/dispute", { orderId: order._id, courseId: item.course._id, reason, message });
+    const result = await reportProblem(order._id, item.course._id, { reason, message });
     toast.success(result.message);
     onDone();
   });

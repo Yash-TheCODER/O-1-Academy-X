@@ -11,7 +11,7 @@ import { EmptyState, RequestState } from "../../components/ui/States";
 import { useAction } from "../../hooks/useAction";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { getJournal, getOverview, runReconciliation, settlePayout } from "../../services/finance";
 import { completeTask } from "../../slices/guestSlice";
 import { formatDate, formatPaise as money, fullName, plural } from "../../utils/format";
 
@@ -57,7 +57,7 @@ function TrialBalance({ data: { accounts, debits, credits, balanced, names } }) 
 function Reconciliation({ onDone }) {
   const [report, setReport] = useState(null);
   const [run, busy] = useAction(async () => {
-    const { data } = await api.post("/finance/reconcile");
+    const { data } = await runReconciliation();
     setReport(data);
     onDone();
   });
@@ -85,7 +85,7 @@ function PayoutQueue({ payouts, onDone }) {
   const [selected, setSelected] = useState(null);
   const [reference, setReference] = useState("");
   const [settle, busy] = useAction(async (decision) => {
-    const { message } = await api.post("/finance/payouts/settle", { payoutId: selected._id, decision, ...(decision === "paid" && { bankReference: reference }) });
+    const { message } = await settlePayout(selected._id, decision, reference);
     toast.success(message);
     setSelected(null);
     setReference("");
@@ -129,7 +129,7 @@ function PayoutQueue({ payouts, onDone }) {
 function Journal({ version }) {
   const [page, setPage] = useState(1);
   const dispatch = useDispatch();
-  const request = useRequest(() => api.get("/finance/journal", { page }), [page, version]);
+  const request = useRequest(() => getJournal(page), [page, version]);
   return (
     <section>
       <h2 className="text-2xl font-bold">Journal</h2>
@@ -186,7 +186,7 @@ function Journal({ version }) {
 export default function FinanceConsole() {
   usePageTitle("Finance");
   const [version, setVersion] = useState(0);
-  const overview = useRequest(() => api.get("/finance/overview"), [version]);
+  const overview = useRequest(getOverview, [version]);
   const refresh = () => setVersion(version + 1);
 
   return (

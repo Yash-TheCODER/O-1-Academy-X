@@ -5,7 +5,7 @@ import Button from "../components/ui/Button";
 import { EmptyState, RequestState } from "../components/ui/States";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
-import { api } from "../services/apiconnector";
+import { listEnrolledCourses } from "../services/courses";
 import { selectIsGuest } from "../slices/authSlice";
 import { completeTask } from "../slices/guestSlice";
 import { formatDate, fullName, plural } from "../utils/format";
@@ -49,7 +49,7 @@ export default function Certificate() {
   const { user } = useSelector((store) => store.profile);
   const isGuest = useSelector(selectIsGuest);
   const dispatch = useDispatch();
-  const request = useRequest(() => api.get("/profile/getEnrolledCourses"), [courseId]);
+  const request = useRequest(listEnrolledCourses, [courseId]);
   const course = request.data?.data.find(({ _id }) => _id === courseId);
   const earned = course?.progressPercentage === 100;
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useAction } from "../../hooks/useAction";
-import { api } from "../../services/apiconnector";
+import { addLecture, updateLecture } from "../../services/teaching";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
 import Modal from "../ui/Modal";
@@ -15,13 +15,8 @@ export default function LectureDialog({ sectionId, lecture, onClose, onSaved }) 
   const [save, busy] = useAction(
     async ({ title, description }) => {
       if (!video && !lecture) return setVideoError("Add a video");
-      const body = new FormData();
-      body.append("sectionId", sectionId);
-      body.append("title", title);
-      body.append("description", description);
-      if (video) body.append("video", video);
-      if (lecture) body.append("subSectionId", lecture._id);
-      const { data } = await api.post(lecture ? "/course/updateSubSection" : "/course/addSubSection", body);
+      const fields = { title, description, video };
+      const { data } = await (lecture ? updateLecture(sectionId, lecture._id, fields) : addLecture(sectionId, fields));
       return onSaved(data);
     }
   );

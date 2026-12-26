@@ -12,12 +12,12 @@ import { ErrorState, PageLoader } from "../components/ui/States";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
-import { api } from "../services/apiconnector";
+import { completeLecture, openCourse } from "../services/courses";
 
 export default function Learn() {
   const { courseId, lectureId } = useParams();
   const navigate = useNavigate();
-  const request = useRequest(() => api.post("/course/getFullCourseDetails", { courseId }), [courseId]);
+  const request = useRequest(() => openCourse(courseId), [courseId]);
   const [completed, setCompleted] = useState([]);
   const [reviewing, setReviewing] = useState(false);
   const course = request.data?.data.courseDetails;
@@ -38,7 +38,7 @@ export default function Learn() {
   usePageTitle(lecture?.title ?? course?.courseName);
 
   const [complete, busy] = useAction(async () => {
-    const { data } = await api.post("/course/updateCourseProgress", { courseId, subsectionId: lectureId });
+    const { data } = await completeLecture(courseId, lectureId);
     setCompleted(data.completedVideos);
     if (lectures.every(({ _id }) => data.completedVideos.includes(_id))) navigate(`/certificate/${courseId}`, { state: { celebrate: true } });
     else if (next) navigate(pathTo(next));

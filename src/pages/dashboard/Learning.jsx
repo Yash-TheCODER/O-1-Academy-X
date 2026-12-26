@@ -4,14 +4,14 @@ import ProgressBar from "../../components/ui/ProgressBar";
 import { EmptyState, RequestState } from "../../components/ui/States";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { listEnrolledCourses } from "../../services/courses";
 import { imageUrl } from "../../utils/media";
 
 const nextLesson = (course) => course.courseContent.flatMap((section) => section.subSection).find(({ _id }) => !course.completedVideos.includes(_id));
 
 export default function Learning() {
   usePageTitle("My courses");
-  const request = useRequest(() => api.get("/profile/getEnrolledCourses"));
+  const request = useRequest(listEnrolledCourses);
 
   return (
     <RequestState request={request}>

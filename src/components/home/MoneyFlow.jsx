@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { HiCheck } from "react-icons/hi2";
-import { chargeEntries, DISPUTE_STEPS, instructorBalance, purchaseEntries, trialBalance } from "../../demo/demoLedger";
+import { chargeEntries, disputeEntries, purchaseEntries, refundEntries, splitPayment } from "../../../backend/shared/money.mjs";
+import { chargesFor, instructorBalance, trialBalance } from "../../demo/demoLedger";
 import Button from "../ui/Button";
 
 const PRICE = 50000; // paise
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", trailingZeroDisplay: "stripIfInteger" });
 const money = (paise) => rupees.format(paise / 100);
 const TEACHER = "you";
+const SALE = { price: PRICE, amount: PRICE, instructor: TEACHER };
 const ACCOUNT_NAMES = {
   gateway: "Payment gateway", "instructor:you": "Instructor", platform_fees: "Platform fees",
   gateway_fees: "Gateway charge", gst_on_fees: "GST on the charge", disputes_on_hold: "On hold",
 };
 const TILES = ["gateway", "instructor:you", "platform_fees", "disputes_on_hold"];
-
-const opposite = { debit: "credit", credit: "debit" };
 
 // A small working ledger. It uses the same functions as the sandbox, so the maths is the real thing.
 export default function MoneyFlow() {
@@ -29,14 +29,13 @@ export default function MoneyFlow() {
   }, [ledger]);
 
   const entry = (type, entries) => ({ type, entries, reference: crypto.randomUUID() });
-  const sale = purchaseEntries({ price: PRICE, instructor: TEACHER });
   const close = (type, entries) => setLedger([...ledger.map((row) => (row === openSale ? { ...row, closed: true } : row)), entry(type, entries)]);
-  const sell = () => setLedger([...ledger, entry("Sale", sale), entry("Charge", chargeEntries(PRICE))]);
-  const refund = () => close("Refund", sale.map((row) => ({ ...row, side: opposite[row.side] })));
-  const report = () => close("Dispute", DISPUTE_STEPS.opened(sale.slice(1), PRICE));
-  const decide = (step, type) => setLedger([...ledger, entry(type, DISPUTE_STEPS[step](sale.slice(1), PRICE))]);
+  const sell = () => setLedger([...ledger, entry("Sale", purchaseEntries(SALE)), entry("Charge", chargeEntries(chargesFor(PRICE)))]);
+  const refund = () => close("Refund", refundEntries(SALE));
+  const report = () => close("Dispute", disputeEntries("opened", SALE));
+  const decide = (step, type) => setLedger([...ledger, entry(type, disputeEntries(step, SALE))]);
   const pay = () => setLedger([...ledger, entry("Payout", [{ account: "instructor:you", side: "debit", amount: owed }, { account: "gateway", side: "credit", amount: owed }])]);
-  const canReturn = openSale && owed >= sale[1].amount;
+  const canReturn = openSale && owed >= splitPayment(PRICE).instructor;
 
   const rows = ledger.flatMap(({ type, entries, reference }) => entries.map((entry, i) => ({ ...entry, type: i === 0 ? type : "", key: `${reference}-${i}` })));
 

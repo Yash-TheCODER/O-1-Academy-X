@@ -6,7 +6,7 @@ import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { request } from "../services/apiconnector";
+import { sendCode } from "../services/account";
 import { setSignupData } from "../slices/authSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
 
@@ -18,7 +18,7 @@ export default function Signup() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [submit, busy] = useAction(async (data) => {
-    await request("POST", "/auth/sendotp", { body: { email: data.email } });
+    await sendCode(data.email);
     dispatch(setSignupData(data));
     navigate("/verify-email");
   });

@@ -6,18 +6,18 @@ import { EmptyState, RequestState } from "../../components/ui/States";
 import { useAction } from "../../hooks/useAction";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { deleteCourse, listOwnCourses } from "../../services/teaching";
 import { COURSE_STATUS } from "../../utils/constants";
 import { formatDate, formatPrice, plural } from "../../utils/format";
 import { imageUrl } from "../../utils/media";
 
 export default function MyCourses() {
   usePageTitle("Courses");
-  const request = useRequest(() => api.get("/course/getInstructorCourses"));
+  const request = useRequest(listOwnCourses);
   const [deleting, setDeleting] = useState(null);
   const [remove, busy] = useAction(
     async () => {
-      await api.delete("/course/deleteCourse", { courseId: deleting._id });
+      await deleteCourse(deleting._id);
       setDeleting(null);
       request.reload();
     },

@@ -9,7 +9,7 @@ import Field from "../../components/ui/Field";
 import PageHeading from "../../components/ui/PageHeading";
 import { useAction } from "../../hooks/useAction";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { api } from "../../services/apiconnector";
+import { changePassword, deleteAccount, updatePhoto, updateProfile } from "../../services/account";
 import { logout } from "../../services/session";
 import { selectIsGuest } from "../../slices/authSlice";
 import { setUser } from "../../slices/profileSlice";
@@ -21,9 +21,7 @@ function Photo({ user }) {
   const dispatch = useDispatch();
   const [upload, busy] = useAction(
     async (file) => {
-      const body = new FormData();
-      body.append("displayPicture", file);
-      const { data } = await api.put("/profile/updateDisplayPicture", body);
+      const { data } = await updatePhoto(file);
       dispatch(setUser(data));
     },
     { success: "Photo updated" }
@@ -48,7 +46,7 @@ function ProfileForm({ user }) {
   });
   const [save, busy] = useAction(
     async (form) => {
-      const { updatedUserDetails } = await api.put("/profile/updateProfile", form);
+      const { updatedUserDetails } = await updateProfile(form);
       dispatch(setUser(updatedUserDetails));
       reset(form);
     },
@@ -76,7 +74,7 @@ function PasswordForm() {
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
   const [save, busy] = useAction(
     async (form) => {
-      await api.post("/auth/changepassword", form);
+      await changePassword(form);
       reset();
     },
     { success: "Password updated" }
@@ -97,7 +95,7 @@ function DeleteAccount() {
   const navigate = useNavigate();
   const [remove, busy] = useAction(
     async () => {
-      await api.delete("/profile/deleteProfile");
+      await deleteAccount();
       navigate("/");
       dispatch(logout());
     },

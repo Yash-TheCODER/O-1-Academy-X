@@ -7,7 +7,7 @@ import Button from "../components/ui/Button";
 import { EmptyState, ErrorState, PageLoader } from "../components/ui/States";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
-import { api } from "../services/apiconnector";
+import { listCategories, listCourses } from "../services/courses";
 import { plural, slugify } from "../utils/format";
 
 const PAGE_SIZE = 12;
@@ -38,7 +38,7 @@ export default function Catalog() {
   const page = Number(params.get("page")) || 1;
 
   const [term, setTerm] = useState(search);
-  const categories = useRequest(() => api.get("/course/showAllCategories"));
+  const categories = useRequest(listCategories);
   const category = slug ? categories.data?.data.find(({ name }) => slugify(name) === slug) : null;
   const waitingForCategory = Boolean(slug) && !categories.data;
 
@@ -71,8 +71,7 @@ export default function Catalog() {
     const id = ++latest.current;
     setLoading(true);
     setError(null);
-    api
-      .get("/course/getAllCourses", { sort, page, limit: PAGE_SIZE, ...(search && { search }), ...(category && { category: category._id }) })
+    listCourses({ sort, page, limit: PAGE_SIZE, ...(search && { search }), ...(category && { category: category._id }) })
       .then((data) => {
         if (id !== latest.current) return;
         animateChange(() => {

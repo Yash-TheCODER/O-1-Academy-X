@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { HiOutlineSparkles } from "react-icons/hi2";
 import { useAction } from "../../hooks/useAction";
-import { api } from "../../services/apiconnector";
+import { askAboutLecture } from "../../services/courses";
 import AssistantNote from "../ui/AssistantNote";
 import Button from "../ui/Button";
 
@@ -12,7 +12,7 @@ export default function LessonHelper({ courseId, lectureId }) {
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState(null);
   const [ask, busy] = useAction(async (text) => {
-    const { data } = await api.post("/course/askLesson", { courseId, lectureId, question: text });
+    const { data } = await askAboutLecture(courseId, lectureId, text);
     setReply({ question: text, ...data });
     setQuestion("");
   });

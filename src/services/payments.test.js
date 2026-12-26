@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { setToken } from "../slices/authSlice";
 import { store } from "../store";
-import { confirmAfterPayment, createOrder } from "./checkout";
+import { confirmAfterPayment, createOrder } from "./payments";
 
 const answer = (status, body) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const server = (answers) => vi.stubGlobal("fetch", vi.fn(async (url) => answers[Object.keys(answers).find((path) => String(url).includes(path))]()));

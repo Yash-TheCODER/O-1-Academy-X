@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useAction } from "../../hooks/useAction";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { listCategories } from "../../services/courses";
+import { createCourse, updateCourse } from "../../services/teaching";
 import Button from "../ui/Button";
 import Field from "../ui/Field";
 import { RequestState } from "../ui/States";
@@ -14,7 +15,7 @@ const required = (message) => ({ validate: (value) => Boolean(String(value ?? ""
 
 // The form waits for the categories: a select cannot hold a value it has no option for yet.
 export default function DetailsStep(props) {
-  const categories = useRequest(() => api.get("/course/showAllCategories"));
+  const categories = useRequest(listCategories);
   return <RequestState request={categories}>{({ data }) => <DetailsForm {...props} categories={data} />}</RequestState>;
 }
 
@@ -36,18 +37,16 @@ function DetailsForm({ course, categories, onSaved }) {
 
   const [save, busy] = useAction(async (form) => {
     if (!thumbnail && !course) return setThumbnailError("Add a cover image");
-    const body = new FormData();
-    for (const key of ["courseName", "courseDescription", "price", "whatYouWillLearn", "category"]) body.append(key, form[key]);
-    body.append("tag", JSON.stringify(toList(form.tag, ",")));
-    body.append("instructions", JSON.stringify(toList(form.instructions, "\n")));
-    if (thumbnail) body.append("thumbnailImage", thumbnail);
-
+    const { courseName, courseDescription, price, whatYouWillLearn, category } = form;
+    const fields = {
+      courseName, courseDescription, price, whatYouWillLearn, category,
+      tag: toList(form.tag, ","), instructions: toList(form.instructions, "\n"), thumbnailImage: thumbnail,
+    };
     if (course) {
-      body.append("courseId", course._id);
-      await api.post("/course/editCourse", body);
+      await updateCourse(course._id, fields);
       return onSaved();
     }
-    const { data } = await api.post("/course/createCourse", body);
+    const { data } = await createCourse(fields);
     return navigate(`/dashboard/edit-course/${data._id}?step=2`, { replace: true });
   });
 

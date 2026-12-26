@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useViewTransitionState } from "react-router-dom";
+import { getCourse } from "../../services/courses";
+import { previewLecture } from "../../utils/course";
 import { formatPrice, fullName, plural } from "../../utils/format";
 import { imageUrl } from "../../utils/media";
 import { Stars } from "../ui/Stars";
-import { prefetchCourse, previewLecture } from "./coursePreview";
 
 const HOVER_DELAY = 250;
 const canHover = () => window.matchMedia?.("(hover: hover) and (prefers-reduced-motion: no-preference)").matches;
@@ -17,12 +18,14 @@ export default function CourseCard({ course }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // Pointing at a card starts its free lesson, muted, right on the cover.
+  // Pointing at a card starts its free lesson, muted, right on the cover. It also loads the page
+  // behind it, so the click feels instant.
   const startPreview = () => {
     if (!canHover()) return;
     timer.current = setTimeout(async () => {
+      import("../../pages/CourseDetails").catch(() => {}); // the click tries again
       try {
-        const { data } = await prefetchCourse(course._id);
+        const { data } = await getCourse(course._id);
         if (timer.current) setPreviewUrl(previewLecture(data.courseDetails)?.videoUrl ?? null);
       } catch {
         // The cover is still there. The course page will explain the problem.

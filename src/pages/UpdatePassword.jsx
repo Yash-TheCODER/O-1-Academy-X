@@ -5,7 +5,7 @@ import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { api } from "../services/apiconnector";
+import { resetPassword } from "../services/account";
 
 export default function UpdatePassword() {
   usePageTitle("Choose a new password");
@@ -14,7 +14,7 @@ export default function UpdatePassword() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const [save, busy] = useAction(
     async ({ password }) => {
-      await api.post("/auth/reset-password", { password, confirmPassword: password, token });
+      await resetPassword(token, password);
       navigate("/login");
     },
     { success: "Password updated. You can log in now" }

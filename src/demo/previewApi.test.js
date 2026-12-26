@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { PREVIEW_ACCOUNTS, PREVIEW_CODE, PREVIEW_PASSWORD } from "../services/preview";
-import { resetDemo } from "./demoApi";
+import { resetDemo } from "./database";
 import { handlePreviewRequest } from "./previewApi";
 
 const call = (method, path, body, token) => handlePreviewRequest(method, path, { body, token });

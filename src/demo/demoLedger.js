@@ -1,33 +1,16 @@
-// The browser copy of backend/services/ledgerService.js. Same accounts, same rules, same shapes.
+import {
+  ACCOUNTS, balanceOf, chargeEntries, disputeEntries, payoutEntries, purchaseEntries, refundCutoff, refundEntries, splitPayment, toPaise,
+} from "../../backend/shared/money.mjs";
+
+// The books of guest mode. The rules come from the server (backend/shared/money.mjs). This file
+// keeps the entries in a list instead of a database.
 
 const DAY = 24 * 60 * 60 * 1000;
-export const REFUND_WINDOW_DAYS = 30;
-export const MIN_PAYOUT = 100 * 100;
-const PLATFORM_FEE_PERCENT = 20;
-
-export const instructorAccount = (id) => `instructor:${id}`;
-const debit = (account, amount) => ({ account, side: "debit", amount });
-const credit = (account, amount) => ({ account, side: "credit", amount });
-const reverse = ({ account, side, amount }) => ({ account, side: side === "debit" ? "credit" : "debit", amount });
-
-export const splitPayment = (amount) => {
-  const instructor = Math.floor((amount * (100 - PLATFORM_FEE_PERCENT)) / 100);
-  return { instructor, platform: amount - instructor };
-};
 
 // What the gateway keeps of a card payment: 2%, and 18% GST on that.
 export const chargesFor = (amount) => {
   const fee = Math.round(amount * 0.02);
   return { fee, tax: Math.round(fee * 0.18) };
-};
-export const chargeEntries = (amount) => {
-  const { fee, tax } = chargesFor(amount);
-  return [debit("gateway_fees", fee), debit("gst_on_fees", tax), credit("gateway", fee + tax)];
-};
-
-export const purchaseEntries = ({ price, instructor }) => {
-  const share = splitPayment(price);
-  return [debit("gateway", price), credit(instructorAccount(instructor), share.instructor), credit("platform_fees", share.platform)];
 };
 
 const post = (ledger, transaction) => {
@@ -44,36 +27,28 @@ export const recordPurchase = (ledger, order, item, at = new Date().toISOString(
 export const recordRefund = (ledger, order, item, at = new Date().toISOString()) =>
   post(ledger, {
     type: "refund", reference: `refund:${order._id}:${item.course._id}`, memo: item.courseName,
-    entries: purchaseEntries(item).map(reverse), createdAt: at, purchasedAt: order.paidAt,
+    entries: refundEntries(item), createdAt: at, purchasedAt: order.paidAt,
   });
 
 export const recordCharge = (ledger, order, amount, memo, at = new Date().toISOString()) =>
-  post(ledger, { type: "charge", reference: `charge:${order._id}`, memo, entries: chargeEntries(amount), createdAt: at });
+  post(ledger, { type: "charge", reference: `charge:${order._id}`, memo, entries: chargeEntries(chargesFor(amount)), createdAt: at });
 
-export const DISPUTE_STEPS = {
-  opened: (shares, amount) => [...shares.map(reverse), credit("disputes_on_hold", amount)],
-  refunded: (shares, amount) => [debit("disputes_on_hold", amount), credit("gateway", amount)],
-  rejected: (shares, amount) => [debit("disputes_on_hold", amount), ...shares],
-};
 export const recordDispute = (ledger, dispute, step, at = new Date().toISOString()) =>
   post(ledger, {
     type: `dispute_${step}`, reference: `dispute:${dispute._id}:${step}`, memo: dispute.courseName,
-    entries: DISPUTE_STEPS[step](purchaseEntries({ price: dispute.amount, instructor: dispute.instructor }).slice(1), dispute.amount),
+    entries: disputeEntries(step, dispute),
     createdAt: at, purchasedAt: dispute.order.paidAt,
   });
 
-const PAYOUT_STEPS = {
-  requested: ["payout_request", (account, amount) => [debit(account, amount), credit("payouts_pending", amount)]],
-  paid: ["payout_paid", (account, amount) => [debit("payouts_pending", amount), credit("gateway", amount)]],
-  rejected: ["payout_rejected", (account, amount) => [debit("payouts_pending", amount), credit(account, amount)]],
-};
+const PAYOUT_TYPES = { requested: "payout_request", paid: "payout_paid", rejected: "payout_rejected" };
 export const recordPayout = (ledger, payout, step, at = new Date().toISOString()) => {
-  const [type, entries] = PAYOUT_STEPS[step];
-  const account = instructorAccount(payout.instructor._id);
-  post(ledger, { type, memo: `${payout.instructor.firstName} ${payout.instructor.lastName}`, reference: `payout:${payout._id}:${step}`, entries: entries(account, payout.amount), createdAt: at });
+  const { _id: instructor, firstName, lastName } = payout.instructor;
+  post(ledger, {
+    type: PAYOUT_TYPES[step], reference: `payout:${payout._id}:${step}`, memo: `${firstName} ${lastName}`,
+    entries: payoutEntries(step, { amount: payout.amount, instructor }), createdAt: at,
+  });
 };
 
-const GROWS_WITH_DEBITS = ["gateway", "gateway_fees", "gst_on_fees"];
 const accountTotals = (ledger) => {
   const totals = new Map();
   for (const { account, side, amount } of ledger.flatMap(({ entries }) => entries)) {
@@ -82,7 +57,7 @@ const accountTotals = (ledger) => {
     totals.set(account, row);
   }
   return [...totals.values()]
-    .map((row) => ({ ...row, balance: GROWS_WITH_DEBITS.includes(row.account) ? row.debits - row.credits : row.credits - row.debits }))
+    .map((row) => ({ ...row, balance: balanceOf(row) }))
     .sort((a, b) => a.account.localeCompare(b.account));
 };
 
@@ -94,16 +69,14 @@ export const trialBalance = (ledger) => {
 };
 
 export const instructorBalance = (ledger, instructorId) => {
-  const balanceOf = (transactions) =>
-    accountTotals(transactions).find(({ account }) => account === instructorAccount(instructorId))?.balance ?? 0;
-  const cutoff = Date.now() - REFUND_WINDOW_DAYS * DAY;
-  const balance = balanceOf(ledger);
-  const onHold = balanceOf(ledger.filter(({ purchasedAt }) => purchasedAt && new Date(purchasedAt) > cutoff));
+  const owed = (transactions) => accountTotals(transactions).find(({ account }) => account === ACCOUNTS.instructor(instructorId))?.balance ?? 0;
+  const balance = owed(ledger);
+  const onHold = owed(ledger.filter(({ purchasedAt }) => purchasedAt && new Date(purchasedAt) > refundCutoff()));
   return { balance, onHold, available: balance - onHold };
 };
 
 export const statementFor = (ledger, instructorId) => {
-  const account = instructorAccount(instructorId);
+  const account = ACCOUNTS.instructor(instructorId);
   return ledger
     .filter(({ entries }) => entries.some((entry) => entry.account === account))
     .map(({ _id, type, memo, createdAt, entries }) => {
@@ -128,7 +101,7 @@ export const createSampleBooks = (courses, people, guestOrders, students) => {
   const daysAgo = (days) => new Date(Date.now() - days * DAY).toISOString();
   const itemFor = (id) => {
     const course = courses.find(({ _id }) => _id === id);
-    return { course: { _id: id, thumbnail: course.thumbnail }, courseName: course.courseName, instructor: course.instructor, price: course.price * 100 };
+    return { course: { _id: id, thumbnail: course.thumbnail }, courseName: course.courseName, instructor: course.instructor, price: toPaise(course.price) };
   };
 
   SAMPLE_SALES.forEach(([days, id, ending], i) => {

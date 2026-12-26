@@ -1,28 +1,28 @@
 import { useState } from "react";
-import Button from "../../components/ui/Button";
-import { forgetCourses } from "../../components/course/coursePreview";
+import toast from "react-hot-toast";
+import { whyNoRefund } from "../../../backend/shared/money.mjs";
 import ReportProblem from "../../components/finance/ReportProblem";
+import Button from "../../components/ui/Button";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import PageHeading from "../../components/ui/PageHeading";
 import { EmptyState, RequestState } from "../../components/ui/States";
 import { useAction } from "../../hooks/useAction";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { forgetCourses } from "../../services/courses";
+import { listPurchases, refundCourse } from "../../services/payments";
 import { formatDate, formatPaise } from "../../utils/format";
 import { imageUrl } from "../../utils/media";
-import toast from "react-hot-toast";
 
-const REFUND_DAYS = 30;
-const canRefund = (order, item) => item.price > 0 && !item.refundedAt && Date.now() - new Date(order.paidAt) < REFUND_DAYS * 24 * 60 * 60 * 1000;
+const canRefund = (order, item) => item.price > 0 && !item.refundedAt && !whyNoRefund(order);
 
 export default function Purchases() {
   usePageTitle("Purchases");
-  const request = useRequest(() => api.get("/payment/history"));
+  const request = useRequest(listPurchases);
   const [refunding, setRefunding] = useState(null);
   const [reporting, setReporting] = useState(null);
   const [refund, busy] = useAction(async () => {
-    const { message } = await api.post("/payment/refund", { orderId: refunding.order._id, courseId: refunding.item.course._id });
+    const { message } = await refundCourse(refunding.order._id, refunding.item.course._id);
     toast.success(message);
     forgetCourses();
     setRefunding(null);

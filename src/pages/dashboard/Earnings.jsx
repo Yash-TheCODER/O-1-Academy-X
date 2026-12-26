@@ -5,7 +5,7 @@ import { EmptyState, RequestState } from "../../components/ui/States";
 import { useAction } from "../../hooks/useAction";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { getEarnings, requestPayout } from "../../services/finance";
 import { formatDate, formatPaise } from "../../utils/format";
 
 const MIN_PAYOUT = 10000; // paise
@@ -14,10 +14,10 @@ const PAYOUT_STATUS = { requested: "Waiting for approval", paid: "Sent", rejecte
 
 export default function Earnings() {
   usePageTitle("Earnings");
-  const request = useRequest(() => api.get("/finance/earnings"));
+  const request = useRequest(getEarnings);
   const [withdraw, busy] = useAction(
     async () => {
-      await api.post("/finance/payouts");
+      await requestPayout();
       request.reload();
     },
     { success: "Payout requested" }

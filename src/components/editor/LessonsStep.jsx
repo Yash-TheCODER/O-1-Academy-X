@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { HiOutlinePencil, HiOutlineTrash, HiPlus } from "react-icons/hi2";
 import { useAction } from "../../hooks/useAction";
-import { api } from "../../services/apiconnector";
+import { addSection, deleteLecture, deleteSection, renameSection } from "../../services/teaching";
 import { plural } from "../../utils/format";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
@@ -18,20 +18,20 @@ export default function LessonsStep({ course, onChange, onNext }) {
 
   const replaceSection = (section) => onChange({ ...course, courseContent: course.courseContent.map((item) => (item._id === section._id ? section : item)) });
 
-  const [addSection, adding] = useAction(async () => {
-    const { data } = await api.post("/course/addSection", { courseId, sectionName: name });
+  const [add, adding] = useAction(async () => {
+    const { data } = await addSection(courseId, name);
     onChange(data);
     setName("");
   });
   const [rename] = useAction(async () => {
-    const { data } = await api.post("/course/updateSection", { courseId, sectionId: renaming._id, sectionName: renaming.sectionName });
+    const { data } = await renameSection(courseId, renaming);
     onChange(data);
     setRenaming(null);
   });
   const [remove, removing] = useAction(async () => {
     const { section, lecture } = deleting;
-    if (lecture) replaceSection((await api.post("/course/deleteSubSection", { sectionId: section._id, subSectionId: lecture._id })).data);
-    else onChange((await api.post("/course/deleteSection", { courseId, sectionId: section._id })).data);
+    if (lecture) replaceSection((await deleteLecture(section._id, lecture._id)).data);
+    else onChange((await deleteSection(courseId, section._id)).data);
     setDeleting(null);
   });
 
@@ -68,7 +68,7 @@ export default function LessonsStep({ course, onChange, onNext }) {
         </section>
       ))}
 
-      <form onSubmit={(event) => { event.preventDefault(); addSection(); }} className="flex flex-col gap-3 sm:flex-row">
+      <form onSubmit={(event) => { event.preventDefault(); add(); }} className="flex flex-col gap-3 sm:flex-row">
         <input aria-label="New section name" value={name} onChange={(event) => setName(event.target.value)} placeholder={course.courseContent.length ? "Name of the next section" : "Name your first section, like Getting started"} className="field" />
         <Button type="submit" variant={course.courseContent.length ? "secondary" : "primary"} busy={adding} disabled={!name.trim()} className="shrink-0">Add section</Button>
       </form>

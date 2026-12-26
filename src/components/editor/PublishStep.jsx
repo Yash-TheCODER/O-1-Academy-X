@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 import { useAction } from "../../hooks/useAction";
-import { api } from "../../services/apiconnector";
+import { updateCourse } from "../../services/teaching";
 import { COURSE_STATUS } from "../../utils/constants";
 import { formatPrice, plural } from "../../utils/format";
 import { imageUrl } from "../../utils/media";
@@ -9,10 +9,7 @@ import Button from "../ui/Button";
 export default function PublishStep({ course, onChange }) {
   const isPublished = course.status === COURSE_STATUS.PUBLISHED;
   const [setStatus, busy] = useAction(async (status) => {
-    const body = new FormData();
-    body.append("courseId", course._id);
-    body.append("status", status);
-    const { data } = await api.post("/course/editCourse", body);
+    const { data } = await updateCourse(course._id, { status });
     onChange(data);
     toast.success(status === COURSE_STATUS.PUBLISHED ? "Your course is live" : "Hidden from the catalog");
   });

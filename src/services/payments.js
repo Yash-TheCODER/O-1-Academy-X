@@ -1,4 +1,7 @@
 import { api, request } from "./apiconnector";
+import { listEnrolledCourses } from "./courses";
+
+// Buying courses with Razorpay, and what can be done about it afterwards.
 
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 let razorpayLoading;
@@ -31,7 +34,7 @@ export const confirmAfterPayment = async (response, courses) => {
   try {
     await confirmPayment(response, courses);
   } catch {
-    const { data } = await api.get("/profile/getEnrolledCourses").catch(() => ({ data: [] }));
+    const { data } = await listEnrolledCourses().catch(() => ({ data: [] }));
     if (!courses.every((id) => data.some(({ _id }) => _id === id))) {
       throw new Error("Your payment went through, but the course is not here yet. Look in My courses in a few minutes, and do not pay again");
     }
@@ -57,3 +60,7 @@ export async function openRazorpay(order, user) {
     razorpay.open();
   });
 }
+
+export const listPurchases = () => api.get("/payment/history");
+export const refundCourse = (orderId, courseId) => api.post("/payment/refund", { orderId, courseId });
+export const reportProblem = (orderId, courseId, { reason, message }) => api.post("/payment/dispute", { orderId, courseId, reason, message });

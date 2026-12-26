@@ -4,7 +4,7 @@ import { HiOutlineSparkles } from "react-icons/hi2";
 import { DISPUTE_REASONS } from "../../../backend/shared/assistant.mjs";
 import { useAction } from "../../hooks/useAction";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { draftDisputeReply, listDisputes, settleDispute } from "../../services/finance";
 import { formatDate, formatPaise, fullName, plural } from "../../utils/format";
 import AssistantNote from "../ui/AssistantNote";
 import Button from "../ui/Button";
@@ -17,12 +17,12 @@ function Decision({ dispute, onClose, onDone }) {
   const [advice, setAdvice] = useState(null);
   const { facts } = dispute;
   const [draft, drafting] = useAction(async () => {
-    const { data } = await api.post("/finance/disputes/draft", { disputeId: dispute._id });
+    const { data } = await draftDisputeReply(dispute._id);
     setAdvice(data);
     setReply(data.reply);
   });
   const [settle, settling] = useAction(async (decision) => {
-    const { message } = await api.post("/finance/disputes/settle", { disputeId: dispute._id, decision, reply });
+    const { message } = await settleDispute(dispute._id, decision, reply);
     toast.success(message);
     onDone();
   });
@@ -67,7 +67,7 @@ function Decision({ dispute, onClose, onDone }) {
 const STATUS = { refunding: "Refund on its way", refunded: "Refunded", rejected: "Rejected" };
 
 export default function DisputeQueue({ version, onDone }) {
-  const request = useRequest(() => api.get("/finance/disputes"), [version]);
+  const request = useRequest(listDisputes, [version]);
   const [selected, setSelected] = useState(null);
   return (
     <section className="panel p-6">

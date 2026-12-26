@@ -4,14 +4,14 @@ import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { api } from "../services/apiconnector";
+import { contactUs } from "../services/account";
 
 export default function Contact() {
   usePageTitle("Contact");
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
   const [sentTo, setSentTo] = useState(null);
   const [send, busy] = useAction(async (form) => {
-    await api.post("/reach/contact", form);
+    await contactUs(form);
     setSentTo(form.email);
     reset();
   });

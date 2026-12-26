@@ -12,7 +12,7 @@ const DECISIONS = [
   {
     title: "A payment cannot be charged twice",
     text: "Each checkout carries an idempotency key, and a unique index makes sure one key means one order. After paying, students get what the stored order says, never what the browser claims. If they close the tab, the webhook finishes the job.",
-    file: "backend/controllers/Payments.js",
+    file: "backend/services/orderService.js",
   },
   {
     title: "Balances are added up, never stored",
@@ -51,7 +51,7 @@ const STACK = [
   ["API", "Node.js, Express, Mongoose, Zod"],
   ["Data", "MongoDB, with a unique index behind every rule that money depends on"],
   ["Services", "Razorpay for payments, Cloudinary for media, Brevo for email, Claude for the assistant"],
-  ["Tests", "Node's test runner against a real MongoDB, Vitest for the browser side"],
+  ["Tests", "Node's test runner against a real MongoDB, Vitest for the pages, and Playwright clicking through the whole site"],
 ];
 
 const GROWTH = [

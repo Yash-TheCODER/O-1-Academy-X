@@ -14,3 +14,6 @@ export const completeCourse = (course) => {
     averageRating: course.averageRating ?? average,
   };
 };
+
+// The one lecture that everyone may watch.
+export const previewLecture = (course) => course.courseContent.flatMap((section) => section.subSection).find((lecture) => lecture.isPreview);

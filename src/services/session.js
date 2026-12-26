@@ -13,7 +13,7 @@ const HOME = {
 export const homeFor = (accountType) => HOME[accountType] ?? "/";
 
 const wipeDemo = async () => {
-  const { resetDemo } = await import("../demo/demoApi");
+  const { resetDemo } = await import("../demo/database");
   resetDemo();
 };
 
@@ -45,7 +45,7 @@ export const enterGuestMode = (accountType) => async (dispatch, getState) => {
     dispatch(resetGuest());
     await wipeDemo();
   }
-  const { GUEST_USERS } = await import("../demo/demoApi");
+  const { GUEST_USERS } = await import("../demo/database");
   dispatch(setToken(guestToken(accountType)));
   dispatch(setUser(GUEST_USERS[accountType]));
   dispatch(refreshUser());

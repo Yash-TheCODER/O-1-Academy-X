@@ -6,7 +6,7 @@ import PageHeading from "../../components/ui/PageHeading";
 import { RequestState } from "../../components/ui/States";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { useRequest } from "../../hooks/useRequest";
-import { api } from "../../services/apiconnector";
+import { openCourse } from "../../services/courses";
 
 const STEPS = ["Details", "Lessons", "Publish"];
 
@@ -38,7 +38,7 @@ function Editor({ course, onChange, onReload }) {
 export default function CourseEditor() {
   const { courseId } = useParams();
   usePageTitle(courseId ? "Edit course" : "New course");
-  const request = useRequest(async () => (courseId ? (await api.post("/course/getFullCourseDetails", { courseId })).data.courseDetails : "new"), [courseId]);
+  const request = useRequest(async () => (courseId ? (await openCourse(courseId)).data.courseDetails : "new"), [courseId]);
 
   return (
     <>

@@ -7,13 +7,13 @@ import Illustration from "../components/ui/Illustration";
 import { RequestState } from "../components/ui/States";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useRequest } from "../hooks/useRequest";
-import { api } from "../services/apiconnector";
+import { listCourses } from "../services/courses";
 
 const row = "flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scrollbar-none *:w-[78vw] *:shrink-0 *:snap-start sm:*:w-80 lg:grid lg:grid-cols-4 lg:overflow-visible lg:*:w-auto";
 
 export default function Home() {
   usePageTitle();
-  const popular = useRequest(() => api.get("/course/getAllCourses", { sort: "popular", limit: 4 }));
+  const popular = useRequest(() => listCourses({ sort: "popular", limit: 4 }));
 
   return (
     <>

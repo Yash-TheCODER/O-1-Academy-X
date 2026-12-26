@@ -7,7 +7,7 @@ import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 import { useAction } from "../hooks/useAction";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { request } from "../services/apiconnector";
+import { sendCode, signUp } from "../services/account";
 import { setSignupData } from "../slices/authSlice";
 import { USES_TEST_DATA, PREVIEW_CODE } from "../services/preview";
 import { homeFor, login } from "../services/session";
@@ -21,13 +21,13 @@ export default function VerifyEmail() {
 
   const [verify, busy] = useAction(async () => {
     const { email, password } = signupData;
-    await request("POST", "/auth/signup", { body: { ...signupData, confirmPassword: password, otp } });
+    await signUp(signupData, otp);
     const user = await dispatch(login({ email, password }));
     toast.success(`Welcome, ${user.firstName}`);
     navigate(homeFor(user.accountType), { replace: true });
     dispatch(setSignupData(null));
   });
-  const [resend, resending] = useAction(() => request("POST", "/auth/sendotp", { body: { email: signupData.email } }), { success: "We sent a new code" });
+  const [resend, resending] = useAction(() => sendCode(signupData.email), { success: "We sent a new code" });
 
   if (!signupData) return <Navigate to="/signup" replace />;
 

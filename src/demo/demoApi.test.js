@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { guestToken } from "../slices/authSlice";
 import { ACCOUNT_TYPE } from "../utils/constants";
 import content from "./content.json";
-import { handleDemoRequest, resetDemo } from "./demoApi";
+import { resetDemo } from "./database";
+import { handleDemoRequest } from "./demoApi";
 import { GUEST_TASKS } from "./guestTasks";
 
 const as = (role) => (method, path, options = {}) => handleDemoRequest(method, path, { ...options, token: guestToken(role) });
