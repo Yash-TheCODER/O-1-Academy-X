@@ -34,7 +34,7 @@ flowchart LR
 
 **Payments.** The server stores an order before it opens Razorpay, and enrolls students in what that order says, never in what the browser sends. Each checkout has an idempotency key, so a retry returns the same order. If a student closes the tab after paying, the webhook or the reconciliation job finishes the enrollment.
 
-**Ledger.** Every sale, refund and payout is one balanced journal entry in whole paise. Entries are never edited or deleted, and balances are always added up from them.
+**Ledger.** Every sale, refund and payout is one balanced journal entry in whole paise. Entries are never edited or deleted, and balances are always added up from them. The rules are in [`money.mjs`](backend/shared/money.mjs), and guest mode uses the same file.
 
 | Event | Debit | Credit |
 | --- | --- | --- |
@@ -85,11 +85,12 @@ npm --prefix backend run seed        # sample courses and accounts
 npm run dev                          # site on :3000, API on :4000
 ```
 
-The seed prints two accounts you can log in with. Without an Anthropic key, the assistant uses its built-in rules. Without a Brevo key, emails such as the sign-up code are printed in the API's console. Uploads need Cloudinary keys and paid courses need Razorpay test keys. Free courses work without either.
+The seed prints two accounts you can log in with. Without an Anthropic key, the assistant uses its built-in rules. Without a Brevo key, emails such as the sign-up code are printed in the API's console. Uploads need Cloudinary keys, and buying needs Razorpay test keys.
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Front-end tests: the guest sandbox and the main pages |
+| `npm run e2e` | Builds a preview and clicks through it in a real browser: buying, refunds, disputes, accounts, phone layout. The first time, run `npx playwright install chromium` |
 | `npm --prefix backend test` | API tests against a real MongoDB on port 27017 |
 | `npm run lint` | ESLint for both parts |
 | `npm --prefix backend run seed` | Adds the 10 courses with sample people. Safe to run again. On a public database, add `-- --instructor you@example.com`: the courses go to your account, without sample people or reviews. `--hide-others` also unpublishes every other course |
@@ -116,15 +117,18 @@ Release both together: the site and the API changed in step.
 src/
   pages/               one file per route, each loaded when it is opened
   components/          grouped by feature, shared pieces in ui/
-  demo/                the guest sandbox and its sample content
-  services/            API calls, session, checkout
+  hooks/               loading, saving and checking out
+  services/            every call to the server, one file per topic. The pages never call it directly
+  slices/              the Redux state: session, cart, guest checklist
+  demo/                guest mode: its data (database.js), and the server's answers (routes/)
 backend/
   controllers/         HTTP in and out
-  services/            ledger, refunds, payouts, enrollment, reconciliation
+  services/            orders, ledger, refunds, disputes, payouts, enrollment, reconciliation
   models/              Mongoose schemas and the indexes the rules depend on
   middlewares/         auth, validation, rate limits, uploads, errors
-  shared/              the assistant's rules, also used by guest mode
-  tests/
+  shared/              the rules for money and for the assistant, also used by guest mode
+  tests/               against a real MongoDB
+e2e/                   clicks through a preview build in a real browser
 scripts/demo-media/    renders the sample lessons, the pictures (a shader) and the screenshots
 ```
 

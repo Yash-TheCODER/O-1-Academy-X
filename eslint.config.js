@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
 export default [
-  { ignores: ["build", "**/node_modules"] },
+  { ignores: ["build", "**/node_modules", "test-results", "playwright-report"] },
   js.configs.recommended,
   {
     files: ["src/**/*.{js,jsx}"],
@@ -24,5 +24,5 @@ export default [
     },
   },
   { files: ["backend/**/*.js"], languageOptions: { sourceType: "commonjs", globals: globals.node } },
-  { files: ["scripts/**/*.mjs", "*.config.js"], languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly", ImageData: "readonly" } } },
+  { files: ["scripts/**/*.mjs", "e2e/**/*.js", "*.config.js"], languageOptions: { globals: { ...globals.node, document: "readonly", window: "readonly", ImageData: "readonly" } } },
 ];
