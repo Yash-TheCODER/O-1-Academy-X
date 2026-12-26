@@ -93,7 +93,7 @@ export default function Catalog() {
     return <div className="page py-16"><EmptyState title="We could not find that category" action={<Button to="/catalog">See all courses</Button>} /></div>;
   }
 
-  const total = result?.pagination?.total ?? 0;
+  const total = result?.pagination?.total ?? result?.data.length ?? 0;
   const totalPages = result?.pagination?.totalPages ?? 1;
 
   return (
